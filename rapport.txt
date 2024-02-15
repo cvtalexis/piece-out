@@ -1,0 +1,17 @@
+Rapport du 08/02 au 15/02
+
+Sylvain :
+- Mise en place de la boucle principale, responsable de la mise à jour des éléments du jeu et du rendu graphique.
+- Construction d’une arborescence pour une organisation claire et structurée du code et des ressources.
+
+Alexis :
+- Création de nouvelles classes pour différentes figures (L, T, Ligne, Carree)
+
+- La fenêtre est maintenant en taille 600x600, chaque unité de figure (1 carré) a une dimension 60x60
+
+- Mise en place de la méthode de déplacement des figures, création d'une classe Mouse pour l'écouteur d'événements de souris (déplacer les figures lorsqu'on clique et maintient une figure)
+
+Pour l'instant le code est légèrement dans le désordre car par exemple certaines méthodes sont dans la vue au lieu d'être dans le contrôleur, il faudra nettoyer et réorganiser un peu le code
+On peut tester le déplacement des 4 figures qui sont affichées en lançant le jeu
+
+Rapport du 15/02 au 22/02
