@@ -1,6 +1,7 @@
 package main.modele.figures;
 
 import java.awt.*;
+import java.util.ArrayList;
 
 /**
  * Classe abstraite qui represente les figures du jeu
@@ -10,13 +11,24 @@ public abstract class Figure {
     protected int[][] forme; // forme de la piece
     protected Color couleur; // couleur de la piece
     protected int x, y; // position de la piece dans la grille
+    protected ArrayList<Rectangle> rectangles;
 
     protected Figure(int[][] forme, Color couleur, int x, int y) {
         this.forme = forme;
         this.couleur = couleur;
         this.x = x;
         this.y = y;
+        this.rectangles = new ArrayList<>();
+        addRectangles();
 
+    }
+
+    protected void addRectangles(){
+        for(int j=0; j<forme.length; j++){
+            for(int i=0; i<forme[j].length; i++){
+                if(forme[j][i] == 1) rectangles.add(new Rectangle(x + i*60, y + j*60, 60, 60));
+            }
+        }
     }
 
     // TODO : méthodes et propriétes communes à toutes les figures
@@ -44,6 +56,10 @@ public abstract class Figure {
 
     public Color getCouleur() {
         return couleur;
+    }
+
+    public ArrayList<Rectangle> getRectangles(){
+        return rectangles;
     }
 
     public int getX() {

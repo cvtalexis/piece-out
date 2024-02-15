@@ -16,6 +16,7 @@ public class Game extends JFrame implements Runnable {
     public Game() {
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(600, 600);
         setLocationRelativeTo(null);
         setResizable(false);
         setTitle("Piece Out");

@@ -1,6 +1,7 @@
 package main.modele.figures;
 
 import java.awt.Color;
+import java.awt.Rectangle;
 
 /**
  * Classe qui represente la figure Carree
@@ -8,7 +9,7 @@ import java.awt.Color;
 public class Carree extends Figure {
 
     public Carree(int x, int y) {
-        super(new int[][] { { 1, 1 }, { 1, 1 } }, Color.BLUE, x, y);
+        super(new int[][] { { 1 } }, Color.BLUE, x, y);
     }
 
     @Override
@@ -18,8 +19,10 @@ public class Carree extends Figure {
 
     @Override
     public void deplacement(int x, int y) {
-        this.x += x;
-        this.y += y;
+        this.x = x;
+        this.y = y;
+        rectangles.clear();
+        addRectangles();
     }
 
     // TODO : méthodes et propriétes spécifiques à la figure Carree
