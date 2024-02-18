@@ -3,7 +3,9 @@ package main.controleur;
 import main.vue.*;
 
 import java.awt.Graphics;
+import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import main.modele.figures.*;
 
@@ -12,6 +14,7 @@ import main.modele.figures.*;
  */
 public class Controleur{
     private ArrayList<Figure> figures;
+    private HashMap<Figure, ArrayList<Rectangle>> figureRectangles = new HashMap<>();
     private GameScreen gameScreen;
 
     
@@ -19,6 +22,7 @@ public class Controleur{
         this.gameScreen = gameScreen;
         this.figures = new ArrayList<>();
         creerFigures();
+        creerFigureRectangles();
     }
 
     private void creerFigures(){
@@ -28,29 +32,48 @@ public class Controleur{
         figures.add(new T(300, 420));
     }
 
-    public ArrayList<Figure> getFigures(){
-        return figures;
+    private void creerFigureRectangles(){
+        for(Figure figure : figures){
+            updateFigureRectangles(figure);
+        }
+    }
+
+    public void updateFigureRectangles(Figure figure){
+        if(figureRectangles.get(figure) != null) figureRectangles.get(figure).clear();
+        
+        ArrayList<Rectangle> rectangles = new ArrayList<>();
+        for(int j=0; j<figure.getForme().length; j++){
+            for(int i=0; i<figure.getForme()[j].length; i++){
+                if(figure.getForme()[j][i] == 1) rectangles.add(new Rectangle(figure.getX() + i*60, figure.getY() + j*60, 60, 60));
+            }
+        }
+
+        figureRectangles.put(figure, rectangles);
     }
 
     public void rotationFigure(){
         // TODO : rotation de la figure
     }
 
-    public void deplacementFigure(int x, int y){
+    public void deplacementFigure(Figure figure, int x, int y){
         // TODO : déplacement de la figure
+        figure.deplacement(x, y);
+        updateFigureRectangles(figure);
+    }
+
+
+    public ArrayList<Figure> getFigures(){
+        return figures;
+    }
+
+    public ArrayList<Rectangle> getFigureRectangles(Figure figure){
+        return figureRectangles.get(figure);
     }
 
     // TODO : autres méthodes pour gérer les interactions utilisateur et mettre à jour le modèle en conséquence
 
     public void draw(Graphics g){
-        for(Figure figure : figures){
-            g.setColor(figure.getCouleur());
-            for(int y=0; y<figure.getForme().length; y++){
-                for(int x=0; x<figure.getForme()[y].length; x++){
-                    if(figure.getForme()[y][x] == 1) g.fillRect(figure.getX() + x*60, figure.getY() + y*60, 60, 60);
-                }
-            }
-        }
+        
     }
     
 }

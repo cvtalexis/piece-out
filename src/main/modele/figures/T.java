@@ -9,9 +9,8 @@ public class T extends Figure {
 
     public T(int x, int y) {
         super(new int[][] { { 1, 1, 1 },
-                            { 0, 1, 0},
-                            { 0, 1, 0},
-                            { 0, 1, 0} }, Color.BLUE, x, y);
+                            { 0, 1, 0 },
+                            { 0, 1, 0 } }, Color.BLACK, x, y);
     }
 
     @Override
@@ -19,13 +18,7 @@ public class T extends Figure {
         // TODO : implémenter la rotation
     }
 
-    @Override
-    public void deplacement(int x, int y) {
-        this.x = x;
-        this.y = y;
-        rectangles.clear();
-        addRectangles();
-    }
+
 
     // TODO : méthodes et propriétes spécifiques à la figure Carree
 

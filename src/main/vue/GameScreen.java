@@ -23,6 +23,7 @@ public class GameScreen extends JPanel {
         this.controleur = new Controleur(this);
 
         setPanelSize();
+        // Normalement pas besoin de ces 3 lignes de code si on a les getter des états de jeu dans Game + switch entre les états de jeu dans Mouse
         Mouse mouse = new Mouse(this);
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
@@ -43,13 +44,24 @@ public class GameScreen extends JPanel {
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        controleur.draw(g);
+        // Mettre un switch entre les états de jeu, et mettre ce code dans le cas où l'état de jeu est JEU
+        for(Figure figure : controleur.getFigures()){
+            g.setColor(figure.getCouleur());
+            for(int y=0; y<figure.getForme().length; y++){
+                for(int x=0; x<figure.getForme()[y].length; x++){
+                    if(figure.getForme()[y][x] == 1) g.fillRect(figure.getX() + x*60, figure.getY() + y*60, 60, 60);
+                }
+            }
+        }
     }
 
+
+
+    // Méthodes appellées dans Mouse.java, à mettre dans les classes des états de jeu à la place de GameScreen
     public void mousePressed(int x, int y){
-        //System.out.println("fziorgjzir");
+        // on peut faire plus simple avec la hashmap
         for(Figure figure : controleur.getFigures()){
-            for(Rectangle rectangle : figure.getRectangles()){
+            for(Rectangle rectangle : controleur.getFigureRectangles(figure)){
                 if(rectangle.contains(x, y)){
                     figureSelectionnee = figure;
                     decalageX = x - figure.getX();
@@ -62,11 +74,19 @@ public class GameScreen extends JPanel {
 
     public void mouseDragged(int x, int y){
         if(figureSelectionnee != null){
-            figureSelectionnee.deplacement(x - decalageX, y - decalageY);
+            controleur.deplacementFigure(figureSelectionnee, x - decalageX, y - decalageY);
         }
     }
 
     public void mouseReleased(int x, int y){
+        // pour le placer sur une case
+        // if(figureSelectionnee != null){
+        //     int newX = (figureSelectionnee.getX() + 30) / 60 * 60; 
+        //     int newY = (figureSelectionnee.getY() + 30) / 60 * 60;
+
+            
+        //     figureSelectionnee.deplacement(newX, newY);
+        // }
         figureSelectionnee = null;
     }
     

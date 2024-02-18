@@ -15,6 +15,7 @@ public class Mouse implements MouseListener, MouseMotionListener {
     @Override
     public void mouseDragged(MouseEvent e) {
         // TODO Auto-generated method stub
+        // penser à mettre un switch entre les états de jeu
         gameScreen.mouseDragged(e.getX(), e.getY());
         
     }
@@ -22,6 +23,7 @@ public class Mouse implements MouseListener, MouseMotionListener {
     @Override
     public void mouseMoved(MouseEvent e) {
         // TODO Auto-generated method stub
+        // penser à mettre un switch entre les états de jeu
         
     }
 
@@ -29,12 +31,14 @@ public class Mouse implements MouseListener, MouseMotionListener {
     public void mouseClicked(MouseEvent e) {
         // TODO Auto-generated method stub
         //gameScreen.mouseClicked(e.getX(), e.getY());
+        // penser à mettre un switch entre les états de jeu
         
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
         // TODO Auto-generated method stub
+        // penser à mettre un switch entre les états de jeu
         gameScreen.mousePressed(e.getX(), e.getY());
         
     }
@@ -42,6 +46,7 @@ public class Mouse implements MouseListener, MouseMotionListener {
     @Override
     public void mouseReleased(MouseEvent e) {
         // TODO Auto-generated method stub
+        // penser à mettre un switch entre les états de jeu
         gameScreen.mouseReleased(e.getX(), e.getY());
     }
 

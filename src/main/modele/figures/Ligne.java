@@ -17,16 +17,7 @@ public class Ligne extends Figure {
         // TODO : implémenter la rotation
     }
 
-    @Override
-    public void deplacement(int x, int y) {
-        this.x = x;
-        this.y = y;
-        rectangles.clear();
-        addRectangles();
-        /*for(Rectangle rectangle : rectangles){
-            rectangle.setBounds((int) rectangle.getX() + x, (int) rectangle.getY() + y, 60, 60);
-        }*/
-    }
+
 
     // TODO : méthodes et propriétes spécifiques à la figure Carree
 

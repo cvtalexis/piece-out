@@ -9,7 +9,7 @@ import java.awt.Rectangle;
 public class Carree extends Figure {
 
     public Carree(int x, int y) {
-        super(new int[][] { { 1 } }, Color.BLUE, x, y);
+        super(new int[][] { { 1 } }, Color.RED, x, y);
     }
 
     @Override
@@ -17,13 +17,7 @@ public class Carree extends Figure {
         // TODO : implémenter la rotation
     }
 
-    @Override
-    public void deplacement(int x, int y) {
-        this.x = x;
-        this.y = y;
-        rectangles.clear();
-        addRectangles();
-    }
+
 
     // TODO : méthodes et propriétes spécifiques à la figure Carree
 

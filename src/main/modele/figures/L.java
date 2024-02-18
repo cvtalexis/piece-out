@@ -8,8 +8,9 @@ import java.awt.Color;
 public class L extends Figure {
 
     public L(int x, int y) {
-        super(new int[][] { { 1, 0, 0, 0 },
-                            { 1, 1, 1, 1} }, Color.BLUE, x, y);
+        super(new int[][] { { 1, 0 },
+                            { 1, 0 },
+                            { 1, 1 } }, Color.ORANGE, x, y);
     }
 
     @Override
@@ -17,13 +18,7 @@ public class L extends Figure {
         // TODO : implémenter la rotation
     }
 
-    @Override
-    public void deplacement(int x, int y) {
-        this.x = x;
-        this.y = y;
-        rectangles.clear();
-        addRectangles();
-    }
+ 
 
     // TODO : méthodes et propriétes spécifiques à la figure Carree
 
