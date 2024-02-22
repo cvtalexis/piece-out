@@ -14,4 +14,12 @@ Alexis :
 Pour l'instant le code est légèrement dans le désordre car par exemple certaines méthodes sont dans la vue au lieu d'être dans le contrôleur, il faudra nettoyer et réorganiser un peu le code
 On peut tester le déplacement des 4 figures qui sont affichées en lançant le jeu
 
+Iman
+-Mise en place Menu Principal avec les boutons et un background
+
+
 Rapport du 15/02 au 22/02
+
+Iman
+- Ajout d'une boîte de dialogue permettant d'effectuer des modifications
+- Ouverture d'une nouvelle fenêtre suite à l'appui du bouton start
