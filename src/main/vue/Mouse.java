@@ -32,6 +32,7 @@ public class Mouse implements MouseListener, MouseMotionListener {
         // TODO Auto-generated method stub
         //gameScreen.mouseClicked(e.getX(), e.getY());
         // penser à mettre un switch entre les états de jeu
+        gameScreen.mouseClicked(e.getX(), e.getY());
         
     }
 

@@ -51,8 +51,10 @@ public class Controleur{
         figureRectangles.put(figure, rectangles);
     }
 
-    public void rotationFigure(){
+    public void rotationFigure(Figure figure){
         // TODO : rotation de la figure
+        figure.rotation(-1);
+        updateFigureRectangles(figure);
     }
 
     public void deplacementFigure(Figure figure, int x, int y){
@@ -72,8 +74,6 @@ public class Controleur{
 
     // TODO : autres méthodes pour gérer les interactions utilisateur et mettre à jour le modèle en conséquence
 
-    public void draw(Graphics g){
-        
-    }
+
     
 }

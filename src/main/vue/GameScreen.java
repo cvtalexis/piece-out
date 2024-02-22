@@ -4,6 +4,8 @@ import javax.swing.*;
 
 import main.controleur.Controleur;
 import main.modele.figures.Figure;
+import main.modele.figures.L;
+import main.modele.figures.T;
 
 import java.awt.*;
 
@@ -59,7 +61,6 @@ public class GameScreen extends JPanel {
 
     // Méthodes appellées dans Mouse.java, à mettre dans les classes des états de jeu à la place de GameScreen
     public void mousePressed(int x, int y){
-        // on peut faire plus simple avec la hashmap
         for(Figure figure : controleur.getFigures()){
             for(Rectangle rectangle : controleur.getFigureRectangles(figure)){
                 if(rectangle.contains(x, y)){
@@ -79,15 +80,29 @@ public class GameScreen extends JPanel {
     }
 
     public void mouseReleased(int x, int y){
-        // pour le placer sur une case
-        // if(figureSelectionnee != null){
-        //     int newX = (figureSelectionnee.getX() + 30) / 60 * 60; 
-        //     int newY = (figureSelectionnee.getY() + 30) / 60 * 60;
+        // permet de placer la figure sélectionnée sur une case
+        if(figureSelectionnee != null){
+            int newX = (figureSelectionnee.getX() + 30) / 60 * 60; 
+            int newY = (figureSelectionnee.getY() + 30) / 60 * 60;
 
             
-        //     figureSelectionnee.deplacement(newX, newY);
-        // }
+            figureSelectionnee.deplacement(newX, newY);
+        }
         figureSelectionnee = null;
+    }
+
+    public void mouseClicked(int x, int y){
+        // pour tester la rotation sur une figure
+        for(Figure figure : controleur.getFigures()){
+            for(Rectangle rectangle : controleur.getFigureRectangles(figure)){
+                if(rectangle.contains(x, y)){
+                    figureSelectionnee = figure;
+                    controleur.rotationFigure(figureSelectionnee);
+                    break;
+                }
+            }
+            if(figureSelectionnee != null) break;
+        }
     }
     
 
