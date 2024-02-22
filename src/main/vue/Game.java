@@ -14,7 +14,7 @@ public class Game extends JFrame implements Runnable {
     public static  JFrame window = new JFrame();
     private ImageIcon image;
     private JLabel label;
-    private JPanel main_panel;
+    //private JPanel main_panel;
     MenuButtons menuButtons= new MenuButtons();
 
 
@@ -38,7 +38,7 @@ public class Game extends JFrame implements Runnable {
         window.setResizable(false);
         window.setTitle("Piece Out");
        try {
-            String url = "/home/iman/L2_InfoS2/ProjetDeProgrammation/piece-out/ressources/PieceOutMenu.PNG";
+            String url ="ressources/PieceOutMenu.PNG";
             image = new ImageIcon(url);
             label = new JLabel(image);
            //menuButtons.setBackground(Color.BLACK);
@@ -53,7 +53,7 @@ public class Game extends JFrame implements Runnable {
             System.out.println("L'image est introuvable");
         }
 
-        play.addActionListener(new ActionListener() {
+       /* play.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 // Crée et affiche une nouvelle fenêtre
@@ -63,7 +63,7 @@ public class Game extends JFrame implements Runnable {
                 window.pack();
             }
 
-        });
+        });*/
         //gameScreen = new GameScreen(this);
         //add(gameScreen);
         //window.getContentPane().add(menuButtons);
