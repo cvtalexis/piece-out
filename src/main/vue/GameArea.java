@@ -8,7 +8,7 @@ import java.awt.*;
 public class GameArea extends JPanel {
 
     private int gridRows;
-    private int gridColsumns;
+    private int gridColumns;
     private int gridCellSize;
     private Color[][] background; // A SUPPRIMER
 
@@ -21,11 +21,11 @@ public class GameArea extends JPanel {
         setBackground(placeHolder.getBackground());
         setBorder(placeHolder.getBorder());
 
-        gridColsumns = columns;
-        gridCellSize = getBounds().width / gridColsumns;
+        gridColumns = columns;
+        gridCellSize = getBounds().width / gridColumns;
         gridRows = getBounds().height / gridCellSize;
 
-        background = new Color[gridRows][gridColsumns];
+        background = new Color[gridRows][gridColumns];
 
     }
 
@@ -34,7 +34,7 @@ public class GameArea extends JPanel {
      */
     public void spawnBlock() {
         block = new Figure(new int[][] { { 1, 0 }, { 1, 0 }, { 1, 1 } }, Color.BLUE);
-        block.spawn(gridColsumns);
+        block.spawn(gridColumns);
     }
 
     /* Déplacement figures */
@@ -52,16 +52,25 @@ public class GameArea extends JPanel {
     }
 
     public void moveFigureLeft() {
+        if (!checkLeft()) {
+            return;
+        }
         block.moveLeft();
         repaint();
     }
     
     public void moveFigureRight(){
+        if (!checkRight()) {
+            return ;
+        }
         block.moveRight();
         repaint();
     }
 
     public void moveFigureUP(){
+        if (!checkTop()) {
+            return ;
+        }
         block.moveUp();
         repaint();
     }
@@ -77,6 +86,29 @@ public class GameArea extends JPanel {
     public void rotateFigure(){
         block.rotate();
         repaint();
+    }
+
+    /* Collision avec les bords */
+
+    private boolean checkLeft(){
+        if (block.getLeftEdge() == 0) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkRight(){
+        if (block.getRightEdge() == gridColumns) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkTop(){
+        if (block.getTopEdge() == 0) {
+            return false;
+        }
+        return true;
     }
 
     private boolean checkBottom() {
@@ -115,7 +147,7 @@ public class GameArea extends JPanel {
     private void drawBackground(Graphics g) {
         Color color;
         for (int r = 0; r < gridRows; r++) {
-            for (int c = 0; c < gridColsumns; c++) {
+            for (int c = 0; c < gridColumns; c++) {
                 color = background[r][c];
                 if (color != null) {
 

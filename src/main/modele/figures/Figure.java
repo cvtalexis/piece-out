@@ -57,14 +57,7 @@ public class Figure {
         x = (gridWidth - getWidth()) / 2;
     }
 
-    /**
-     * Retourne la position du bord inférieur de la pièce.
-     * 
-     * @return la position du bord inférieur de la pièce
-     */
-    public int getBottomEdge() {
-        return y + getHeigth();
-    }
+    /* Mouvements */
 
     public void moveDown() {
         y++;
@@ -86,6 +79,28 @@ public class Figure {
         currentRotation++;
         shape = shapes[currentRotation % 4];
 
+    }
+
+    /* Bords */
+    /**
+     * Retourne la position du bord inférieur de la pièce.
+     * 
+     * @return la position du bord inférieur de la pièce
+     */
+    public int getBottomEdge() {
+        return y + getHeigth();
+    }
+
+    public int getTopEdge() {
+        return y;
+    }
+
+    public int getLeftEdge() {
+        return x;
+    }
+
+    public int getRightEdge() {
+        return x + getWidth();
     }
 
     /* Getters */
