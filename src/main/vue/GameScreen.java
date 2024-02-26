@@ -75,9 +75,19 @@ public class GameScreen extends JPanel {
 
     public void mouseDragged(int x, int y){
         if(figureSelectionnee != null){
-            controleur.deplacementFigure(figureSelectionnee, x - decalageX, y - decalageY);
+            
+            int newX = (x - decalageX + 30) / 60 * 60; 
+            int newY = (y - decalageY + 30) / 60 * 60;
+    
+            if(controleur.peutDeplacer(figureSelectionnee, newX, newY)) {
+                controleur.deplacementFigure(figureSelectionnee, newX, newY);
+            } else{
+                figureSelectionnee = null;
+                return;
+            }
         }
     }
+    
 
     public void mouseReleased(int x, int y){
         // permet de placer la figure sélectionnée sur une case

@@ -42,6 +42,10 @@ public abstract class Figure {
         this.y = y;
     }
 
+    public boolean equals(Figure figure){
+        return (this.forme == figure.getForme()) && (this.couleur.equals(figure.getCouleur())) && (this.x == figure.getX()) && (this.y == figure.getY());
+    }
+
     // Getteurs
 
     public int[][] getForme() {
