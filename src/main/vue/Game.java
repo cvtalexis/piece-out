@@ -11,6 +11,11 @@ public class Game extends JFrame implements Runnable {
     private Thread gameThread;
 
     private GameArea gameArea;
+    private int score; // a supprimer
+    private int level = 1; // a supprimer
+    private int scrorePerLevel = 3 ;// a supprimer
+    private int pause = 1000;   // a supprimer
+    private int speed = 100;   // a supprimer
 
     private final JPanel gameAreaPlaceHolder = new JPanel();
 
@@ -90,6 +95,11 @@ public class Game extends JFrame implements Runnable {
         });
     }
 
+    public void updateScore(int score, int level){
+        System.out.println("Score: " + score);
+        System.out.println("Level: " + level);
+    }
+
     /**
      * Commence le jeu en créant un nouveau thread et en le démarrant.
      */
@@ -122,14 +132,29 @@ public class Game extends JFrame implements Runnable {
             gameArea.spawnBlock();
             while (gameArea.moveFigureDown()) {
                 try {
-                    Thread.sleep(1000);
+                    Thread.sleep(pause);
 
                 } catch (Exception e) {
                     // TODO: handle exception
                 }
 
             }
+            if (gameArea.isFigureOutOfBounds()) {
+                System.out.println("Game Over");
+                break;
+            }
 
+            gameArea.moveToBackground();
+            score += gameArea.clearLines();
+            int lvl = score / scrorePerLevel + 1;
+            if (lvl > level) {
+                level = lvl;
+                pause -= speed;
+            }
+            updateScore(score, level);
+
+
+            /************************************** */
             now = System.nanoTime();
 
             // Affichage

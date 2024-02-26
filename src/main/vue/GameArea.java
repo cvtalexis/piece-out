@@ -40,9 +40,18 @@ public class GameArea extends JPanel {
     /* Déplacement figures */
 
     // A SUPPRIMER
+    public boolean isFigureOutOfBounds(){
+        if (block.getY() < 0) {
+            block = null;
+            return true;
+        }
+        return false;
+    }
+
+    // A SUPPRIMER
     public boolean moveFigureDown() {
         if (!checkBottom()) {
-            moveToBackground();
+            
             return false;
         }
 
@@ -52,6 +61,8 @@ public class GameArea extends JPanel {
     }
 
     public void moveFigureLeft() {
+        if(block == null) return;
+
         if (!checkLeft()) {
             return;
         }
@@ -60,6 +71,8 @@ public class GameArea extends JPanel {
     }
 
     public void moveFigureRight() {
+        if(block == null) return;
+
         if (!checkRight()) {
             return;
         }
@@ -68,6 +81,8 @@ public class GameArea extends JPanel {
     }
 
     public void moveFigureUP() {
+        if(block == null) return;
+
         if (!checkTop()) {
             return;
         }
@@ -76,6 +91,8 @@ public class GameArea extends JPanel {
     }
 
     public void dropFigure() {
+        if(block == null) return;
+
         while (checkBottom()) {
             block.moveDown();
         }
@@ -83,6 +100,7 @@ public class GameArea extends JPanel {
     }
 
     public void rotateFigure() {
+        if(block == null) return;
         block.rotate();
         repaint();
     }
@@ -109,7 +127,7 @@ public class GameArea extends JPanel {
                     if (background[y][x] != null) {
                         return false;
                     }
-                    // break;
+                    break;
                 }
 
             }
@@ -137,7 +155,7 @@ public class GameArea extends JPanel {
                     if (background[y][x] != null) {
                         return false;
                     }
-                    // break;
+                    break;
                 }
 
             }
@@ -164,7 +182,7 @@ public class GameArea extends JPanel {
                     if (background[y][x] != null) {
                         return false;
                     }
-                    // break;
+                    break;
                 }
 
             }
@@ -192,7 +210,7 @@ public class GameArea extends JPanel {
                     if (background[y][x] != null) {
                         return false;
                     }
-                    // break;
+                    break;
                 }
 
             }
@@ -249,7 +267,7 @@ public class GameArea extends JPanel {
     }
 
     // A SUPPRIMER
-    private void moveToBackground() {
+    public void moveToBackground() {
         int[][] shape = block.getShape();
         int h = block.getHeigth();
         int w = block.getWidth();
@@ -266,6 +284,49 @@ public class GameArea extends JPanel {
 
                 }
             }
+        }
+    }
+
+    // A SUPPRIMER 
+    public int clearLines(){
+        boolean lineFilled;
+        int linesCleared = 0;
+        for (int r = gridRows - 1; r >= 0; r--) {
+            lineFilled = true;
+            for (int c = 0; c < gridColumns; c++) {
+                if (background[r][c] == null) {
+                    lineFilled = false;
+                    break;
+                }
+            }
+
+            if (lineFilled) {
+                linesCleared++;
+                clearLine(r);
+                shiftDown(r);
+                clearLine(0);
+                repaint();
+                r++;
+            }
+        }
+        return linesCleared;
+
+    }
+
+    // A SUPPRIMER
+    private void shiftDown(int r) {
+        for (int row = r; row > 0; row--) {
+            for (int col = 0; col < gridColumns; col++) {
+                background[row][col] = background[row - 1][col];
+            }
+            
+        }
+    }
+
+    // A SUPPRIMER
+    private void clearLine(int r) {
+        for (int i = 0; i < gridColumns; i++) {
+            background[r][i] = null;
         }
     }
 
