@@ -1,55 +1,145 @@
 package main.modele.figures;
 
 import java.awt.*;
+import javax.swing.*;
 
 /**
- * Classe abstraite qui represente les figures du jeu
+ * Classe qui represente les figures du jeu
  */
-public abstract class Figure {
+public class Figure {
 
-    protected int[][] forme; // forme de la piece
-    protected Color couleur; // couleur de la piece
-    protected int x, y; // position de la piece dans la grille
+    protected int[][] shape; // forme de la piece
+    protected Color color; // couleur de la piece
+    protected int x, y;
 
-    protected Figure(int[][] forme, Color couleur, int x, int y) {
-        this.forme = forme;
-        this.couleur = couleur;
-        this.x = x;
-        this.y = y;
-
-    }
-
-    // TODO : méthodes et propriétes communes à toutes les figures
+    protected int[][][] shapes;
+    protected int currentRotation;
 
     /**
-     * Permet de tourner la pièce
+     * Constructeur de la classe Figure.
      * 
-     * @param direction -1 gauche, 1 droite
+     * @param forme   la forme de la pièce représentée par un tableau d'entiers
+     * @param couleur la couleur de la pièce
      */
-    public abstract void rotation(int direction);
+    public Figure(int[][] forme, Color couleur) {
+        this.shape = forme;
+        this.color = couleur;
+        initShapes();
+    }
 
     /**
-     * Permet de déplacer la pièce
-     * 
-     * @param x - déplacement en x
-     * @param y - déplacement en y
+     * Initialise les différentes formes de la rotation pièce,
+     * dans le tableau shapes.
      */
-    public abstract void deplacement(int x, int y);
+    private void initShapes() {
+        shapes = new int[4][][];
 
-    // Getteurs
+        for (int i = 0; i < 4; i++) {
+            int r = shape[0].length;
+            int c = shape.length;
+            shapes[i] = new int[r][c];
+            for (int j = 0; j < r; j++) {
+                for (int k = 0; k < c; k++) {
+                    shapes[i][j][k] = shape[c - k - 1][j];
+                }
+            }
+            shape = shapes[i];
+        }
 
-    public int[][] getForme() {
-        return forme;
     }
 
-    public Color getCouleur() {
-        return couleur;
+    // A SUPPRIMER
+    public void spawn(int gridWidth) {
+
+        currentRotation = 0;
+        shape = shapes[currentRotation];
+        y = -getHeigth();
+        x = (gridWidth - getWidth()) / 2;
     }
 
+    /**
+     * Retourne la position du bord inférieur de la pièce.
+     * 
+     * @return la position du bord inférieur de la pièce
+     */
+    public int getBottomEdge() {
+        return y + getHeigth();
+    }
+
+    public void moveDown() {
+        y++;
+    }
+
+    public void moveLeft() {
+        x--;
+    }
+
+    public void moveRight() {
+        x++;
+    }
+
+    public void moveUp() {
+        y--;
+    }
+
+    public void rotate() {
+        currentRotation++;
+        shape = shapes[currentRotation % 4];
+
+    }
+
+    /* Getters */
+
+    /**
+     * Retourne la forme de la pièce.
+     * 
+     * @return la forme de la pièce représentée par un tableau d'entiers
+     */
+    public int[][] getShape() {
+        return shape;
+    }
+
+    /**
+     * Retourne la couleur de la pièce.
+     * 
+     * @return la couleur de la pièce
+     */
+    public Color getColor() {
+        return color;
+    }
+
+    /**
+     * Retourne la hauteur de la pièce.
+     * 
+     * @return la hauteur de la pièce
+     */
+    public int getHeigth() {
+        return shape.length;
+    }
+
+    /**
+     * Retourne la largeur de la pièce.
+     * 
+     * @return la largeur de la pièce
+     */
+    public int getWidth() {
+        return shape[0].length;
+    }
+
+    /**
+     * Retourne la position en X de la pièce.
+     * 
+     * @return la position en X de la pièce
+     */
     public int getX() {
         return x;
     }
 
+    /**
+     * Retourne la position en Y de la pièce.
+     * 
+     * @return la position en Y de la pièce
+     */
     public int getY() {
         return y;
     }

@@ -26,7 +26,6 @@ public class GameScreen extends JPanel {
         setPreferredSize(size);
         setMinimumSize(size);
         setMaximumSize(size);
-
     }
 
     @Override

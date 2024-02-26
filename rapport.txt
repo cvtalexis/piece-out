@@ -15,3 +15,13 @@ Pour l'instant le code est légèrement dans le désordre car par exemple certai
 On peut tester le déplacement des 4 figures qui sont affichées en lançant le jeu
 
 Rapport du 15/02 au 22/02
+
+Iman :
+- Menu complet
+
+Sylvain :
+- Mise en place du puzzle 
+
+Alexis :
+- Collision des figures 
+- Rotation des figures
