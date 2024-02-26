@@ -58,55 +58,116 @@ public class GameArea extends JPanel {
         block.moveLeft();
         repaint();
     }
-    
-    public void moveFigureRight(){
+
+    public void moveFigureRight() {
         if (!checkRight()) {
-            return ;
+            return;
         }
         block.moveRight();
         repaint();
     }
 
-    public void moveFigureUP(){
+    public void moveFigureUP() {
         if (!checkTop()) {
-            return ;
+            return;
         }
         block.moveUp();
         repaint();
     }
 
-
-    public void dropFigure(){
-        while(checkBottom()){
+    public void dropFigure() {
+        while (checkBottom()) {
             block.moveDown();
         }
         repaint();
     }
 
-    public void rotateFigure(){
+    public void rotateFigure() {
         block.rotate();
         repaint();
     }
 
     /* Collision avec les bords */
 
-    private boolean checkLeft(){
+    private boolean checkLeft() {
         if (block.getLeftEdge() == 0) {
             return false;
         }
-        return true;
-    }
 
-    private boolean checkRight(){
-        if (block.getRightEdge() == gridColumns) {
-            return false;
+        int[][] shape = block.getShape();
+        int h = block.getHeigth();
+        int w = block.getWidth();
+
+        for (int row = 0; row < h; row++) {
+            for (int col = 0; col < w; col++) {
+                if (shape[row][col] != 0) {
+                    int x = block.getX() + col - 1;
+                    int y = block.getY() + row;
+                    if (y < 0) {
+                        break;
+                    }
+                    if (background[y][x] != null) {
+                        return false;
+                    }
+                    // break;
+                }
+
+            }
         }
         return true;
     }
 
-    private boolean checkTop(){
+    private boolean checkRight() {
+        if (block.getRightEdge() == gridColumns) {
+            return false;
+        }
+
+        int[][] shape = block.getShape();
+        int h = block.getHeigth();
+        int w = block.getWidth();
+
+        for (int row = 0; row < h; row++) {
+            for (int col = w - 1; col >= 0; col--) {
+                if (shape[row][col] != 0) {
+                    int x = block.getX() + col + 1;
+                    int y = block.getY() + row;
+                    if (y < 0) {
+                        break;
+                    }
+                    if (background[y][x] != null) {
+                        return false;
+                    }
+                    // break;
+                }
+
+            }
+        }
+        return true;
+    }
+
+    private boolean checkTop() {
         if (block.getTopEdge() == 0) {
             return false;
+        }
+        int[][] shape = block.getShape();
+        int h = block.getHeigth();
+        int w = block.getWidth();
+
+        for (int col = 0; col < w; col++) {
+            for (int row = 0; row < h; row++) {
+                if (shape[row][col] != 0) {
+                    int x = block.getX() + col;
+                    int y = block.getY() + row - 1;
+                    if (y < 0) {
+                        break;
+                    }
+                    if (background[y][x] != null) {
+                        return false;
+                    }
+                    // break;
+                }
+
+            }
         }
         return true;
     }
@@ -114,6 +175,27 @@ public class GameArea extends JPanel {
     private boolean checkBottom() {
         if (block.getBottomEdge() == gridRows) {
             return false;
+        }
+
+        int[][] shape = block.getShape();
+        int h = block.getHeigth();
+        int w = block.getWidth();
+
+        for (int col = 0; col < w; col++) {
+            for (int row = h - 1; row >= 0; row--) {
+                if (shape[row][col] != 0) {
+                    int x = block.getX() + col;
+                    int y = block.getY() + row + 1;
+                    if (y < 0) {
+                        break;
+                    }
+                    if (background[y][x] != null) {
+                        return false;
+                    }
+                    // break;
+                }
+
+            }
         }
         return true;
     }
