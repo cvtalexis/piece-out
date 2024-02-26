@@ -1,6 +1,7 @@
 package main.modele.figures;
 
 import java.awt.*;
+import java.util.*;
 import javax.swing.*;
 
 /**
@@ -11,6 +12,9 @@ public class Figure {
     protected int[][] shape; // forme de la piece
     protected Color color; // couleur de la piece
     protected int x, y;
+    
+
+    protected Color[] colors = { Color.BLUE, Color.GREEN, Color.RED, Color.YELLOW };
 
     protected int[][][] shapes;
     protected int currentRotation;
@@ -21,9 +25,8 @@ public class Figure {
      * @param forme   la forme de la pièce représentée par un tableau d'entiers
      * @param couleur la couleur de la pièce
      */
-    public Figure(int[][] forme, Color couleur) {
+    public Figure(int[][] forme) {
         this.shape = forme;
-        this.color = couleur;
         initShapes();
     }
 
@@ -50,11 +53,13 @@ public class Figure {
 
     // A SUPPRIMER
     public void spawn(int gridWidth) {
+        Random rd = new Random();
 
-        currentRotation = 0;
+        currentRotation = rd.nextInt(shapes.length);
         shape = shapes[currentRotation];
         y = -getHeigth();
-        x = (gridWidth - getWidth()) / 2;
+        x = rd.nextInt(gridWidth - getWidth());
+        color = colors[rd.nextInt(colors.length)];
     }
 
     /* Mouvements */
@@ -79,6 +84,23 @@ public class Figure {
         currentRotation++;
         shape = shapes[currentRotation % 4];
 
+    }
+
+    public void rotateBack() {
+        currentRotation--;
+        shape = shapes[currentRotation % 4];
+    }
+
+    public boolean overlapsBackground(Color[][] background){
+        for (int row = 0; row < shape.length; row++) {
+            for (int col = 0; col < shape[row].length; col++) {
+                if (shape[row][col] != 0 && background[y + row][x + col] != null){
+                    return true;
+                    
+                }
+            }
+        }
+        return false;
     }
 
     /* Bords */
@@ -157,6 +179,14 @@ public class Figure {
      */
     public int getY() {
         return y;
+    }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+
+    public void setY(int y) {
+        this.y = y;
     }
 
 }
