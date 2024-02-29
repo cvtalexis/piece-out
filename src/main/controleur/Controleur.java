@@ -2,7 +2,7 @@ package main.controleur;
 
 import main.vue.*;
 
-import java.awt.Graphics;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,10 +27,10 @@ public class Controleur{
     }
 
     private void creerFigures(){
-        figures.add(new Carree(60, 60));
-        figures.add(new Ligne(60, 180));
-        figures.add(new L(60, 300));
-        figures.add(new T(300, 420));
+        figures.add(new Carree(60, 60, true, true));
+        figures.add(new Ligne(60, 180, true, false));
+        figures.add(new L(60, 300, false, true));
+        figures.add(new T(300, 420, true, false));
     }
 
     private void creerFigureRectangles(){
@@ -39,7 +39,7 @@ public class Controleur{
         }
     }
 
-    public void reinitialiserGrille() {
+    private void reinitialiserGrille() {
         for (int i = 0; i < grille.length; i++) {
             for (int j = 0; j < grille[i].length; j++) {
                 grille[i][j] = false;
@@ -47,69 +47,23 @@ public class Controleur{
         }
     }
 
-    public void mettreAJourGrille() {
+    private void updateGrille() {
         reinitialiserGrille();
         for(Figure figure : figures) {
             int x = figure.getX() / 60;
             int y = figure.getY() / 60;
             for(int j=0; j<figure.getForme().length; j++){
                 for(int i=0; i<figure.getForme()[j].length; i++){
-                    if(figure.getForme()[j][i] == 1) grille[y+j][x+i] = true;
+                    if(figure.getForme()[j][i] > 0) grille[y+j][x+i] = true;
                 }
             }
         }
-        // afficherGrille();
     }
 
-    public void afficherGrille(){
-        for (int i = 0; i < grille.length; i++) {
-            for (int j = 0; j < grille[i].length; j++) {
-                System.out.print(grille[i][j] + " ");
-            }
-            System.out.println("");
-        }
-    }
-    
-
-    public boolean peutDeplacer(Figure figure, int nouvelleX, int nouvelleY) {
-        nettoyerPositionsFigureSurGrille(figure); 
-    
-        
-        int indiceGrilleX = nouvelleX / 60;
-        int indiceGrilleY = nouvelleY / 60;
-    
-        boolean peutDeplacer = true;
+    private void effacerFigureDansGrille(Figure figure) {
         for (int y = 0; y < figure.getForme().length; y++) {
             for (int x = 0; x < figure.getForme()[y].length; x++) {
-                if (figure.getForme()[y][x] == 1) {
-                    int finalX = indiceGrilleX + x;
-                    int finalY = indiceGrilleY + y;
-                    System.out.println(finalX + "  " + finalY);
-    
-                    if (finalX < 0 || finalX >= grille[0].length || finalY < 0 || finalY >= grille.length || grille[finalY][finalX]) {
-                        peutDeplacer = false; 
-                        break;
-                    }
-                }
-            }
-            if (!peutDeplacer) break;
-        }
-    
-        
-        if (peutDeplacer) {
-            
-            figure.deplacement(nouvelleX, nouvelleY);
-        }
-        mettreAJourGrille(); 
-    
-        return peutDeplacer;
-    }
-    
-    public void nettoyerPositionsFigureSurGrille(Figure figure) {
-        
-        for (int y = 0; y < figure.getForme().length; y++) {
-            for (int x = 0; x < figure.getForme()[y].length; x++) {
-                if (figure.getForme()[y][x] == 1) {
+                if (figure.getForme()[y][x] > 0) {
                     int posX = (figure.getX() / 60) + x;
                     int posY = (figure.getY() / 60) + y;
                     if (posX >= 0 && posX < grille[0].length && posY >= 0 && posY < grille.length) {
@@ -119,19 +73,44 @@ public class Controleur{
             }
         }
     }
-    
-    
-    
-    
+
+
     
 
+    public boolean peutDeplacer(Figure figure, int x, int y) {
+        effacerFigureDansGrille(figure); 
+        
+        int xCord = x / 60;
+        int yCord = y / 60;
+    
+        boolean peutDeplacer = true;
+        for (int j = 0; j < figure.getForme().length; j++) {
+            for (int i = 0; i < figure.getForme()[j].length; i++) {
+                if (figure.getForme()[j][i] > 0) {
+                    int rectangleXCord = xCord + i;
+                    int rectangleYCord = yCord + j;
+    
+                    if(rectangleXCord < 0 || rectangleXCord >= grille[0].length || rectangleYCord < 0 || rectangleYCord >= grille.length || grille[rectangleYCord][rectangleXCord]) {
+                        peutDeplacer = false; 
+                        break;
+                    }
+                }
+            }
+            if(!peutDeplacer) break;
+        }
+    
+        return peutDeplacer;
+
+    }
+    
+    
     public void updateFigureRectangles(Figure figure){
         if(figureRectangles.get(figure) != null) figureRectangles.get(figure).clear();
         
         ArrayList<Rectangle> rectangles = new ArrayList<>();
         for(int j=0; j<figure.getForme().length; j++){
             for(int i=0; i<figure.getForme()[j].length; i++){
-                if(figure.getForme()[j][i] == 1) rectangles.add(new Rectangle(figure.getX() + i*60, figure.getY() + j*60, 60, 60));
+                if(figure.getForme()[j][i] > 0) rectangles.add(new Rectangle(figure.getX() + i*60, figure.getY() + j*60, 60, 60));
             }
         }
 
@@ -140,16 +119,20 @@ public class Controleur{
 
     public void rotationFigure(Figure figure){
         // TODO : rotation de la figure
-        figure.rotation(-1);
+        Point centreAvant = figure.getCentreDeRotation();
+        figure.rotation(-1); 
+        Point centreApres = figure.getCentreDeRotation();
+        
+        figure.deplacement(figure.getX() + (centreAvant.x - centreApres.x) * 60, figure.getY() + (centreAvant.y - centreApres.y) * 60);
         updateFigureRectangles(figure);
-        mettreAJourGrille();
+        updateGrille();
     }
 
     public void deplacementFigure(Figure figure, int x, int y){
         // TODO : déplacement de la figure
         figure.deplacement(x, y);
         updateFigureRectangles(figure);
-        mettreAJourGrille();
+        updateGrille();
     }
 
 

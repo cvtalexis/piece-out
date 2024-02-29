@@ -9,28 +9,26 @@ public class T extends Figure {
 
     private static int[][][] formes = {
 
-        { { 1, 1, 1 },
-          { 0, 1, 0 },
-          { 0, 1, 0 } },
+        { { 1, 2, 1 },
+          { 0, 1, 0 }},
 
-        { { 0, 0, 1 },
-          { 1, 1, 1 },
-          { 0, 0, 1 } },  
+        { { 0, 1 },
+          { 1, 2 },
+          { 0, 1 } },  
 
         { { 0, 1, 0 },
-          { 0, 1, 0 },
-          { 1, 1, 1 } },
+          { 1, 2, 1 }},
 
-        { { 1, 0, 0 },
-          { 1, 1, 1 },
-          { 1, 0, 0 } }    
+        { { 1, 0 },
+          { 2, 1 },
+          { 1, 0 } }    
 
     };
 
     private int rotation = 0;
 
-    public T(int x, int y) {
-        super(formes[0], Color.BLACK, x, y);
+    public T(int x, int y, boolean deplacementHorizontal, boolean deplacementVertical) {
+        super(formes[0], Color.BLACK, x, y, deplacementHorizontal, deplacementVertical);
     }
 
     @Override
@@ -40,6 +38,10 @@ public class T extends Figure {
         if(rotation > 3) rotation = 0;
         else if(rotation < 0) rotation = 3;
         forme = formes[rotation];
+        if(deplacementHorizontal == false || deplacementVertical == false){
+          deplacementHorizontal = !deplacementHorizontal;
+          deplacementVertical = !deplacementVertical;
+        }
     }
 
 

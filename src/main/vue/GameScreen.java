@@ -1,5 +1,6 @@
 package main.vue;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 
 import main.controleur.Controleur;
@@ -8,6 +9,10 @@ import main.modele.figures.L;
 import main.modele.figures.T;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 public class GameScreen extends JPanel {
 
@@ -16,6 +21,7 @@ public class GameScreen extends JPanel {
     private Dimension size;
     private Figure figureSelectionnee = null;
     private int decalageX, decalageY;
+    private BufferedImage rotationImage;
 
     /**
      * Constructeur de la classe {@code GameScreen}.
@@ -29,6 +35,16 @@ public class GameScreen extends JPanel {
         Mouse mouse = new Mouse(this);
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
+
+        try {
+            rotationImage = ImageIO.read(new FileInputStream("src\\main\\ressources\\rotation.png"));
+        } catch (FileNotFoundException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -51,7 +67,8 @@ public class GameScreen extends JPanel {
             g.setColor(figure.getCouleur());
             for(int y=0; y<figure.getForme().length; y++){
                 for(int x=0; x<figure.getForme()[y].length; x++){
-                    if(figure.getForme()[y][x] == 1) g.fillRect(figure.getX() + x*60, figure.getY() + y*60, 60, 60);
+                    if(figure.getForme()[y][x] > 0) g.fillRect(figure.getX() + x*60, figure.getY() + y*60, 60, 60);
+                    if(figure.getForme()[y][x] == 2) g.drawImage(rotationImage, figure.getX() + x*60 + 15, figure.getY() + y*60 + 15, 30, 30, null);
                 }
             }
         }
@@ -76,8 +93,8 @@ public class GameScreen extends JPanel {
     public void mouseDragged(int x, int y){
         if(figureSelectionnee != null){
             
-            int newX = (x - decalageX + 30) / 60 * 60; 
-            int newY = (y - decalageY + 30) / 60 * 60;
+            int newX = figureSelectionnee.getDeplacementHorizontal() ? (x - decalageX + 30) / 60 * 60 : figureSelectionnee.getX(); 
+            int newY = figureSelectionnee.getDeplacementVertical() ? (y - decalageY + 30) / 60 * 60 : figureSelectionnee.getY();
     
             if(controleur.peutDeplacer(figureSelectionnee, newX, newY)) {
                 controleur.deplacementFigure(figureSelectionnee, newX, newY);
@@ -96,7 +113,7 @@ public class GameScreen extends JPanel {
             int newY = (figureSelectionnee.getY() + 30) / 60 * 60;
 
             
-            figureSelectionnee.deplacement(newX, newY);
+            controleur.deplacementFigure(figureSelectionnee, newX, newY);
         }
         figureSelectionnee = null;
     }

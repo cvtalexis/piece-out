@@ -11,13 +11,17 @@ public abstract class Figure {
     protected int[][] forme; // forme de la piece
     protected Color couleur; // couleur de la piece
     protected int x, y; // position de la piece dans la grille
+    protected boolean deplacementHorizontal;
+    protected boolean deplacementVertical;
     // protected ArrayList<Rectangle> rectangles;
 
-    protected Figure(int[][] forme, Color couleur, int x, int y) {
+    protected Figure(int[][] forme, Color couleur, int x, int y, boolean deplacementHorizontal, boolean deplacementVertical) {
         this.forme = forme;
         this.couleur = couleur;
         this.x = x;
         this.y = y;
+        this.deplacementHorizontal = deplacementHorizontal;
+        this.deplacementVertical = deplacementVertical;
 
     }
 
@@ -42,8 +46,16 @@ public abstract class Figure {
         this.y = y;
     }
 
-    public boolean equals(Figure figure){
-        return (this.forme == figure.getForme()) && (this.couleur.equals(figure.getCouleur())) && (this.x == figure.getX()) && (this.y == figure.getY());
+
+    public Point getCentreDeRotation() {
+        for (int j = 0; j < forme.length; j++) {
+            for (int i = 0; i < forme[j].length; i++) {
+                if (forme[j][i] == 2) {
+                    return new Point(i, j);
+                }
+            }
+        }
+        return null; 
     }
 
     // Getteurs
@@ -63,6 +75,14 @@ public abstract class Figure {
 
     public int getY() {
         return y;
+    }
+
+    public boolean getDeplacementHorizontal(){
+        return deplacementHorizontal;
+    }
+
+    public boolean getDeplacementVertical(){
+        return deplacementVertical;
     }
 
 }

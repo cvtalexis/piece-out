@@ -8,8 +8,8 @@ import java.awt.Rectangle;
  */
 public class Carree extends Figure {
 
-    public Carree(int x, int y) {
-        super(new int[][] { { 1 } }, Color.RED, x, y);
+    public Carree(int x, int y, boolean deplacementHorizontal, boolean deplacementVertical) {
+        super(new int[][] { { 1 } }, Color.RED, x, y, deplacementHorizontal, deplacementVertical);
     }
 
     @Override

@@ -10,19 +10,26 @@ public class Ligne extends Figure {
 
     private static int[][][] formes = {
 
-        { { 1, 1, 1, 1 } },
+        { { 1, 2, 1, 1 } },
+
+        { { 1 },
+          { 2 },
+          { 1 },
+          { 1 } },
+          
+        { { 1, 1, 2, 1 } },
 
         { { 1 },
           { 1 },
-          { 1 },
+          { 2 },
           { 1 } }   
 
     };
 
     private int rotation = 0;
 
-    public Ligne(int x, int y) {
-        super(new int[][] { { 1, 1, 1, 1 } }, Color.BLUE, x, y);
+    public Ligne(int x, int y, boolean deplacementHorizontal, boolean deplacementVertical) {
+        super(formes[0], Color.BLUE, x, y, deplacementHorizontal, deplacementVertical);
     }
 
     @Override
@@ -32,6 +39,10 @@ public class Ligne extends Figure {
         if(rotation > 1) rotation = 0;
         else if(rotation < 0) rotation = 1;
         forme = formes[rotation];
+        if(deplacementHorizontal == false || deplacementVertical == false){
+            deplacementHorizontal = !deplacementHorizontal;
+            deplacementVertical = !deplacementVertical;
+        }
     }
 
 
