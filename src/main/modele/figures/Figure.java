@@ -2,17 +2,17 @@ package main.modele.figures;
 
 import java.awt.*;
 import java.util.*;
-import javax.swing.*;
+
+import main.modele.figures.TranslationDecorator.*;
 
 /**
  * Classe qui represente les figures du jeu
  */
-public class Figure {
+public class Figure implements FigureInterface {
 
     protected int[][] shape; // forme de la piece
     protected Color color; // couleur de la piece
     protected int x, y;
-    
 
     protected Color[] colors = { Color.BLUE, Color.GREEN, Color.RED, Color.YELLOW };
 
@@ -52,139 +52,136 @@ public class Figure {
     }
 
     // A SUPPRIMER
+    @Override
     public void spawn(int gridWidth) {
         Random rd = new Random();
 
         currentRotation = rd.nextInt(shapes.length);
         shape = shapes[currentRotation];
-        y = -getHeigth();
-        x = rd.nextInt(gridWidth - getWidth());
+        y = getHeigth(); // -getHeigth();
+        x = gridWidth - getWidth(); // rd.nextInt(gridWidth - getWidth());
         color = colors[rd.nextInt(colors.length)];
     }
 
+    @Override
+    public void test() {
+        // System.out.println("Test");
+    }
+
+    /************************************************************************** */
+
     /* Mouvements */
 
+    @Override
+    public void move(int x, int y, Direction direction) {
+        System.out.println("Figure");
+        // Version de base
+    }
+
+    @Override
     public void moveDown() {
-        y++;
+        // Implémenté dans TranslationDecorator
     }
 
+    @Override
     public void moveLeft() {
-        x--;
+        //
     }
 
+    @Override
     public void moveRight() {
-        x++;
+        //
     }
 
+    @Override
     public void moveUp() {
-        y--;
+        //
     }
 
+    @Override
     public void rotate() {
-        currentRotation++;
-        shape = shapes[currentRotation % 4];
-
+        // Implémenté dans RotationDecorator
     }
 
-    public void rotateBack() {
-        currentRotation--;
-        shape = shapes[currentRotation % 4];
-    }
-
-    public boolean overlapsBackground(Color[][] background){
-        for (int row = 0; row < shape.length; row++) {
-            for (int col = 0; col < shape[row].length; col++) {
-                if (shape[row][col] != 0 && background[y + row][x + col] != null){
-                    return true;
-                    
-                }
-            }
-        }
-        return false;
-    }
-
-    /* Bords */
-    /**
-     * Retourne la position du bord inférieur de la pièce.
-     * 
-     * @return la position du bord inférieur de la pièce
-     */
+    /* Vérification des Bords */
+    @Override
     public int getBottomEdge() {
         return y + getHeigth();
     }
 
+    @Override
     public int getTopEdge() {
         return y;
     }
 
+    @Override
     public int getLeftEdge() {
         return x;
     }
 
+    @Override
     public int getRightEdge() {
         return x + getWidth();
     }
 
-    /* Getters */
+    /* Getters et Setters */
 
-    /**
-     * Retourne la forme de la pièce.
-     * 
-     * @return la forme de la pièce représentée par un tableau d'entiers
-     */
+    @Override
     public int[][] getShape() {
         return shape;
     }
 
-    /**
-     * Retourne la couleur de la pièce.
-     * 
-     * @return la couleur de la pièce
-     */
+    @Override
+    public int[][][] getShapes() {
+        return shapes;
+    }
+
+    @Override
+    public int getCurrentRotation() {
+        return currentRotation;
+    }
+
+    @Override
     public Color getColor() {
         return color;
     }
 
-    /**
-     * Retourne la hauteur de la pièce.
-     * 
-     * @return la hauteur de la pièce
-     */
+    @Override
     public int getHeigth() {
         return shape.length;
     }
 
-    /**
-     * Retourne la largeur de la pièce.
-     * 
-     * @return la largeur de la pièce
-     */
+    @Override
     public int getWidth() {
         return shape[0].length;
     }
 
-    /**
-     * Retourne la position en X de la pièce.
-     * 
-     * @return la position en X de la pièce
-     */
+    @Override
     public int getX() {
         return x;
     }
 
-    /**
-     * Retourne la position en Y de la pièce.
-     * 
-     * @return la position en Y de la pièce
-     */
+    @Override
     public int getY() {
         return y;
     }
 
+    @Override
+    public void setShape(int[][] shape) {
+        this.shape = shape;
+    }
+
+    @Override
+    public void setCurrentRotation(int currentRotation) {
+        this.currentRotation = currentRotation;
+    }
+
+    @Override
     public void setX(int x) {
         this.x = x;
     }
 
+    @Override
     public void setY(int y) {
         this.y = y;
     }

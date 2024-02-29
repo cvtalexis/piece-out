@@ -5,17 +5,15 @@ import java.awt.event.*;
 
 import javax.swing.*;
 
+import main.controleur.Controleur;
+
 public class Game extends JFrame implements Runnable {
 
     private GameScreen gameScreen;
     private Thread gameThread;
+    private Controleur controleur;
 
     private GameArea gameArea;
-    private int score; // a supprimer
-    private int level = 1; // a supprimer
-    private int scrorePerLevel = 3 ;// a supprimer
-    private int pause = 1000;   // a supprimer
-    private int speed = 100;   // a supprimer
 
     private final JPanel gameAreaPlaceHolder = new JPanel();
 
@@ -44,10 +42,11 @@ public class Game extends JFrame implements Runnable {
 
         initPlaceholder();
         gameArea = new GameArea(gameAreaPlaceHolder, 10);
+        controleur = new Controleur(gameArea);
         add(gameArea);
         pack();
         setVisible(true);
-        
+
     }
 
     /**
@@ -68,36 +67,34 @@ public class Game extends JFrame implements Runnable {
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_LEFT:
-                        gameArea.moveFigureLeft();
+                        controleur.moveFigureLeft();
                         System.out.println("left");
                         break;
                     case KeyEvent.VK_RIGHT:
-                        gameArea.moveFigureRight();
+                        controleur.moveFigureRight();
                         System.out.println("right");
                         break;
                     case KeyEvent.VK_DOWN:
-                        //gameArea.moveFigureDown();
-                        gameArea.dropFigure();
+                        controleur.moveFigureDown();
+                        // gameArea.dropFigure();
                         System.out.println("down");
                         break;
                     case KeyEvent.VK_UP:
-                        gameArea.moveFigureUP();
+                        controleur.moveFigureUP();
                         System.out.println("up");
                         break;
                     case KeyEvent.VK_R:
+                        controleur.rotateFigure();
                         System.out.println("rotation");
-                        gameArea.rotateFigure();
+                        break;
+                    case KeyEvent.VK_T:
+                        gameArea.testDecorator();
                         break;
                     default:
                         break;
                 }
             }
         });
-    }
-
-    public void updateScore(int score, int level){
-        System.out.println("Score: " + score);
-        System.out.println("Level: " + level);
     }
 
     /**
@@ -110,8 +107,10 @@ public class Game extends JFrame implements Runnable {
 
     /**
      * Fait tourner la boucle de jeu, qui met à jour continuellement le jeu.
-     * La boucle de jeu calcule le temps entre les frames et met à jour la logique du jeu en conséquence.
-     * Elle gère également le rendu de la zone de jeu et suit les frames par seconde (FPS) et les mises à jour par seconde (UPS).
+     * La boucle de jeu calcule le temps entre les frames et met à jour la logique
+     * du jeu en conséquence.
+     * Elle gère également le rendu de la zone de jeu et suit les frames par seconde
+     * (FPS) et les mises à jour par seconde (UPS).
      */
     @Override
     public void run() {
@@ -127,38 +126,14 @@ public class Game extends JFrame implements Runnable {
 
         long now;
 
+        gameArea.spawnBlock();
+
         while (true) {
-
-            gameArea.spawnBlock();
-            while (gameArea.moveFigureDown()) {
-                try {
-                    Thread.sleep(pause);
-
-                } catch (Exception e) {
-                    // TODO: handle exception
-                }
-
-            }
-            if (gameArea.isFigureOutOfBounds()) {
-                System.out.println("Game Over");
-                break;
-            }
-
-            gameArea.moveToBackground();
-            score += gameArea.clearLines();
-            int lvl = score / scrorePerLevel + 1;
-            if (lvl > level) {
-                level = lvl;
-                pause -= speed;
-            }
-            updateScore(score, level);
-
-
-            /************************************** */
             now = System.nanoTime();
 
             // Affichage
             if (now - lastFrame >= timePerFrame) {
+
                 repaint(); // On met à jour l'affichage
                 lastFrame = now;
                 frame++;
@@ -167,6 +142,7 @@ public class Game extends JFrame implements Runnable {
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
                 // TODO : Faire une méthode updateGame
+
                 lastUpdate = now;
                 update++;
             }
