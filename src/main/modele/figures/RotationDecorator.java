@@ -2,8 +2,8 @@ package main.modele.figures;
 
 public class RotationDecorator extends FigureDecorator{
 
-    public RotationDecorator(FigureInterface decoratedFigure) {
-        super(decoratedFigure);
+    public RotationDecorator(FigureInterface decoratedFigure, int x, int y) {
+        super(decoratedFigure, x, y);
     }
 
     @Override

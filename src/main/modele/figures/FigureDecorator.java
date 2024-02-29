@@ -11,6 +11,9 @@ import java.awt.Color;
  */
 public abstract class FigureDecorator implements FigureInterface {
 
+    protected int posx, posy;
+
+
     protected FigureInterface decoratedFigure;
 
     /**
@@ -19,8 +22,10 @@ public abstract class FigureDecorator implements FigureInterface {
      *
      * @param decoratedFigure figure à décorer
      */
-    protected FigureDecorator(FigureInterface decoratedFigure) {
+    protected FigureDecorator(FigureInterface decoratedFigure, int x, int y) {
         this.decoratedFigure = decoratedFigure;
+        posx = x;
+        posy = y;
     }
 
 
@@ -35,6 +40,11 @@ public abstract class FigureDecorator implements FigureInterface {
         decoratedFigure.test();
     }
 
+    @Override
+    public void action(int x, int y){
+        decoratedFigure.action(x, y);
+    }
+
 
 
 
@@ -45,25 +55,7 @@ public abstract class FigureDecorator implements FigureInterface {
         decoratedFigure.move(x, y, direction);
     }
 
-    @Override
-    public void moveUp() {
-        decoratedFigure.moveUp();
-    }
-
-    @Override
-    public void moveDown() {
-        decoratedFigure.moveDown();
-    }
-
-    @Override
-    public void moveRight() {
-        decoratedFigure.moveRight();
-    }
-
-    @Override
-    public void moveLeft() {
-        decoratedFigure.moveLeft();
-    }
+    
 
     @Override
     public void rotate() {

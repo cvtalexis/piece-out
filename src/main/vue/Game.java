@@ -54,7 +54,7 @@ public class Game extends JFrame implements Runnable {
      */
     void initPlaceholder() {
         gameAreaPlaceHolder.setVisible(true);
-        gameAreaPlaceHolder.setBounds(100, 100, 200, 300);
+        gameAreaPlaceHolder.setBounds(100, 100, 200, 200);
         gameAreaPlaceHolder.setBorder(BorderFactory.createLineBorder(Color.BLACK));
     }
 
@@ -76,7 +76,6 @@ public class Game extends JFrame implements Runnable {
                         break;
                     case KeyEvent.VK_DOWN:
                         controleur.moveFigureDown();
-                        // gameArea.dropFigure();
                         System.out.println("down");
                         break;
                     case KeyEvent.VK_UP:
@@ -129,6 +128,27 @@ public class Game extends JFrame implements Runnable {
         gameArea.spawnBlock();
 
         while (true) {
+
+            /* 
+            gameArea.spawnBlock();
+            while (controleur.moveFigureDown()) {
+                try {
+                    Thread.sleep(1000);
+
+                } catch (Exception e) {
+                    // TODO: handle exception
+                }
+
+            }
+            */
+
+
+
+
+
+
+
+            /************************** */
             now = System.nanoTime();
 
             // Affichage

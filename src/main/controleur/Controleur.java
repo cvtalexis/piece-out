@@ -2,6 +2,7 @@ package main.controleur;
 
 import main.vue.*;
 import main.modele.figures.*;
+import main.modele.figures.TranslationDecorator.*;
 
 /**
  * Classe qui gère les interactions utilisateur et met à jour le modèle en
@@ -16,15 +17,22 @@ public class Controleur {
         this.gameScreen = null;
     }
 
+
+
+
+
+
+
+    /*************************************************** */
+
     /**
      * Déplace la figure actuelle vers la droite si possible.
      */
     public void moveFigureRight() {
         FigureInterface block = gameArea.getBlock();
         if (block != null && check("right", block)) {
-            block.moveRight();
+            block.action(0, 0);
         }
-
     }
 
     /**
@@ -33,7 +41,7 @@ public class Controleur {
     public void moveFigureLeft() {
         FigureInterface block = gameArea.getBlock();
         if (block != null && check("left", block)) {
-            block.moveLeft();
+            block.action(0, 0);
         }
     }
 
@@ -42,8 +50,8 @@ public class Controleur {
      */
     public void moveFigureDown() {
         FigureInterface block = gameArea.getBlock();
-        if (block != null && check("down", block)) {
-            block.moveDown();
+       if (block != null && check("down", block)) {
+            block.action(0, 0);
         }
     }
 
@@ -53,7 +61,7 @@ public class Controleur {
     public void moveFigureUP() {
         FigureInterface block = gameArea.getBlock();
         if (block != null && check("up", block)) {
-            block.moveUp();
+            block.action(0, 0);
         }
     }
 

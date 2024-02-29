@@ -13,31 +13,15 @@ public interface FigureInterface {
 
     public void test();
 
+    public void action (int x, int y);
+
+
     /************************************************************************** */
 
     /* Méthodes de déplacement et rotation de la figure */
 
     public void move(int x, int y, Direction direction);
 
-    /**
-     * Déplace la figure vers le haut.
-     */
-    public void moveUp();
-
-    /**
-     * Déplace la figure vers le bas.
-     */
-    public void moveDown();
-
-    /**
-     * Déplace la figure vers la droite.
-     */
-    public void moveRight();
-
-    /**
-     * Déplace la figure vers la gauche.
-     */
-    public void moveLeft();
 
     /**
      * Fait tourner la figure.
@@ -159,5 +143,6 @@ public interface FigureInterface {
      * @return la position du bord droit de la pièce
      */
     public int getRightEdge();
+
 
 }

@@ -3,6 +3,9 @@ package main.vue;
 import main.modele.figures.*;
 import main.modele.figures.TranslationDecorator.*;
 
+
+
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.*;
@@ -41,17 +44,20 @@ public class GameArea extends JPanel {
         Random rd = new Random();
 
         Figure figure = figures[rd.nextInt(figures.length)];
-        FigureDecorator translation = new TranslationDecorator(figure);
-        FigureDecorator rotationEtTranslation = new RotationDecorator(translation);
+        // Décorateurs translation vertical et horizontal
+       // FigureDecorator translationH = new TranslationDecorator(figure,Direction.RIGHT, Direction.LEFT, 0, 0);
+       FigureDecorator translationV = new TranslationDecorator(figure,Direction.UP, Direction.DOWN, 0, 0);
+
+        //FigureDecorator rotationEtTranslation = new RotationDecorator(translationH, 0, 0);
         
-        block = rotationEtTranslation;
+        block = translationV;
         block.spawn(gridColumns);
     }
 
     public void testDecorator() {
-        FigureInterface block2 = new TranslationDecorator(block);
-        block2.move(1, 1, Direction.D);
-        block2.test();
+        //FigureInterface block2 = new TranslationDecorator(block);
+        //block2.move(1, 1, Direction.D);
+        //block2.test();
 
     }
 

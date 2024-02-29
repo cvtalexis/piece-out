@@ -68,6 +68,11 @@ public class Figure implements FigureInterface {
         // System.out.println("Test");
     }
 
+    @Override 
+    public void action(int x, int y){
+        //
+    }
+
     /************************************************************************** */
 
     /* Mouvements */
@@ -76,26 +81,6 @@ public class Figure implements FigureInterface {
     public void move(int x, int y, Direction direction) {
         System.out.println("Figure");
         // Version de base
-    }
-
-    @Override
-    public void moveDown() {
-        // Implémenté dans TranslationDecorator
-    }
-
-    @Override
-    public void moveLeft() {
-        //
-    }
-
-    @Override
-    public void moveRight() {
-        //
-    }
-
-    @Override
-    public void moveUp() {
-        //
     }
 
     @Override
