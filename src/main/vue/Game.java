@@ -2,27 +2,15 @@ package main.vue;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.Objects;
-//import main.vue.GameScreen;
+
 
 
 public class Game extends JFrame implements Runnable {
 
     public static  JFrame window = new JFrame();
-    private ImageIcon image;
-    private JLabel label;
-    //private JPanel main_panel;
-    MenuButtons menuButtons= new MenuButtons();
-
-
-    public JButton play = new JButton("Start");
-    public JButton settings = new JButton("Settings");
-    public JButton quit = new JButton("Quit");
-
-    private GameScreen gameScreen;
+    public GameScreen gameScreen = new GameScreen(this);
     private Thread gameThread;
 
     private final double fps = 120.0; // Frame per second
@@ -37,39 +25,11 @@ public class Game extends JFrame implements Runnable {
         window.setLocationRelativeTo(null);
         window.setResizable(false);
         window.setTitle("Piece Out");
-       try {
-            String url ="ressources/PieceOutMenu.PNG";
-            image = new ImageIcon(url);
-            label = new JLabel(image);
-           //menuButtons.setBackground(Color.BLACK);
-           play.setBounds(300, 100, 75, 25);
-           label.add(play);
-           settings.setBounds(600, 100, 105, 25);
-           label.add(settings);
-           quit.setBounds(900, 100, 75, 25);
-           label.add(quit);
-            window.add(label);
-        } catch (Exception e) {
-            System.out.println("L'image est introuvable");
-        }
-
-       /* play.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Crée et affiche une nouvelle fenêtre
-                window.remove(label);
-                window.add(main_panel);
-                main_panel.add(gameScreen);
-                window.pack();
-            }
-
-        });*/
-        //gameScreen = new GameScreen(this);
-        //add(gameScreen);
-        //window.getContentPane().add(menuButtons);
+        window.add(gameScreen);
         window.setVisible(true);
         window.pack();
     }
+
 
 
  public void start() {
@@ -124,5 +84,6 @@ public class Game extends JFrame implements Runnable {
         Game game = new Game();
         game.start();
     }
+
 
 }
