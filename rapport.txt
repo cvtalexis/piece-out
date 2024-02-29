@@ -15,3 +15,24 @@ Pour l'instant le code est légèrement dans le désordre car par exemple certai
 On peut tester le déplacement des 4 figures qui sont affichées en lançant le jeu
 
 Rapport du 15/02 au 22/02
+
+Rapport du 22/02 au 29/02
+
+Alexis :
+- Réorganisation du code et déplacement de l'arraylist rectangles qui était dans la classe Figure et qui est maintenant dans la classe Controleur afin de bien séparer le modèle de la vue/contrôle, création d'une hashmap qui associe une arraylist de rectangles à chaque figure
+
+- Ajout d'une grille de jeu de taille 10x10 avec le tableau de tableaux de boolean grille dans le Controleur, qui reflète l'état actuel et l'emplacement des figures, la grille est mise à jour après des déplacements ou rotations
+
+- Dans la création des figures dans la classe Controleur, on peut maintenant choisir si la figure peut se déplacer ou non horizontalement et/ou verticalement, grâce à l'ajout de paramètres boolean dans les constructeurs des figures
+
+- Implémentation de la rotation d'une figure, pour chaque figure on a un tableau de tableaux de tableaux d'entiers qui représente les différentes formes pour chaque rotation. On a un centre de rotation pour chaque forme et un symbole est affiché sur chaque figure qui peut effectuer une rotation, le symbole est placé sur le centre de rotation de la figure. La rotation d'une figure change également sa capacité à se déplacer horizontalement ou verticalement (par exemple une figure qui se déplace uniquement horizontalement va se déplacer uniquement de façon verticale si on effectue 1 rotation sur celle-ci).
+
+- Détection des collisions lorsqu'on déplace une figure grâce à la méthode peutDeplacer (dans la classe Controleur) qui vérifie si le prochain déplacement d'une figure est valide ou non en vérifiant que la figure ne se place pas en dehors de la grille ou alors sur des endroits où il y a déjà une autre figure. On fait appel à cette méthode dans la vue (dans la classe GameScreen) lorsqu'on sélectionne une figure et qu'on la glisse pour la déplacer
+
+Iman :
+-Recherches animations zoom in zoom out avec Java swing
+
+Sylvain :
+- Ajout d'autres figures (I, J, L, O, S, T, Z)
+- Implémentation de decorator pattern sur les figures pour donner différentes propriétes
+- Ajout de 2 décorateurs pour les figures (Translation et Rotation)
