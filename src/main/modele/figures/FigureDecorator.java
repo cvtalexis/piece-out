@@ -1,5 +1,7 @@
 package main.modele.figures;
 
+import  main.modele.figures.TranslationDecorator.Direction;
+
 import java.awt.Color;
 
 /**
@@ -30,39 +32,11 @@ public abstract class FigureDecorator implements FigureInterface {
         decoratedFigure.spawn(gridWidth);
     }
 
-    @Override
-    public void test() {
-        decoratedFigure.test();
-    }
-
-
-
-
     /************************************************************************** */
 
     @Override
-    public void move(int x, int y, TranslationDecorator.Direction direction) {
-        decoratedFigure.move(x, y, direction);
-    }
-
-    @Override
-    public void moveUp() {
-        decoratedFigure.moveUp();
-    }
-
-    @Override
-    public void moveDown() {
-        decoratedFigure.moveDown();
-    }
-
-    @Override
-    public void moveRight() {
-        decoratedFigure.moveRight();
-    }
-
-    @Override
-    public void moveLeft() {
-        decoratedFigure.moveLeft();
+    public void move(Direction direction) {
+        decoratedFigure.move(direction);
     }
 
     @Override

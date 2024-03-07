@@ -1,5 +1,6 @@
 package main.modele.figures;
 
+
 public class RotationDecorator extends FigureDecorator{
 
     public RotationDecorator(FigureInterface decoratedFigure) {
@@ -13,5 +14,7 @@ public class RotationDecorator extends FigureDecorator{
         int newRotation = decoratedFigure.getCurrentRotation();
         setShape(getShapes()[newRotation % nbRotation]);
     }
+
+
     
 }

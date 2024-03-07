@@ -4,7 +4,7 @@ import java.awt.Color;
 import java.awt.event.*;
 
 import javax.swing.*;
-
+import main.modele.figures.TranslationDecorator.Direction;
 import main.controleur.Controleur;
 
 public class Game extends JFrame implements Runnable {
@@ -67,28 +67,25 @@ public class Game extends JFrame implements Runnable {
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_LEFT:
-                        controleur.moveFigureLeft();
+                        controleur.move(Direction.LEFT);
                         System.out.println("left");
                         break;
                     case KeyEvent.VK_RIGHT:
-                        controleur.moveFigureRight();
+                        controleur.move(Direction.RIGHT);
                         System.out.println("right");
                         break;
                     case KeyEvent.VK_DOWN:
-                        controleur.moveFigureDown();
+                        controleur.move(Direction.DOWN);
                         // gameArea.dropFigure();
                         System.out.println("down");
                         break;
                     case KeyEvent.VK_UP:
-                        controleur.moveFigureUP();
+                        controleur.move(Direction.UP);
                         System.out.println("up");
                         break;
                     case KeyEvent.VK_R:
                         controleur.rotateFigure();
                         System.out.println("rotation");
-                        break;
-                    case KeyEvent.VK_T:
-                        gameArea.testDecorator();
                         break;
                     default:
                         break;

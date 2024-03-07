@@ -2,6 +2,7 @@ package main.controleur;
 
 import main.vue.*;
 import main.modele.figures.*;
+import main.modele.figures.TranslationDecorator.Direction;
 
 /**
  * Classe qui gère les interactions utilisateur et met à jour le modèle en
@@ -16,45 +17,41 @@ public class Controleur {
         this.gameScreen = null;
     }
 
-    /**
-     * Déplace la figure actuelle vers la droite si possible.
-     */
-    public void moveFigureRight() {
+
+    public void move(Direction direction) {
         FigureInterface block = gameArea.getBlock();
-        if (block != null && check("right", block)) {
-            block.moveRight();
+        if (block == null) {
+            return ;
         }
 
-    }
+        switch(direction){
+            case LEFT :
+                if (checkLeft(block)){
+                    block.move(Direction.LEFT);
+                    gameArea.repaint();
+                }
+                break;
 
-    /**
-     * Déplace la figure actuelle vers la gauche si possible.
-     */
-    public void moveFigureLeft() {
-        FigureInterface block = gameArea.getBlock();
-        if (block != null && check("left", block)) {
-            block.moveLeft();
+            case RIGHT : 
+                if (checkRight(block)){
+                    block.move(Direction.RIGHT);
+                    gameArea.repaint();
+                }
+                break;
+            case UP : 
+                if (checkUp(block)){
+                    block.move(Direction.UP);
+                    gameArea.repaint();
+                }
+                break;
+            case DOWN :
+                if (checkDown(block)){
+                    block.move(Direction.DOWN);
+                    gameArea.repaint();
+                }
+                break;
         }
-    }
 
-    /**
-     * Déplace la figure actuelle vers le bas si possible.
-     */
-    public void moveFigureDown() {
-        FigureInterface block = gameArea.getBlock();
-        if (block != null && check("down", block)) {
-            block.moveDown();
-        }
-    }
-
-    /**
-     * Déplace la figure actuelle vers le haut si possible.
-     */
-    public void moveFigureUP() {
-        FigureInterface block = gameArea.getBlock();
-        if (block != null && check("up", block)) {
-            block.moveUp();
-        }
     }
 
     /**
@@ -77,21 +74,6 @@ public class Controleur {
         }
     }
 
-
-    private boolean check(String direction, FigureInterface block) {
-        switch (direction) {
-            case "left":
-                return checkLeft(block);
-            case "right":
-                return checkRight(block);
-            case "down":
-                return checkDown(block);
-            case "up":
-                return checkUp(block);
-            default:
-                return false;
-        }
-    }
 
     /**
      * Vérifie si la figure dans le puzzle peut bouger vers la droite

@@ -1,8 +1,12 @@
 package main.modele.figures;
 
+import main.modele.figures.TranslationDecorator.Direction;
+
+
 import java.awt.Color;
 
-import main.modele.figures.TranslationDecorator.Direction;
+
+
 
 /**
  * Cette interface représente une figure.
@@ -11,34 +15,14 @@ public interface FigureInterface {
 
     public void spawn(int gridWidth);
 
-    public void test();
 
     /************************************************************************** */
 
     /* Méthodes de déplacement et rotation de la figure */
 
-    public void move(int x, int y, Direction direction);
+    public void move(Direction direction);
 
-    /**
-     * Déplace la figure vers le haut.
-     */
-    public void moveUp();
-
-    /**
-     * Déplace la figure vers le bas.
-     */
-    public void moveDown();
-
-    /**
-     * Déplace la figure vers la droite.
-     */
-    public void moveRight();
-
-    /**
-     * Déplace la figure vers la gauche.
-     */
-    public void moveLeft();
-
+   
     /**
      * Fait tourner la figure.
      */

@@ -4,6 +4,8 @@ import java.awt.*;
 import java.util.*;
 
 import main.modele.figures.TranslationDecorator.*;
+import main.modele.figures.TranslationDecorator.Direction.*;
+
 
 /**
  * Classe qui represente les figures du jeu
@@ -63,39 +65,15 @@ public class Figure implements FigureInterface {
         color = colors[rd.nextInt(colors.length)];
     }
 
-    @Override
-    public void test() {
-        // System.out.println("Test");
-    }
 
     /************************************************************************** */
 
     /* Mouvements */
 
     @Override
-    public void move(int x, int y, Direction direction) {
+    public void move(Direction direction) {
         System.out.println("Figure");
         // Version de base
-    }
-
-    @Override
-    public void moveDown() {
-        // Implémenté dans TranslationDecorator
-    }
-
-    @Override
-    public void moveLeft() {
-        //
-    }
-
-    @Override
-    public void moveRight() {
-        //
-    }
-
-    @Override
-    public void moveUp() {
-        //
     }
 
     @Override

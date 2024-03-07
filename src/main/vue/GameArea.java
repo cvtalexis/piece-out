@@ -13,12 +13,18 @@ public class GameArea extends JPanel {
     private int gridColumns;
     private int gridCellSize;
     private Color[][] background; // A SUPPRIMER
+    private ArrayList<FigureInterface> blocks;
+
+    public ArrayList<FigureInterface> getBlocks() {
+        return blocks;
+    }
 
     private FigureInterface block;
 
     private Figure[] figures;
 
     public GameArea(JPanel placeHolder, int columns) {
+
 
         placeHolder.setVisible(false);
         setBounds(placeHolder.getBounds());
@@ -31,8 +37,10 @@ public class GameArea extends JPanel {
 
         background = new Color[gridRows][gridColumns];
         figures = new Figure[] { new I(), new J(), new L(), new O(), new S(), new T(), new Z() };
+        blocks = new ArrayList<>();
 
     }
+
 
     /**
      * Spawns une nouvelle figure dans game area.
@@ -41,18 +49,23 @@ public class GameArea extends JPanel {
         Random rd = new Random();
 
         Figure figure = figures[rd.nextInt(figures.length)];
-        FigureDecorator translation = new TranslationDecorator(figure);
-        FigureDecorator rotationEtTranslation = new RotationDecorator(translation);
-        
-        block = rotationEtTranslation;
-        block.spawn(gridColumns);
+        FigureDecorator translation = new TranslationDecorator(figure, Direction.LEFT, Direction.RIGHT);
+        FigureDecorator rotation = new RotationDecorator(translation);
+       // block = rotation;
+        blocks.add(rotation);
+        blocks.add(translation);
+        blocks.add(figure);
+        for(FigureInterface block2 : blocks){
+            block2.spawn(gridColumns);
+        }
+       // block.spawn(gridColumns);
+
     }
 
-    public void testDecorator() {
-        FigureInterface block2 = new TranslationDecorator(block);
-        block2.move(1, 1, Direction.D);
-        block2.test();
-
+    private void drawBlocks(Graphics g) {
+        for (FigureInterface block2 : blocks) {
+            drawBlock(g, block2);
+        }
     }
 
     /**
@@ -60,7 +73,7 @@ public class GameArea extends JPanel {
      * 
      * @param g
      */
-    private void drawBlock(Graphics g) {
+    private void drawBlock(Graphics g, FigureInterface block) {
         int h = block.getHeigth();
         int w = block.getWidth();
         Color c = block.getColor();
@@ -203,7 +216,7 @@ public class GameArea extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         drawBackground(g);
-        drawBlock(g);
+        drawBlocks(g);
 
     }
 
