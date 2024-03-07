@@ -36,3 +36,10 @@ Sylvain :
 - Ajout d'autres figures (I, J, L, O, S, T, Z)
 - Implémentation de decorator pattern sur les figures pour donner différentes propriétes
 - Ajout de 2 décorateurs pour les figures (Translation et Rotation)
+
+
+Rapport du 29/02 au 07/03
+
+Sylvain :
+- Refactorisation du code, ajout d'un méthode move générale pour les figures.
+- Mise à jour de la classe du décorateur translation, prenant en paramètre 2 directions.
