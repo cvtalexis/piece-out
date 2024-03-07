@@ -1,6 +1,6 @@
 package main.modele.figures;
 
-import  main.modele.figures.TranslationDecorator.Direction;
+import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 
@@ -11,7 +11,7 @@ import java.awt.Color;
  * Il fournit des fonctionnalités supplémentaires à la figure décorée
  * en transmettant les appels de méthode à la figure décorée.
  */
-public abstract class FigureDecorator implements FigureInterface {
+public abstract class FigureDecorator extends FigureInterface {
 
     protected FigureInterface decoratedFigure;
 
@@ -23,10 +23,9 @@ public abstract class FigureDecorator implements FigureInterface {
      */
     protected FigureDecorator(FigureInterface decoratedFigure) {
         this.decoratedFigure = decoratedFigure;
+
     }
 
-
-    
     @Override
     public void spawn(int gridWidth) {
         decoratedFigure.spawn(gridWidth);
@@ -90,7 +89,7 @@ public abstract class FigureDecorator implements FigureInterface {
 
     @Override
     public void setCurrentRotation(int currentRotation) {
-        decoratedFigure.setCurrentRotation(currentRotation); 
+        decoratedFigure.setCurrentRotation(currentRotation);
     }
 
     @Override
@@ -106,9 +105,8 @@ public abstract class FigureDecorator implements FigureInterface {
     @Override
     public void setShape(int[][] shape) {
         decoratedFigure.setShape(shape);
-        
+
     }
-    
 
     @Override
     public int getX() {
@@ -129,11 +127,5 @@ public abstract class FigureDecorator implements FigureInterface {
     public void setY(int y) {
         decoratedFigure.setY(y);
     }
-
-    
-
-    
-
-    
 
 }

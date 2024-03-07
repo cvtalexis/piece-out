@@ -18,21 +18,25 @@ public class TranslationDecorator extends FigureDecorator {
         LEFT, RIGHT, UP, DOWN
     }
 
-    private Direction dir1;
-    private Direction dir2;
+    private Direction direction;
 
-    public TranslationDecorator(FigureInterface decoratedFigure, Direction dir1, Direction dir2) {
+    public TranslationDecorator(FigureInterface decoratedFigure, Direction dir) {
         super(decoratedFigure);
-        this.dir1 = dir1;
-        this.dir2 = dir2;
+        this.direction = dir;
+
+        decoratedFigure.prev = this;
+        this.sui = decoratedFigure;
+
+        System.out.println("TranslationDecorator created ( " + this + " ) : " + this.sui + " - " + this.prev);
+
     }
 
     /************************************************************************** */
 
     @Override
     public void move(Direction direction) {
-        if (direction == dir1) {
-            switch (dir1) {
+        if (this.direction == direction) {
+            switch (direction) {
                 case LEFT:
                     moveLeft();
                     break;
@@ -46,26 +50,8 @@ public class TranslationDecorator extends FigureDecorator {
                     moveDown();
                     break;
             }
-        }else if (direction == dir2){
-            switch (dir2) {
-                case LEFT:
-                    moveLeft();
-                    break;
-                case RIGHT:
-                    moveRight();
-                    break;
-                case UP:
-                    moveUp();
-                    break;
-                case DOWN:
-                    moveDown();
-                    break;
-            }
-        
-        }else{
-            return;
-        }
-
+        } else
+            decoratedFigure.move(direction);
     }
 
     private void moveDown() {

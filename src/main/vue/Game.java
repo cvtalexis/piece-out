@@ -24,7 +24,6 @@ public class Game extends JFrame implements Runnable {
      * Constructeur de la classe {@code Game}.
      */
     public Game() {
-
         init();
         initControls();
     }
@@ -35,7 +34,6 @@ public class Game extends JFrame implements Runnable {
     private void init() {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        // setResizable(false);
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
         // add(gameScreen);

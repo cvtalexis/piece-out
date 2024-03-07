@@ -3,63 +3,95 @@ package main.vue;
 import main.modele.figures.*;
 import main.modele.figures.TranslationDecorator.*;
 
-import javax.swing.*;
 import java.awt.*;
 import java.util.*;
+import javax.swing.*;
+import java.awt.event.*;
 
 public class GameArea extends JPanel {
 
     private int gridRows;
     private int gridColumns;
     private int gridCellSize;
-    private Color[][] background; // A SUPPRIMER
-    private ArrayList<FigureInterface> blocks;
-
-    public ArrayList<FigureInterface> getBlocks() {
-        return blocks;
-    }
 
     private FigureInterface block;
-
     private Figure[] figures;
+    private ArrayList<FigureInterface> blocks;
+
+    private Color[][] background; // A SUPPRIMER
 
     public GameArea(JPanel placeHolder, int columns) {
-
-
-        placeHolder.setVisible(false);
-        setBounds(placeHolder.getBounds());
-        setBackground(placeHolder.getBackground());
-        setBorder(placeHolder.getBorder());
+        initControl();
+        initPanel(placeHolder);
 
         gridColumns = columns;
         gridCellSize = getBounds().width / gridColumns;
         gridRows = getBounds().height / gridCellSize;
-
         background = new Color[gridRows][gridColumns];
         figures = new Figure[] { new I(), new J(), new L(), new O(), new S(), new T(), new Z() };
         blocks = new ArrayList<>();
 
     }
 
+    private void initPanel(JPanel placeHolder) {
+        placeHolder.setVisible(false);
+        setBounds(placeHolder.getBounds());
+        setBackground(placeHolder.getBackground());
+        setBorder(placeHolder.getBorder());
+    }
+
+    private void initControl() {
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                System.out.println("Mouse clicked");
+                int mouseX = e.getX();
+                int mouseY = e.getY();
+
+                for (int i = blocks.size() - 1; i >= 0; i--) {
+                    FigureInterface fig = blocks.get(i);
+                    System.out.println("fig : " + fig.toString());
+
+                    int x = fig.getX() * gridCellSize;
+                    int y = fig.getY() * gridCellSize;
+                    int w = fig.getWidth() * gridCellSize;
+                    int h = fig.getHeigth() * gridCellSize;
+
+                    if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
+                        selectFigure(i);
+                        repaint();
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    private void selectFigure(int i) {
+        if (i >= 0 && i < blocks.size()) {
+            block = blocks.get(i);
+            System.out.println("Selected block : " + block.toString());
+        }
+    }
 
     /**
      * Spawns une nouvelle figure dans game area.
      */
     public void spawnBlock() {
         Random rd = new Random();
+        for (int j = 0; j < 3; j++) {
+            Figure figure = figures[rd.nextInt(figures.length)];
+            TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
+            TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
+            // FigureDecorator r = new RotationDecorator(right);
+            // FigureDecorator d = new TranslationDecorator(r, Direction.DOWN);
+            // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement
+            blocks.add(right);
 
-        Figure figure = figures[rd.nextInt(figures.length)];
-        FigureDecorator translation = new TranslationDecorator(figure, Direction.LEFT, Direction.RIGHT);
-        FigureDecorator rotation = new RotationDecorator(translation);
-       // block = rotation;
-        blocks.add(rotation);
-        blocks.add(translation);
-        blocks.add(figure);
-        for(FigureInterface block2 : blocks){
-            block2.spawn(gridColumns);
         }
-       // block.spawn(gridColumns);
-
+        for (FigureInterface fig : blocks) {
+            fig.spawn(gridColumns);
+        }
     }
 
     private void drawBlocks(Graphics g) {
@@ -90,10 +122,8 @@ public class GameArea extends JPanel {
                     int y = (block.getY() + row) * gridCellSize;
                     drawGridSquareBottom(g, x, y);
                 }
-
             }
         }
-
     }
 
     private void drawGridSquareBottom(Graphics g, int x, int y) {
@@ -220,8 +250,7 @@ public class GameArea extends JPanel {
 
     }
 
-
-    /* GETTERS SETTERS  */
+    /* GETTERS SETTERS */
 
     public FigureInterface getBlock() {
         return block;
@@ -245,5 +274,9 @@ public class GameArea extends JPanel {
 
     public Figure[] getFigures() {
         return figures;
+    }
+
+    public ArrayList<FigureInterface> getBlocks() {
+        return blocks;
     }
 }

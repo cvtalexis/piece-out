@@ -63,6 +63,8 @@ public class Controleur {
             return;
         }
         block.rotate();
+        // traiter toute la décoration, en remontant au block de base 
+        // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)        
         if (block.getLeftEdge() < 0) {
             block.setX(0);
         }

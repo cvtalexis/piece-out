@@ -2,31 +2,26 @@ package main.modele.figures;
 
 import main.modele.figures.TranslationDecorator.Direction;
 
-
 import java.awt.Color;
-
-
-
 
 /**
  * Cette interface représente une figure.
  */
-public interface FigureInterface {
+public abstract class FigureInterface {
 
-    public void spawn(int gridWidth);
+    protected FigureInterface prev;
+    protected FigureInterface sui;
 
-
-    /************************************************************************** */
+    public abstract void spawn(int gridWidth);
 
     /* Méthodes de déplacement et rotation de la figure */
 
-    public void move(Direction direction);
+    public abstract void move(Direction direction);
 
-   
     /**
      * Fait tourner la figure.
      */
-    public void rotate();
+    public abstract void rotate();
 
     /* GETTERS SETTERS */
 
@@ -35,84 +30,84 @@ public interface FigureInterface {
      * 
      * @return la position en X de la pièce
      */
-    public int getX();
+    public abstract int getX();
 
     /**
      * Retourne la position en Y de la pièce.
      * 
      * @return la position en Y de la pièce
      */
-    public int getY();
+    public abstract int getY();
 
     /**
      * Change la coordonnée x de la figure.
      *
      * @param x nouvelle coordonnée x
      */
-    public void setX(int x);
+    public abstract void setX(int x);
 
     /**
      * Change la coordonnée y de la figure.
      *
      * @param y nouvelle coordonnée y
      */
-    public void setY(int y);
+    public abstract void setY(int y);
 
     /**
      * Retourne la forme de la pièce.
      * 
      * @return la forme de la pièce
      */
-    public int[][] getShape();
+    public abstract int[][] getShape();
 
     /**
      * Change la forme de la pièce.
      *
      * @param shape nouvelle forme de la pièce
      */
-    public void setShape(int[][] shape);
+    public abstract void setShape(int[][] shape);
 
     /**
      * Retourne les différentes formes de la pièce.
      * 
      * @return les différentes formes de la pièce
      */
-    public int[][][] getShapes();
+    public abstract int[][][] getShapes();
 
     /**
      * Retourne la rotation actuelle de la pièce.
      * 
      * @return la rotation actuelle de la pièce
      */
-    public int getCurrentRotation();
+    public abstract int getCurrentRotation();
 
     /**
      * Change la rotation actuelle de la pièce.
      *
      * @param currentRotation nouvelle rotation actuelle de la pièce
      */
-    public void setCurrentRotation(int currentRotation);
+    public abstract void setCurrentRotation(int currentRotation);
 
     /**
      * Retourne la largeur de la pièce.
      * 
      * @return la largeur de la pièce
      */
-    public int getWidth();
+    public abstract int getWidth();
 
     /**
      * Retourne la hauteur de la pièce.
      * 
      * @return la hauteur de la pièce
      */
-    public int getHeigth();
+    public abstract int getHeigth();
 
     /**
      * Retourne la couleur de la pièce.
      * 
      * @return la couleur de la pièce
      */
-    public Color getColor();
+    public abstract Color getColor();
 
     /* Vérification des bords */
 
@@ -121,27 +116,27 @@ public interface FigureInterface {
      * 
      * @return la position du bord inférieur de la pièce
      */
-    public int getBottomEdge();
+    public abstract int getBottomEdge();
 
     /**
      * Retourne la position du bord supérieur de la pièce.
      * 
      * @return la position du bord supérieur de la pièce
      */
-    public int getTopEdge();
+    public abstract int getTopEdge();
 
     /**
      * Retourne la position du bord gauche de la pièce.
      * 
      * @return la position du bord gauche de la pièce
      */
-    public int getLeftEdge();
+    public abstract int getLeftEdge();
 
     /**
      * Retourne la position du bord droit de la pièce.
      * 
      * @return la position du bord droit de la pièce
      */
-    public int getRightEdge();
+    public abstract int getRightEdge();
 
 }
