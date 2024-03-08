@@ -79,14 +79,15 @@ public class GameArea extends JPanel {
      */
     public void spawnBlock() {
         Random rd = new Random();
-        for (int j = 0; j < 3; j++) {
+        for (int j = 0; j < 2; j++) {
             Figure figure = figures[rd.nextInt(figures.length)];
             TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
             TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
-            // FigureDecorator r = new RotationDecorator(right);
-            // FigureDecorator d = new TranslationDecorator(r, Direction.DOWN);
+            TranslationDecorator up = new TranslationDecorator(right, Direction.UP);
+            TranslationDecorator down = new TranslationDecorator(up, Direction.DOWN);
+            FigureDecorator rotate = new RotationDecorator(down);
             // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement
-            blocks.add(right);
+            blocks.add(rotate);
 
         }
         for (FigureInterface fig : blocks) {
@@ -117,20 +118,9 @@ public class GameArea extends JPanel {
                     int x = (block.getX() + col) * gridCellSize;
                     int y = (block.getY() + row) * gridCellSize;
                     drawGridSquare(g, c, x, y);
-                } else if (shape[row][col] == 2) {
-                    int x = (block.getX() + col) * gridCellSize;
-                    int y = (block.getY() + row) * gridCellSize;
-                    drawGridSquareBottom(g, x, y);
                 }
             }
         }
-    }
-
-    private void drawGridSquareBottom(Graphics g, int x, int y) {
-        g.setColor(Color.black);
-        g.fillRect(x, y, gridCellSize, gridCellSize);
-        g.setColor(Color.black);
-        g.drawRect(x, y, gridCellSize, gridCellSize);
     }
 
     // A SUPPRIMER
@@ -154,27 +144,6 @@ public class GameArea extends JPanel {
         g.fillRect(x, y, gridCellSize, gridCellSize);
         g.setColor(Color.black);
         g.drawRect(x, y, gridCellSize, gridCellSize);
-    }
-
-    // A SUPPRIMER
-    public void moveToBackground() {
-        int[][] shape = block.getShape();
-        int h = block.getHeigth();
-        int w = block.getWidth();
-
-        int xPos = block.getX();
-        int yPos = block.getY();
-
-        Color color = block.getColor();
-
-        for (int r = 0; r < h; r++) {
-            for (int c = 0; c < w; c++) {
-                if (shape[r][c] == 1) {
-                    background[yPos + r][xPos + c] = color;
-
-                }
-            }
-        }
     }
 
     // A SUPPRIMER
@@ -219,28 +188,6 @@ public class GameArea extends JPanel {
             background[r][i] = null;
         }
     }
-
-    /*
-     * public void addFigureToBackground() {
-     * int[][] shape = block.getShape();
-     * int h = block.getHeigth();
-     * int w = block.getWidth();
-     * 
-     * int xPos = block.getX();
-     * int yPos = block.getY();
-     * 
-     * Color color = block.getColor();
-     * 
-     * for (int r = 0; r < h; r++) {
-     * for (int c = 0; c < w; c++) {
-     * if (shape[r][c] == 1) {
-     * backgroundFigures[yPos + r][xPos + c] = block;
-     * 
-     * }
-     * }
-     * }
-     * }
-     */
 
     @Override
     protected void paintComponent(Graphics g) {

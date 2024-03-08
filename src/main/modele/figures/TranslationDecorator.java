@@ -1,18 +1,16 @@
 package main.modele.figures;
 
 /**
- * {@code TranslationDecorator} est une implémentation de l'interface
- * {@code FigureInterface}.
- * Représente un décorateur pour une figure qui ajoute la fonctionnalité de
+ * Hérite de {@code FigureDecorator}, représente un décorateur de translation
+ * pour une figure.
+ * Elle permet de modifier le comportement d'une figure en ajoutant de la
  * translation.
- * Il permet à la figure d'être déplacée dans différentes directions: gauche,
- * droite, haut et bas.
  */
 public class TranslationDecorator extends FigureDecorator {
 
+
     /**
      * Enumération représentant les différentes directions de translation.
-     * Les valeurs possibles sont : G (gauche), D (droite), H (haut), B (bas).
      */
     public enum Direction {
         LEFT, RIGHT, UP, DOWN
@@ -20,6 +18,12 @@ public class TranslationDecorator extends FigureDecorator {
 
     private Direction direction;
 
+    /**
+     * Constructeur de la classe {@code TranslationDecorator}.
+     * 
+     * @param decoratedFigure La figure à décorer.
+     * @param dir             La direction de la translation.
+     */
     public TranslationDecorator(FigureInterface decoratedFigure, Direction dir) {
         super(decoratedFigure);
         this.direction = dir;
@@ -33,6 +37,14 @@ public class TranslationDecorator extends FigureDecorator {
 
     /************************************************************************** */
 
+    /**
+     * Déplace la figure dans la direction spécifiée.
+     * Si la direction spécifiée correspond à la direction de la translation,
+     * la figure est déplacée dans cette direction.
+     * Sinon, la méthode délègue le déplacement à la figure décorée.
+     * 
+     * @param direction La direction du déplacement.
+     */
     @Override
     public void move(Direction direction) {
         if (this.direction == direction) {
@@ -54,21 +66,33 @@ public class TranslationDecorator extends FigureDecorator {
             decoratedFigure.move(direction);
     }
 
+    /**
+     * Déplace la figure décorée d'une unité vers le bas.
+     */
     private void moveDown() {
         int y = decoratedFigure.getY();
         setY(y + 1);
     }
 
+    /**
+     * Déplace la figure décorée d'une unité vers la gauche.
+     */
     private void moveLeft() {
         int x = decoratedFigure.getX();
         setX(x - 1);
     }
 
+    /**
+     * Déplace la figure décorée d'une unité vers la droite.
+     */
     private void moveRight() {
         int x = decoratedFigure.getX();
         setX(x + 1);
     }
 
+    /**
+     * Déplace la figure décorée d'une unité vers le haut.
+     */
     private void moveUp() {
         int y = decoratedFigure.getY();
         setY(y - 1);

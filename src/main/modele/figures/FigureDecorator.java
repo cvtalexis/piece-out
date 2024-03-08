@@ -5,21 +5,18 @@ import main.modele.figures.TranslationDecorator.Direction;
 import java.awt.Color;
 
 /**
- * {@code FigureDecorator} est une implémentation de l'interface
- * {@code FigureInterface}
- * qui agit comme un décorateur pour d'autres figures.
- * Il fournit des fonctionnalités supplémentaires à la figure décorée
- * en transmettant les appels de méthode à la figure décorée.
+ * Classe abstraite représentant un décorateur de figure.
+ * Cette classe étend {@code FigureInterface} et permet de décorer une figure en ajoutant des fonctionnalités supplémentaires.
  */
 public abstract class FigureDecorator extends FigureInterface {
 
     protected FigureInterface decoratedFigure;
 
     /**
-     * Constructeur de {@code FigureDecorator} .
-     * Constructs a FigureDecorator object with the specified decorated figure.
+     * Constructeur de {@code FigureDecorator}.
+     * Construit un objet FigureDecorator avec la figure décorée spécifiée.
      *
-     * @param decoratedFigure figure à décorer
+     * @param decoratedFigure la figure à décorer
      */
     protected FigureDecorator(FigureInterface decoratedFigure) {
         this.decoratedFigure = decoratedFigure;

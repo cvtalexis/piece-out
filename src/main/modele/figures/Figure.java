@@ -18,7 +18,6 @@ public class Figure extends FigureInterface {
     protected int currentRotation;
     protected Color[] colors = { Color.BLUE, Color.GREEN, Color.RED, Color.YELLOW };
 
-
     /**
      * Constructeur de la classe Figure.
      * 
@@ -49,15 +48,16 @@ public class Figure extends FigureInterface {
             }
             shape = shapes[i];
         }
-
     }
 
+   
+    @Override
     public void spawn(int gridWidth) {
         Random rd = new Random();
 
         currentRotation = rd.nextInt(shapes.length);
         shape = shapes[currentRotation];
-        y = rd.nextInt(getHeigth()); 
+        y = rd.nextInt(getHeigth());
         x = rd.nextInt(gridWidth - getWidth());
         color = colors[rd.nextInt(colors.length)];
     }
@@ -78,68 +78,83 @@ public class Figure extends FigureInterface {
     }
 
     /* Vérification des Bords */
+    @Override
     public int getBottomEdge() {
         return y + getHeigth();
     }
 
+    @Override
     public int getTopEdge() {
         return y;
     }
 
+    @Override
     public int getLeftEdge() {
         return x;
     }
 
+    @Override
     public int getRightEdge() {
         return x + getWidth();
     }
 
     /* Getters et Setters */
-
+    @Override
     public int[][] getShape() {
         return shape;
     }
 
+    @Override
     public int[][][] getShapes() {
         return shapes;
     }
 
+    @Override
     public int getCurrentRotation() {
         return currentRotation;
     }
 
+    @Override
     public Color getColor() {
         return color;
     }
 
+    @Override
     public int getHeigth() {
         return shape.length;
     }
 
+    @Override
     public int getWidth() {
         return shape[0].length;
     }
 
+    @Override
     public int getX() {
         return x;
     }
 
+    @Override
     public int getY() {
         return y;
     }
 
+    @Override
     public void setShape(int[][] shape) {
         this.shape = shape;
     }
 
+    @Override
     public void setCurrentRotation(int currentRotation) {
         this.currentRotation = currentRotation;
     }
 
+    @Override
     public void setX(int x) {
         this.x = x;
     }
 
+    @Override
     public void setY(int y) {
         this.y = y;
     }

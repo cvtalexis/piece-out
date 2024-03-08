@@ -5,66 +5,75 @@ import main.modele.figures.*;
 import main.modele.figures.TranslationDecorator.Direction;
 
 /**
- * Classe qui gère les interactions utilisateur et met à jour le modèle en
- * conséquence
+ * La classe {@code Controleur} représente le contrôleur du jeu.
+ * 
+ * Elle est responsable de la gestion des interactions entre la vue et le
+ * modèle.
  */
 public class Controleur {
     private GameScreen gameScreen;
     private GameArea gameArea;
 
+    /**
+     * Crée une nouvelle instance de la classe {@code Controleur}.
+     * 
+     * @param gameArea l'objet GameArea associé au contrôleur
+     */
     public Controleur(GameArea gameArea) {
         this.gameArea = gameArea;
         this.gameScreen = null;
     }
 
-
+    /**
+     * Déplace le bloc actuel dans la direction spécifiée.
+     * 
+     * @param direction la direction dans laquelle déplacer le bloc
+     */
     public void move(Direction direction) {
         FigureInterface block = gameArea.getBlock();
         if (block == null) {
-            return ;
+            return;
         }
-
-        switch(direction){
-            case LEFT :
-                if (checkLeft(block)){
+        switch (direction) {
+            case LEFT:
+                if (checkLeft(block)) {
                     block.move(Direction.LEFT);
                     gameArea.repaint();
                 }
                 break;
 
-            case RIGHT : 
-                if (checkRight(block)){
+            case RIGHT:
+                if (checkRight(block)) {
                     block.move(Direction.RIGHT);
                     gameArea.repaint();
                 }
                 break;
-            case UP : 
-                if (checkUp(block)){
+            case UP:
+                if (checkUp(block)) {
                     block.move(Direction.UP);
                     gameArea.repaint();
                 }
                 break;
-            case DOWN :
-                if (checkDown(block)){
+            case DOWN:
+                if (checkDown(block)) {
                     block.move(Direction.DOWN);
                     gameArea.repaint();
                 }
                 break;
         }
-
     }
 
     /**
      * Fait tourner la figure actuelle si possible.
      */
-    public void rotateFigure(){
+    public void rotateFigure() {
         FigureInterface block = gameArea.getBlock();
         if (block == null) {
             return;
         }
         block.rotate();
-        // traiter toute la décoration, en remontant au block de base 
-        // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)        
+        // traiter toute la décoration, en remontant au block de base
+        // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)
         if (block.getLeftEdge() < 0) {
             block.setX(0);
         }
@@ -76,12 +85,12 @@ public class Controleur {
         }
     }
 
-
     /**
-     * Vérifie si la figure dans le puzzle peut bouger vers la droite
+     * Vérifie si une figure donnée peut se déplacer vers la droite sans entrer en
+     * collision avec d'autres figures ou atteindre le bord droit de la zone de jeu.
      * 
-     * @param figure figure à vérifier.
-     * @return true si oui, false sinon.
+     * @param figure La figure à vérifier.
+     * @return true si la figure peut se déplacer vers la droite, false sinon.
      */
     private boolean checkRight(FigureInterface figure) {
         if (figure.getRightEdge() == gameArea.getGridColumns()) {
@@ -100,10 +109,35 @@ public class Controleur {
                     if (y < 0) {
                         break;
                     }
-                    if (gameArea.getBack()[y][x] != null) {
-                        return false;
+
+                    /*
+                     * En parcourant toutes les figures,
+                     * vérifier si le côté gauche d'une figure est en colission
+                     * avec le coté droit de la figure qu'on déplace
+                     */
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure != figure2) {
+
+                            int[][] shape2 = figure2.getShape();
+                            int h2 = figure2.getHeigth();
+                            int w2 = figure2.getWidth();
+
+                            for (int row2 = 0; row2 < h2; row2++) {
+                                for (int col2 = 0; col2 < w2; col2++) {
+                                    if (shape2[row2][col2] != 0) {
+                                        int x2 = figure2.getX() + col2 - 1;
+                                        int y2 = figure2.getY() + row2;
+                                        if ((x2 == x - 1 && y2 == y) || (x2 + 1 == x && y2 == y)) {
+                                            return false;
+                                        }
+                                    }
+
+                                }
+
+                            }
+                        }
                     }
-                    break;
+
                 }
             }
         }
@@ -111,32 +145,60 @@ public class Controleur {
     }
 
     /**
-     * Vérifie si la figure dans le puzzle peut bouger vers la gauche
+     * Vérifie si une figure peut se déplacer vers la gauche sans entrer en
+     * collision
+     * avec d'autres figures
+     * ou atteindre le bord gauche de la zone de jeu.
      * 
-     * @param figure figure à vérifier.
-     * @return true si oui, false sinon.
+     * @param figure figure à vérifier
+     * @return true si la figure peut se déplacer vers la gauche, false sinon
      */
-    private boolean checkLeft(FigureInterface block) {
-        if (block.getLeftEdge() == 0) {
+    private boolean checkLeft(FigureInterface figure) {
+        if (figure.getLeftEdge() == 0) {
             return false;
         }
 
-        int[][] shape = block.getShape();
-        int h = block.getHeigth();
-        int w = block.getWidth();
+        int[][] shape = figure.getShape();
+        int h = figure.getHeigth();
+        int w = figure.getWidth();
 
         for (int row = 0; row < h; row++) {
             for (int col = 0; col < w; col++) {
                 if (shape[row][col] != 0) {
-                    int x = block.getX() + col - 1;
-                    int y = block.getY() + row;
+                    int x = figure.getX() + col - 1;
+                    int y = figure.getY() + row;
                     if (y < 0) {
                         break;
                     }
-                    if (gameArea.getBack()[y][x] != null) {
-                        return false;
+
+                    /*
+                     * En parcourant toutes les figures,
+                     * vérifier si le côté droit d'une figure est en colission
+                     * avec le coté gauche de la figure qu'on déplace
+                     */
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure2 != figure) {
+
+                            int[][] shape2 = figure2.getShape();
+                            int h2 = figure2.getHeigth();
+                            int w2 = figure2.getWidth();
+
+                            for (int row2 = 0; row2 < h2; row2++) {
+                                for (int col2 = w2 - 1; col2 >= 0; col2--) {
+                                    if (shape2[row2][col2] != 0) {
+                                        int x2 = figure2.getX() + col2 + 1;
+                                        int y2 = figure2.getY() + row2;
+
+                                        if ((x2 - 1 == x && y2 == y) || (x2 == x + 1 && y2 == y)) {
+                                            return false;
+
+                                        }
+                                    }
+
+                                }
+                            }
+                        }
                     }
-                    break;
                 }
             }
         }
@@ -145,32 +207,56 @@ public class Controleur {
     }
 
     /**
-     * Vérifie si la figure dans le puzzle peut bouger vers le bas
+     * Vérifie si la figure peut descendre sans entrer en collision avec d'autres
+     * figures,
+     * ou atteindre le bord bas de la zone de jeu.
      * 
-     * @param figure figure à vérifier.
-     * @return true si oui, false sinon.
+     * @param figure la figure à vérifier
+     * @return true si la figure peut se déplacer vers le bas, false sinon
      */
-    private boolean checkDown(FigureInterface block) {
-        if (block.getBottomEdge() == gameArea.getGridRows()) {
+    private boolean checkDown(FigureInterface figure) {
+        if (figure.getBottomEdge() == gameArea.getGridRows()) {
             return false;
         }
 
-        int[][] shape = block.getShape();
-        int h = block.getHeigth();
-        int w = block.getWidth();
+        int[][] shape = figure.getShape();
+        int h = figure.getHeigth();
+        int w = figure.getWidth();
 
         for (int col = 0; col < w; col++) {
             for (int row = h - 1; row >= 0; row--) {
                 if (shape[row][col] != 0) {
-                    int x = block.getX() + col;
-                    int y = block.getY() + row + 1;
+                    int x = figure.getX() + col;
+                    int y = figure.getY() + row + 1;
                     if (y < 0) {
                         break;
                     }
-                    if (gameArea.getBack()[y][x] != null) {
-                        return false;
+
+                    /*
+                     * En parcourant toutes les figures,
+                     * vérifier si le côté haut d'une figure est en colission
+                     * avec le coté bas de la figure qu'on déplace
+                     */
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure2 != figure) {
+
+                            int[][] shape2 = figure2.getShape();
+                            int h2 = figure2.getHeigth();
+                            int w2 = figure2.getWidth();
+
+                            for (int col2 = 0; col2 < w2; col2++) {
+                                for (int row2 = 0; row2 < h2; row2++) {
+                                    if (shape2[row2][col2] != 0) {
+                                        int x2 = figure2.getX() + col2;
+                                        int y2 = figure2.getY() + row2 - 1;
+                                        if ((x == x2 && y == y2 + 1) || (x == x2 && y - 1 == y2)) {
+                                            return false;
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
-                    break;
                 }
             }
         }
@@ -178,31 +264,57 @@ public class Controleur {
     }
 
     /**
-     * Vérifie si la figure dans le puzzle peut bouger vers le haut
+     * Vérifie si une figure peut se déplacer vers le haut sans entrer en collision
+     * avec d'autres figure
+     * ou atteindre le bord haut de la zone de jeu.
      * 
-     * @param figure figure à vérifier.
-     * @return true si oui, false sinon.
+     * @param figure La figure à vérifier.
+     * @return true si la figure peut se déplacer vers le haut, false sinon.
      */
-    private boolean checkUp(FigureInterface block) {
-        if (block.getTopEdge() == 0) {
+    private boolean checkUp(FigureInterface figure) {
+        if (figure.getTopEdge() == 0) {
             return false;
         }
-        int[][] shape = block.getShape();
-        int h = block.getHeigth();
-        int w = block.getWidth();
+        int[][] shape = figure.getShape();
+        int h = figure.getHeigth();
+        int w = figure.getWidth();
 
         for (int col = 0; col < w; col++) {
             for (int row = 0; row < h; row++) {
                 if (shape[row][col] != 0) {
-                    int x = block.getX() + col;
-                    int y = block.getY() + row - 1;
+                    int x = figure.getX() + col;
+                    int y = figure.getY() + row - 1;
                     if (y < 0) {
                         break;
                     }
-                    if (gameArea.getBack()[y][x] != null) {
-                        return false;
+
+                    /*
+                     * En parcourant toutes les figures,
+                     * vérifier si le côté bas d'une figure est en colission
+                     * avec le coté haut de la figure qu'on déplace
+                     */
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure != figure2) {
+
+                            int[][] shape2 = figure2.getShape();
+                            int h2 = figure2.getHeigth();
+                            int w2 = figure2.getWidth();
+
+                            for (int col2 = 0; col2 < w2; col2++) {
+                                for (int row2 = h2 - 1; row2 >= 0; row2--) {
+                                    if (shape2[row2][col2] != 0) {
+                                        int x2 = figure2.getX() + col2;
+                                        int y2 = figure2.getY() + row2 + 1;
+
+                                        if ((x2 == x && y2 - 1 == y) || (x2 == x && y2 == y + 1)) {
+                                            return false;
+                                        }
+
+                                    }
+                                }
+                            }
+                        }
                     }
-                    break;
                 }
             }
         }

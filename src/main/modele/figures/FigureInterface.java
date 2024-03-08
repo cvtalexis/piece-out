@@ -5,17 +5,29 @@ import main.modele.figures.TranslationDecorator.Direction;
 import java.awt.Color;
 
 /**
- * Cette interface représente une figure.
+ * {@code FigureInterface} représente une figure abstraite dans le jeu.
+ * Elle définit les méthodes et les propriétés communes à toutes les figures du
+ * jeu.
  */
 public abstract class FigureInterface {
 
     protected FigureInterface prev;
     protected FigureInterface sui;
 
+    /**
+     * Génère une nouvelle figure aléatoire et la positionne sur la grille.
+     * 
+     * @param gridWidth la largeur de la grille
+     */
     public abstract void spawn(int gridWidth);
 
     /* Méthodes de déplacement et rotation de la figure */
 
+    /**
+     * Déplace la figure dans la direction spécifiée.
+     *
+     * @param direction La direction dans laquelle déplacer la figure.
+     */
     public abstract void move(Direction direction);
 
     /**
