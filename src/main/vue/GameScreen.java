@@ -8,8 +8,16 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class GameScreen extends JPanel {
 
@@ -37,6 +45,11 @@ public class GameScreen extends JPanel {
 
     private boolean soundEnabled = true; // Variable pour suivre l'état du son
     private Clip clip; // Clip pour la lecture audio
+
+    //public Rectangle[] rectangles;
+    public int selectedRectangleIndex = -1;
+
+    public Rectangle rectangle;
 
 
     /**
@@ -66,21 +79,21 @@ public class GameScreen extends JPanel {
                 playWindow.setResizable(false);
                 playWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 playWindow.setSize(Game.window.getWidth(), Game.window.getHeight());
-                backToMainMenu.setMenuLocation(30,50);
+                backToMainMenu.setMenuLocation(30, 50);
                 backToMainMenu.add(backToMainMenuitem);
-                helpMenu.setMenuLocation(90,50);
+                helpMenu.setMenuLocation(90, 50);
                 helpMenu.add(helpMenuItem);
-                playBar.add(backToMainMenu,helpMenu);
+                playBar.add(backToMainMenu, helpMenu);
                 try {
                     String url ="ressources/PlayWindowBackground.PNG";
                     image = new ImageIcon(url);
                     label = new JLabel(image);
                     playWindow.setJMenuBar(playBar);
                     label.add(playBar);
+                    playWindow.add(label);
                 } catch (Exception ex) {
                     System.out.println("L'image est introuvable");
                 }
-                playWindow.add(label);
                 playWindow.pack();
                 playWindow.setVisible(true);
                 Game.window.dispose();
@@ -114,6 +127,7 @@ public class GameScreen extends JPanel {
         });
     }
 
+
     // Méthode pour lire le son
     private void playSound(String soundFile) {
         try {
@@ -134,11 +148,11 @@ public class GameScreen extends JPanel {
         }
     }
 
-    @Override
+    /*@Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, 100, 200);
-    }
+    }*/
 
 }
