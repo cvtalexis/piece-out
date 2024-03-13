@@ -1,10 +1,16 @@
 package main.vue;
 
 import javax.swing.*;
+import java.awt.*;
+import java.io.IOException;
+import java.util.Objects;
+
+
 
 public class Game extends JFrame implements Runnable {
 
-    private GameScreen gameScreen;
+    public static  JFrame window = new JFrame();
+    public GameScreen gameScreen = new GameScreen(this);
     private Thread gameThread;
 
     private final double fps = 120.0; // Frame per second
@@ -15,20 +21,22 @@ public class Game extends JFrame implements Runnable {
      */
     public Game() {
 
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
-        setTitle("Piece Out");
-        gameScreen = new GameScreen(this);
-        add(gameScreen);
-        pack();
-        setVisible(true);
+        window.setDefaultCloseOperation(EXIT_ON_CLOSE);
+        window.setLocationRelativeTo(null);
+        window.setResizable(false);
+        window.setTitle("Piece Out");
+        window.add(gameScreen);
+        window.setVisible(true);
+        window.pack();
     }
 
-    public void start() {
+
+
+ public void start() {
         gameThread = new Thread(this);
         gameThread.start();
     }
+
 
     @Override
     public void run() {
@@ -76,5 +84,6 @@ public class Game extends JFrame implements Runnable {
         Game game = new Game();
         game.start();
     }
+
 
 }
