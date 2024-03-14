@@ -1,4 +1,5 @@
 package main.vue;
+import javax.imageio.ImageIO;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -11,13 +12,18 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.awt.image.RescaleOp;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+
+import static main.vue.PuzzleLoader.loadPuzzle;
 
 public class GameScreen extends JPanel {
 
@@ -30,8 +36,6 @@ public class GameScreen extends JPanel {
     public JButton play = new JButton("Start");
     public JButton settings = new JButton("Settings");
     public JButton quit = new JButton("Quit");
-
-    //public JButton backToMainMenu = new JButton("Back To Main Menu");
 
     public JMenuBar playBar = new JMenuBar();
 
@@ -50,12 +54,13 @@ public class GameScreen extends JPanel {
     public int selectedRectangleIndex = -1;
 
     public Rectangle rectangle;
+    public PuzzleLoader puzzleLoader;
 
 
     /**
      * Constructeur de la classe {@code GameScreen}.
      */
-    public GameScreen(Game game) {
+    public  GameScreen(Game game) {
         this.game = game;
         try {
             String url ="ressources/PieceOutMenu.PNG";
@@ -76,25 +81,62 @@ public class GameScreen extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 playWindow.setTitle("Piece-Out");
-                playWindow.setResizable(false);
+                playWindow.setSize(900,900);
+                playWindow.setBackground(Color.CYAN);
                 playWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 playWindow.setSize(Game.window.getWidth(), Game.window.getHeight());
-                backToMainMenu.setMenuLocation(30, 50);
+
+                // Crée un panneau pour contenir le bouton et définissez sa couleur de fond
+                JPanel contentPane = new JPanel(new BorderLayout());
+                contentPane.setBackground(Color.CYAN);
+
+                // Chargement de l'image
+                BufferedImage bufferedImage = null;
+                try {
+                    bufferedImage = ImageIO.read(new File("ressources/P1.png"));
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+
+                // Création de l'ImageIcon à partir de BufferedImage
+                ImageIcon imageIcon = new ImageIcon(bufferedImage);
+
+                // Création du JLabel pour afficher l'image
+                JLabel imageLabel = new JLabel(imageIcon);
+
+                // Ajout d'un MouseListener à l'imageLabel
+                imageLabel.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+
+                        try {
+                            char[][] puzzle = loadPuzzle("ressources/puzzle.txt");
+                            PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                            JFrame frame = new JFrame("Piece Out Puzzle");
+                            frame.setSize(900,900);
+                            frame.setResizable(false);
+                            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                            frame.getContentPane().add(puzzleLoader);
+                            //frame.pack();
+                            frame.setVisible(true);
+                        } catch (FileNotFoundException exp) {
+                            exp.printStackTrace();
+                        }
+
+                        System.out.println("Image clicked");
+                    }
+                });
+
+                contentPane.add(imageLabel);
+                playWindow.setContentPane(contentPane);
+
+                backToMainMenu.setMenuLocation(30, 0);
                 backToMainMenu.add(backToMainMenuitem);
-                helpMenu.setMenuLocation(90, 50);
+                helpMenu.setMenuLocation(35, 50);
                 helpMenu.add(helpMenuItem);
                 playBar.add(backToMainMenu, helpMenu);
-                try {
-                    String url ="ressources/PlayWindowBackground.PNG";
-                    image = new ImageIcon(url);
-                    label = new JLabel(image);
-                    playWindow.setJMenuBar(playBar);
-                    label.add(playBar);
-                    playWindow.add(label);
-                } catch (Exception ex) {
-                    System.out.println("L'image est introuvable");
-                }
-                playWindow.pack();
+                playWindow.setJMenuBar(playBar);
+
                 playWindow.setVisible(true);
                 Game.window.dispose();
             }
