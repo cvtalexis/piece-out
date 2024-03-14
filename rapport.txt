@@ -43,3 +43,10 @@ Rapport du 29/02 au 07/03
 Sylvain :
 - Refactorisation du code, ajout d'un méthode move générale pour les figures.
 - Mise à jour de la classe du décorateur translation, prenant en paramètre 2 directions.
+
+Rapport du 07/03 au 14/03
+
+Sylvain : 
+- Ajout de la sélection avec la souris de la figure à déplacer.
+- Ajout de la détection de collisions entre figures lors du déplacement.
+- Ajout du chaînage entre les décorateurs pour les figures. Ce qui permet le changement de propriétés des figures après la rotation.
