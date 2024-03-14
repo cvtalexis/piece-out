@@ -83,7 +83,7 @@ public class GameArea extends JPanel {
             Figure figure = figures[rd.nextInt(figures.length)];
             TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
             TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
-            TranslationDecorator up = new TranslationDecorator(right, Direction.UP);
+            TranslationDecorator up = new TranslationDecorator(figure, Direction.UP);
             TranslationDecorator down = new TranslationDecorator(up, Direction.DOWN);
             FigureDecorator rotate = new RotationDecorator(down);
             // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement

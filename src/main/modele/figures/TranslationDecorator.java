@@ -8,7 +8,6 @@ package main.modele.figures;
  */
 public class TranslationDecorator extends FigureDecorator {
 
-
     /**
      * Enumération représentant les différentes directions de translation.
      */
@@ -30,9 +29,6 @@ public class TranslationDecorator extends FigureDecorator {
 
         decoratedFigure.prev = this;
         this.sui = decoratedFigure;
-
-        System.out.println("TranslationDecorator created ( " + this + " ) : " + this.sui + " - " + this.prev);
-
     }
 
     /************************************************************************** */
@@ -97,5 +93,15 @@ public class TranslationDecorator extends FigureDecorator {
         int y = decoratedFigure.getY();
         setY(y - 1);
     }
+
+    public Direction getDirection() {
+        return direction;
+    }
+
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+    }
+
+   
 
 }

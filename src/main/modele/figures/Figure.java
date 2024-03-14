@@ -27,7 +27,6 @@ public class Figure extends FigureInterface {
     public Figure(int[][] forme) {
         this.shape = forme;
         initShapes();
-        System.out.println("Figure created ( " + this + " ) : " + this.sui + " - " + this.prev);
     }
 
     /**

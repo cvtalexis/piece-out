@@ -13,6 +13,7 @@ public abstract class FigureInterface {
 
     protected FigureInterface prev;
     protected FigureInterface sui;
+   
 
     /**
      * Génère une nouvelle figure aléatoire et la positionne sur la grille.
@@ -113,6 +114,22 @@ public abstract class FigureInterface {
      * @return la hauteur de la pièce
      */
     public abstract int getHeigth();
+
+    public FigureInterface getPrev() {
+        return prev;
+    }
+
+    public void setPrev(FigureInterface prev) {
+        this.prev = prev;
+    }
+
+    public FigureInterface getSui() {
+        return sui;
+    }
+
+    public void setSui(FigureInterface sui) {
+        this.sui = sui;
+    }
 
     /**
      * Retourne la couleur de la pièce.

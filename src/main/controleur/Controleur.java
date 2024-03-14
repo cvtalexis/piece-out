@@ -30,33 +30,33 @@ public class Controleur {
      * @param direction la direction dans laquelle déplacer le bloc
      */
     public void move(Direction direction) {
-        FigureInterface block = gameArea.getBlock();
-        if (block == null) {
+        FigureInterface figure = gameArea.getBlock();
+        if (figure == null) {
             return;
         }
         switch (direction) {
             case LEFT:
-                if (checkLeft(block)) {
-                    block.move(Direction.LEFT);
+                if (checkLeft(figure)) {
+                    figure.move(Direction.LEFT);
                     gameArea.repaint();
                 }
                 break;
 
             case RIGHT:
-                if (checkRight(block)) {
-                    block.move(Direction.RIGHT);
+                if (checkRight(figure)) {
+                    figure.move(Direction.RIGHT);
                     gameArea.repaint();
                 }
                 break;
             case UP:
-                if (checkUp(block)) {
-                    block.move(Direction.UP);
+                if (checkUp(figure)) {
+                    figure.move(Direction.UP);
                     gameArea.repaint();
                 }
                 break;
             case DOWN:
-                if (checkDown(block)) {
-                    block.move(Direction.DOWN);
+                if (checkDown(figure)) {
+                    figure.move(Direction.DOWN);
                     gameArea.repaint();
                 }
                 break;
@@ -67,21 +67,54 @@ public class Controleur {
      * Fait tourner la figure actuelle si possible.
      */
     public void rotateFigure() {
-        FigureInterface block = gameArea.getBlock();
-        if (block == null) {
+        FigureInterface figure = gameArea.getBlock();
+        if (figure == null) {
             return;
         }
-        block.rotate();
-        // traiter toute la décoration, en remontant au block de base
-        // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)
-        if (block.getLeftEdge() < 0) {
-            block.setX(0);
+        figure.rotate();
+        gameArea.repaint();
+
+        changeDirectionWithRotation(figure);
+
+        if (figure.getLeftEdge() < 0) {
+            figure.setX(0);
         }
-        if (block.getRightEdge() >= gameArea.getGridColumns()) {
-            block.setX(gameArea.getGridColumns() - block.getWidth());
+        if (figure.getRightEdge() >= gameArea.getGridColumns()) {
+            figure.setX(gameArea.getGridColumns() - figure.getWidth());
         }
-        if (block.getBottomEdge() >= gameArea.getGridRows()) {
-            block.setY(gameArea.getGridRows() - block.getHeigth());
+        if (figure.getBottomEdge() >= gameArea.getGridRows()) {
+            figure.setY(gameArea.getGridRows() - figure.getHeigth());
+        }
+    }
+
+    /**
+     * Change les translations de la figure, après la rotation.
+     * 
+     * @param block le bloc dont la direction doit être modifiée
+     */
+    private void changeDirectionWithRotation(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            if (figure instanceof TranslationDecorator) {
+                TranslationDecorator td = (TranslationDecorator) figure;
+                switch (td.getDirection()) {
+                    case LEFT:
+                        td.setDirection(Direction.UP);
+                        break;
+                    case RIGHT:
+                        td.setDirection(Direction.DOWN);
+                        break;
+                    case UP:
+                        td.setDirection(Direction.RIGHT);
+                        break;
+                    case DOWN:
+                        td.setDirection(Direction.LEFT);
+                        break;
+                }
+            }
         }
     }
 
