@@ -65,6 +65,11 @@ public abstract class FigureDecorator extends FigureInterface {
     /* Getters Setters */
 
     @Override
+    public Figure getFigureAfterRotation(){
+        return decoratedFigure.getFigureAfterRotation();
+    }
+
+    @Override
     public Color getColor() {
         return decoratedFigure.getColor();
     }

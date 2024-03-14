@@ -100,6 +100,12 @@ public class Figure extends FigureInterface {
 
     /* Getters et Setters */
     @Override
+    public Figure getFigureAfterRotation() {
+        int nextRotationIndex = (currentRotation + 1) % shapes.length;
+        return new Figure(shapes[nextRotationIndex]);
+    }
+
+    @Override
     public int[][] getShape() {
         return shape;
     }

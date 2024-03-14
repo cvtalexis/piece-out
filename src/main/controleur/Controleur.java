@@ -71,7 +71,10 @@ public class Controleur {
         if (block == null) {
             return;
         }
-        block.rotate();
+        if(checkRotation(block)){
+            block.rotate();
+            gameArea.repaint();
+        }
         // traiter toute la décoration, en remontant au block de base
         // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)
         if (block.getLeftEdge() < 0) {
@@ -83,6 +86,49 @@ public class Controleur {
         if (block.getBottomEdge() >= gameArea.getGridRows()) {
             block.setY(gameArea.getGridRows() - block.getHeigth());
         }
+    }
+
+    private boolean checkRotation(FigureInterface figure) {
+        Figure figureAfterRotation = figure.getFigureAfterRotation();
+        figureAfterRotation.setX(figure.getX());
+        figureAfterRotation.setY(figure.getY());
+    
+        for (int row = 0; row < figureAfterRotation.getShape().length; row++) {
+            for (int col = 0; col < figureAfterRotation.getShape()[row].length; col++) {
+                if (figureAfterRotation.getShape()[row][col] == 1) {
+                    int x = figureAfterRotation.getX() + col;
+                    int y = figureAfterRotation.getY() + row;
+    
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure != figure2 && figureIntersects(figureAfterRotation, figure2, x, y)) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    
+        return true;
+    }
+    
+    private boolean figureIntersects(FigureInterface figure1, FigureInterface figure2, int x, int y) {
+        int[][] shape2 = figure2.getShape();
+    
+        for (int row2 = 0; row2 < shape2.length; row2++) {
+            for (int col2 = 0; col2 < shape2[row2].length; col2++) {
+                if (shape2[row2][col2] != 0) {
+                    int x2 = figure2.getX() + col2;
+                    int y2 = figure2.getY() + row2;
+    
+                    if (x == x2 && y == y2) {
+                        System.out.println("Intersection detected");
+                        return true;
+                    }
+                }
+            }
+        }
+    
+        return false;
     }
 
     /**
