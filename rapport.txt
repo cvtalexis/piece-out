@@ -50,3 +50,6 @@ Sylvain :
 - Ajout de la sélection avec la souris de la figure à déplacer.
 - Ajout de la détection de collisions entre figures lors du déplacement.
 - Ajout du chaînage entre les décorateurs pour les figures. Ce qui permet le changement de propriétés des figures après la rotation.
+
+Alexis :
+- Ajout des détections de collisions entre les figures lors de la rotation d'une figure (une figure ne peut pas faire de rotation si elle chevauche avec une autre figure lors d'une rotation)
