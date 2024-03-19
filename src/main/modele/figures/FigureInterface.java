@@ -153,6 +153,4 @@ public abstract class FigureInterface {
      */
     public abstract int getRightEdge();
 
-    public abstract Figure getFigureAfterRotation();
-
 }

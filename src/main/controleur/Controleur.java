@@ -174,18 +174,17 @@ public class Controleur {
     }
 
     private boolean checkRotation(FigureInterface figure) {
-        Figure figureAfterRotation = figure.getFigureAfterRotation();
-        figureAfterRotation.setX(figure.getX());
-        figureAfterRotation.setY(figure.getY());
+        figure.rotate();
     
-        for (int row = 0; row < figureAfterRotation.getShape().length; row++) {
-            for (int col = 0; col < figureAfterRotation.getShape()[row].length; col++) {
-                if (figureAfterRotation.getShape()[row][col] == 1) {
-                    int x = figureAfterRotation.getX() + col;
-                    int y = figureAfterRotation.getY() + row;
+        for (int row = 0; row < figure.getShape().length; row++) {
+            for (int col = 0; col < figure.getShape()[row].length; col++) {
+                if (figure.getShape()[row][col] == 1) {
+                    int x = figure.getX() + col;
+                    int y = figure.getY() + row;
     
                     for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure != figure2 && figureIntersects(figureAfterRotation, figure2, x, y)) {
+                        if (figure != figure2 && figureIntersects(figure, figure2, x, y)) {
+                            figure.reverseRotate();
                             return false;
                         }
                     }
@@ -193,6 +192,7 @@ public class Controleur {
             }
         }
     
+        figure.reverseRotate();
         return true;
     }
     
