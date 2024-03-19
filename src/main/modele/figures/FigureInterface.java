@@ -35,6 +35,8 @@ public abstract class FigureInterface {
      */
     public abstract void rotate();
 
+    public abstract void reverseRotate();
+
     /* GETTERS SETTERS */
 
     /**

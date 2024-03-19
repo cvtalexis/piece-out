@@ -77,6 +77,11 @@ public class Figure extends FigureInterface {
         // Implémenté dans RotationDecorator
     }
 
+    @Override
+    public void reverseRotate(){
+        // Implémenté dans RotationDecorator
+    }
+
     /* Vérification des Bords */
     @Override
     public int getBottomEdge() {

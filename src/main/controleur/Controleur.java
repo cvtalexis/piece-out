@@ -1,6 +1,10 @@
 package main.controleur;
 
 import main.vue.*;
+
+import javax.swing.undo.AbstractUndoableEdit;
+import javax.swing.undo.UndoManager;
+
 import main.modele.figures.*;
 import main.modele.figures.TranslationDecorator.Direction;
 
@@ -13,6 +17,74 @@ import main.modele.figures.TranslationDecorator.Direction;
 public class Controleur {
     private GameScreen gameScreen;
     private GameArea gameArea;
+    private UndoManager undoManager = new UndoManager();
+
+    private class MoveEdit extends AbstractUndoableEdit{
+        private FigureInterface figure;
+        private Direction direction;
+
+        public MoveEdit(FigureInterface figure, Direction direction){
+            this.figure = figure;
+            this.direction = direction;
+        }
+
+        @Override
+        public void undo(){
+            super.undo();
+            switch(direction){
+                case LEFT:
+                    figure.move(Direction.RIGHT);
+                    gameArea.repaint();
+                    break;
+                case RIGHT:
+                    figure.move(Direction.LEFT);
+                    gameArea.repaint();
+                    break;
+                case UP:
+                    figure.move(Direction.DOWN);
+                    gameArea.repaint();
+                    break;
+                case DOWN:
+                    figure.move(Direction.UP);
+                    gameArea.repaint();
+                    break;
+                case null:
+                    // pour la rotation
+                    figure.reverseRotate();
+                    gameArea.repaint();
+                    break;
+            }
+        }
+
+        @Override
+        public void redo(){
+            super.redo();
+            switch(direction){
+                case LEFT:
+                    figure.move(Direction.LEFT);
+                    gameArea.repaint();
+                    break;
+                case RIGHT:
+                    figure.move(Direction.RIGHT);
+                    gameArea.repaint();
+                    break;
+                case UP:
+                    figure.move(Direction.UP);
+                    gameArea.repaint();
+                    break;
+                case DOWN:
+                    figure.move(Direction.DOWN);
+                    gameArea.repaint();
+                    break;
+                case null:
+                    // pour la rotation
+                    figure.rotate();
+                    gameArea.repaint();
+                    break;
+            }
+        }
+
+    }
 
     /**
      * Crée une nouvelle instance de la classe {@code Controleur}.
@@ -38,6 +110,7 @@ public class Controleur {
             case LEFT:
                 if (checkLeft(block)) {
                     block.move(Direction.LEFT);
+                    undoManager.addEdit(new MoveEdit(block, Direction.LEFT));
                     gameArea.repaint();
                 }
                 break;
@@ -45,22 +118,33 @@ public class Controleur {
             case RIGHT:
                 if (checkRight(block)) {
                     block.move(Direction.RIGHT);
+                    undoManager.addEdit(new MoveEdit(block, Direction.RIGHT));
                     gameArea.repaint();
                 }
                 break;
             case UP:
                 if (checkUp(block)) {
                     block.move(Direction.UP);
+                    undoManager.addEdit(new MoveEdit(block, Direction.UP));
                     gameArea.repaint();
                 }
                 break;
             case DOWN:
                 if (checkDown(block)) {
                     block.move(Direction.DOWN);
+                    undoManager.addEdit(new MoveEdit(block, Direction.DOWN));
                     gameArea.repaint();
                 }
                 break;
         }
+    }
+
+    public void undo(){
+        if(undoManager.canUndo()) undoManager.undo();
+    }
+
+    public void redo(){
+        if(undoManager.canRedo()) undoManager.redo();
     }
 
     /**
@@ -73,6 +157,7 @@ public class Controleur {
         }
         if(checkRotation(block)){
             block.rotate();
+            undoManager.addEdit(new MoveEdit(block, null));
             gameArea.repaint();
         }
         // traiter toute la décoration, en remontant au block de base
