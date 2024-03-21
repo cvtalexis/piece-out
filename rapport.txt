@@ -53,3 +53,10 @@ Sylvain :
 
 Alexis :
 - Ajout des détections de collisions entre les figures lors de la rotation d'une figure (une figure ne peut pas faire de rotation si elle chevauche avec une autre figure lors d'une rotation)
+
+Rapport du 14/03 au 21/03
+
+Alexis :
+- Ajout de méthodes undo/redo qui permettent de revenir en arrière sur une suite d'actions réalisées (déplacement/rotation/symétrie) ou de refaire des actions annulées
+- Début de code pour la symétrie des figures avec l'ajout d'un nouveau décorateur SymmetryDecorator, en appuyant sur la touche S on effectue sur une figure une symétrie selon un axe de symétrie (vertical/horizontal)
+- Détection de collision pour la symétrie ajoutée (une figure ne peut pas faire de symétrie si elle chevauche avec une autre figure après la symétrie)
