@@ -60,3 +60,10 @@ Alexis :
 - Ajout de méthodes undo/redo qui permettent de revenir en arrière sur une suite d'actions réalisées (déplacement/rotation/symétrie) ou de refaire des actions annulées
 - Début de code pour la symétrie des figures avec l'ajout d'un nouveau décorateur SymmetryDecorator, en appuyant sur la touche S on effectue sur une figure une symétrie selon un axe de symétrie (vertical/horizontal)
 - Détection de collision pour la symétrie ajoutée (une figure ne peut pas faire de symétrie si elle chevauche avec une autre figure après la symétrie)
+
+Sylvain :
+
+- Suppression des classses I, J, O, S, T, Z et ajout d'une méthode statique pour la création des différentes figures
+- Simplification de la méthode move et checkCollisions
+- Suppression des méthodes moveXXX de TranslationDecorator
+- Amélioration de la sélection de figure avec la souris
