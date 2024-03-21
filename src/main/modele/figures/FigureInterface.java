@@ -36,6 +36,29 @@ public abstract class FigureInterface {
      */
     public abstract void rotate();
 
+    /**
+     * Converti un objet de type FigureInterface en un TranslationDecorateur
+     * 
+     * @param figure  la figure a convertir
+     * @return          le decorateur qui contient la figure
+     */
+    public static TranslationDecorator convertIntoTranslationDecorator(FigureInterface figure){
+        if (figure instanceof TranslationDecorator) {
+            TranslationDecorator td = (TranslationDecorator) figure;
+            return td;
+        }
+        return null;
+    }
+
+    /**
+     * Vérifie si le point (x, y) est contenu dans la figure.
+     * 
+     * @param localX
+     * @param localY
+     * @return true si le point est contenu dans la figure, false sinon
+     */
+    public abstract boolean containsPoint(int localX, int localY, int gridCellSize);
+
     /* GETTERS SETTERS */
 
     /**
@@ -167,5 +190,6 @@ public abstract class FigureInterface {
      * @return la position du bord droit de la pièce
      */
     public abstract int getRightEdge();
+
 
 }

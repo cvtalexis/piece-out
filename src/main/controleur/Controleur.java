@@ -34,33 +34,56 @@ public class Controleur {
         if (figure == null) {
             return;
         }
+        int dx = 0, dy = 0;
         switch (direction) {
             case LEFT:
-                if (checkLeft(figure)) {
-                    figure.move(Direction.LEFT);
-                    gameArea.repaint();
-                }
+                dx = -1;
                 break;
-
             case RIGHT:
-                if (checkRight(figure)) {
-                    figure.move(Direction.RIGHT);
-                    gameArea.repaint();
-                }
-                break;
-            case UP:
-                if (checkUp(figure)) {
-                    figure.move(Direction.UP);
-                    gameArea.repaint();
-                }
+                dx = 1;
                 break;
             case DOWN:
-                if (checkDown(figure)) {
-                    figure.move(Direction.DOWN);
-                    gameArea.repaint();
-                }
+                dy = 1;
+                break;
+            case UP:
+                dy = -1;
                 break;
         }
+
+        if (!checkCollision(figure, dx, dy)) {
+            figure.move(direction);
+            gameArea.repaint();
+        }
+    }
+
+    private boolean checkCollision(FigureInterface figure, int dx, int dy) {
+        int[][] shape = figure.getShape();
+        int h = figure.getHeigth();
+        int w = figure.getWidth();
+        int x, y;
+
+        // Parcourir chaque cellule de la figure
+        for (int row = 0; row < h; row++) {
+            for (int col = 0; col < w; col++) {
+                // Vérifier seulement les cellules occupées par la figure
+                if (shape[row][col] != 0) {
+                    // Calculer les nouvelles coordonnées x et y de la cellule
+                    x = figure.getX() + col + dx;
+                    y = figure.getY() + row + dy;
+
+                    // Vérifier si la nouvelle position dépasse les bords de la zone de jeu
+                    if (x < 0 || x >= gameArea.getGridColumns() || y < 0 || y >= gameArea.getGridRows()) {
+                        return true; // Collision avec les bords de la zone de jeu
+                    }
+
+                    // Vérifier s'il y a collision avec d'autres figures dans la zone de jeu
+                    if (collisionDetected(figure, x, y)) {
+                        return true; // Collision détectée
+                    }
+                }
+            }
+        }
+        return false; // Aucune collision détectée
     }
 
     /**
@@ -98,260 +121,39 @@ public class Controleur {
         }
         while (figure.getPrev() != null) {
             figure = figure.getPrev();
-            if (figure instanceof TranslationDecorator) {
-                TranslationDecorator td = (TranslationDecorator) figure;
-                switch (td.getDirection()) {
-                    case LEFT:
-                        td.setDirection(Direction.UP);
-                        break;
-                    case RIGHT:
-                        td.setDirection(Direction.DOWN);
-                        break;
-                    case UP:
-                        td.setDirection(Direction.RIGHT);
-                        break;
-                    case DOWN:
-                        td.setDirection(Direction.LEFT);
-                        break;
-                }
+            TranslationDecorator td = FigureInterface.convertIntoTranslationDecorator(figure);
+            if (td != null) {
+                Direction.directionAfterRotation(td.getDirection(), td);
             }
+
         }
     }
 
-    /**
-     * Vérifie si une figure donnée peut se déplacer vers la droite sans entrer en
-     * collision avec d'autres figures ou atteindre le bord droit de la zone de jeu.
-     * 
-     * @param figure La figure à vérifier.
-     * @return true si la figure peut se déplacer vers la droite, false sinon.
-     */
-    private boolean checkRight(FigureInterface figure) {
-        if (figure.getRightEdge() == gameArea.getGridColumns()) {
-            return false;
-        }
+    private boolean collisionDetected(FigureInterface figure, int x, int y) {
+        for (FigureInterface figure2 : gameArea.getBlocks()) {
+            if (figure != figure2) {
 
-        int[][] shape = figure.getShape();
-        int h = figure.getHeigth();
-        int w = figure.getWidth();
+                int[][] shape2 = figure2.getShape();
+                int h2 = figure2.getHeigth();
+                int w2 = figure2.getWidth();
 
-        for (int row = 0; row < h; row++) {
-            for (int col = w - 1; col >= 0; col--) {
-                if (shape[row][col] != 0) {
-                    int x = figure.getX() + col + 1;
-                    int y = figure.getY() + row;
-                    if (y < 0) {
-                        break;
-                    }
-
-                    /*
-                     * En parcourant toutes les figures,
-                     * vérifier si le côté gauche d'une figure est en colission
-                     * avec le coté droit de la figure qu'on déplace
-                     */
-                    for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure != figure2) {
-
-                            int[][] shape2 = figure2.getShape();
-                            int h2 = figure2.getHeigth();
-                            int w2 = figure2.getWidth();
-
-                            for (int row2 = 0; row2 < h2; row2++) {
-                                for (int col2 = 0; col2 < w2; col2++) {
-                                    if (shape2[row2][col2] != 0) {
-                                        int x2 = figure2.getX() + col2 - 1;
-                                        int y2 = figure2.getY() + row2;
-                                        if ((x2 == x - 1 && y2 == y) || (x2 + 1 == x && y2 == y)) {
-                                            return false;
-                                        }
-                                    }
-
-                                }
-
+                for (int row2 = 0; row2 < h2; row2++) {
+                    for (int col2 = 0; col2 < w2; col2++) {
+                        if (shape2[row2][col2] != 0) {
+                            int x2 = figure2.getX() + col2;
+                            int y2 = figure2.getY() + row2;
+                            if ((x2 == x && y2 == y)) {
+                                return true;
                             }
                         }
+
                     }
 
                 }
             }
         }
-        return true;
-    }
+        return false;
 
-    /**
-     * Vérifie si une figure peut se déplacer vers la gauche sans entrer en
-     * collision
-     * avec d'autres figures
-     * ou atteindre le bord gauche de la zone de jeu.
-     * 
-     * @param figure figure à vérifier
-     * @return true si la figure peut se déplacer vers la gauche, false sinon
-     */
-    private boolean checkLeft(FigureInterface figure) {
-        if (figure.getLeftEdge() == 0) {
-            return false;
-        }
-
-        int[][] shape = figure.getShape();
-        int h = figure.getHeigth();
-        int w = figure.getWidth();
-
-        for (int row = 0; row < h; row++) {
-            for (int col = 0; col < w; col++) {
-                if (shape[row][col] != 0) {
-                    int x = figure.getX() + col - 1;
-                    int y = figure.getY() + row;
-                    if (y < 0) {
-                        break;
-                    }
-
-                    /*
-                     * En parcourant toutes les figures,
-                     * vérifier si le côté droit d'une figure est en colission
-                     * avec le coté gauche de la figure qu'on déplace
-                     */
-                    for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure2 != figure) {
-
-                            int[][] shape2 = figure2.getShape();
-                            int h2 = figure2.getHeigth();
-                            int w2 = figure2.getWidth();
-
-                            for (int row2 = 0; row2 < h2; row2++) {
-                                for (int col2 = w2 - 1; col2 >= 0; col2--) {
-                                    if (shape2[row2][col2] != 0) {
-                                        int x2 = figure2.getX() + col2 + 1;
-                                        int y2 = figure2.getY() + row2;
-
-                                        if ((x2 - 1 == x && y2 == y) || (x2 == x + 1 && y2 == y)) {
-                                            return false;
-
-                                        }
-                                    }
-
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-
-    }
-
-    /**
-     * Vérifie si la figure peut descendre sans entrer en collision avec d'autres
-     * figures,
-     * ou atteindre le bord bas de la zone de jeu.
-     * 
-     * @param figure la figure à vérifier
-     * @return true si la figure peut se déplacer vers le bas, false sinon
-     */
-    private boolean checkDown(FigureInterface figure) {
-        if (figure.getBottomEdge() == gameArea.getGridRows()) {
-            return false;
-        }
-
-        int[][] shape = figure.getShape();
-        int h = figure.getHeigth();
-        int w = figure.getWidth();
-
-        for (int col = 0; col < w; col++) {
-            for (int row = h - 1; row >= 0; row--) {
-                if (shape[row][col] != 0) {
-                    int x = figure.getX() + col;
-                    int y = figure.getY() + row + 1;
-                    if (y < 0) {
-                        break;
-                    }
-
-                    /*
-                     * En parcourant toutes les figures,
-                     * vérifier si le côté haut d'une figure est en colission
-                     * avec le coté bas de la figure qu'on déplace
-                     */
-                    for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure2 != figure) {
-
-                            int[][] shape2 = figure2.getShape();
-                            int h2 = figure2.getHeigth();
-                            int w2 = figure2.getWidth();
-
-                            for (int col2 = 0; col2 < w2; col2++) {
-                                for (int row2 = 0; row2 < h2; row2++) {
-                                    if (shape2[row2][col2] != 0) {
-                                        int x2 = figure2.getX() + col2;
-                                        int y2 = figure2.getY() + row2 - 1;
-                                        if ((x == x2 && y == y2 + 1) || (x == x2 && y - 1 == y2)) {
-                                            return false;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Vérifie si une figure peut se déplacer vers le haut sans entrer en collision
-     * avec d'autres figure
-     * ou atteindre le bord haut de la zone de jeu.
-     * 
-     * @param figure La figure à vérifier.
-     * @return true si la figure peut se déplacer vers le haut, false sinon.
-     */
-    private boolean checkUp(FigureInterface figure) {
-        if (figure.getTopEdge() == 0) {
-            return false;
-        }
-        int[][] shape = figure.getShape();
-        int h = figure.getHeigth();
-        int w = figure.getWidth();
-
-        for (int col = 0; col < w; col++) {
-            for (int row = 0; row < h; row++) {
-                if (shape[row][col] != 0) {
-                    int x = figure.getX() + col;
-                    int y = figure.getY() + row - 1;
-                    if (y < 0) {
-                        break;
-                    }
-
-                    /*
-                     * En parcourant toutes les figures,
-                     * vérifier si le côté bas d'une figure est en colission
-                     * avec le coté haut de la figure qu'on déplace
-                     */
-                    for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure != figure2) {
-
-                            int[][] shape2 = figure2.getShape();
-                            int h2 = figure2.getHeigth();
-                            int w2 = figure2.getWidth();
-
-                            for (int col2 = 0; col2 < w2; col2++) {
-                                for (int row2 = h2 - 1; row2 >= 0; row2--) {
-                                    if (shape2[row2][col2] != 0) {
-                                        int x2 = figure2.getX() + col2;
-                                        int y2 = figure2.getY() + row2 + 1;
-
-                                        if ((x2 == x && y2 - 1 == y) || (x2 == x && y2 == y + 1)) {
-                                            return false;
-                                        }
-
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return true;
     }
 
 }

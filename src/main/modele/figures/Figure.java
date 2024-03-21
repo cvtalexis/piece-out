@@ -29,6 +29,42 @@ public class Figure extends FigureInterface {
         initShapes();
     }
 
+    public static Figure createFigure(String figureName) {
+        switch (figureName) {
+            case "L":
+                int[][] l = { { 1, 0 },
+                        { 1, 0 },
+                        { 1, 1 } };
+                return new Figure(l);
+            case "I":
+                int[][] i = { { 1, 1, 1, 1 } };
+                return new Figure(i);
+            case "O":
+                int[][] o = { { 1, 1 },
+                        { 1, 1 } };
+                return new Figure(o);
+            case "T":
+                int[][] t = { { 1, 1, 1 },
+                        { 0, 1, 0 } };
+                return new Figure(t);
+            case "S":
+                int[][] s = { { 0, 1, 1 },
+                        { 1, 1, 0 } };
+                return new Figure(s);
+            case "Z":
+                int[][] z = { { 1, 1, 0 },
+                        { 0, 1, 1 } };
+                return new Figure(z);
+            case "J":
+                int[][] j = { { 0, 1 },
+                        { 0, 1 },
+                        { 1, 1 } };
+                return new Figure(j);
+            default:
+                return null;
+        }
+    }
+
     /**
      * Initialise les différentes formes de la rotation pièce,
      * dans le tableau shapes.
@@ -49,7 +85,6 @@ public class Figure extends FigureInterface {
         }
     }
 
-   
     @Override
     public void spawn(int gridWidth) {
         Random rd = new Random();
@@ -156,6 +191,19 @@ public class Figure extends FigureInterface {
     @Override
     public void setY(int y) {
         this.y = y;
+    }
+
+    @Override
+    public boolean containsPoint(int localX, int localY, int gridCellSize) {
+        // Vérifie si les coordonnées locales se trouvent à l'intérieur des dimensions
+        // de la figure
+        int w = getWidth() * gridCellSize;
+        int h = getHeigth() * gridCellSize;
+        int ly = localY / gridCellSize;
+        int lx = localX / gridCellSize;
+        return localX >= 0 && localX < w &&
+                localY >= 0 && localY < h &&
+                shape[ly][lx] != 0;
     }
 
 }

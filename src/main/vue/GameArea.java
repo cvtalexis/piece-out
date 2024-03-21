@@ -28,7 +28,9 @@ public class GameArea extends JPanel {
         gridCellSize = getBounds().width / gridColumns;
         gridRows = getBounds().height / gridCellSize;
         background = new Color[gridRows][gridColumns];
-        figures = new Figure[] { new I(), new J(), new L(), new O(), new S(), new T(), new Z() };
+        figures = new Figure[] { Figure.createFigure("I"), Figure.createFigure("J"), Figure.createFigure("L"),
+                Figure.createFigure("O"), Figure.createFigure("S"), Figure.createFigure("T"),
+                Figure.createFigure("Z") };
         blocks = new ArrayList<>();
 
     }
@@ -54,10 +56,12 @@ public class GameArea extends JPanel {
 
                     int x = fig.getX() * gridCellSize;
                     int y = fig.getY() * gridCellSize;
-                    int w = fig.getWidth() * gridCellSize;
-                    int h = fig.getHeigth() * gridCellSize;
 
-                    if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
+                    // Convertir les coordonnées du clic en coordonnées locales de la figure
+                    int localX = mouseX - x;
+                    int localY = mouseY - y;
+
+                    if(fig.containsPoint(localX, localY, gridCellSize)) {
                         selectFigure(i);
                         repaint();
                         break;
