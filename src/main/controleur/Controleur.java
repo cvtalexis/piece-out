@@ -6,6 +6,7 @@ import javax.swing.undo.AbstractUndoableEdit;
 import javax.swing.undo.UndoManager;
 
 import main.modele.figures.*;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.Direction;
 
 /**
@@ -22,15 +23,21 @@ public class Controleur {
     private class MoveEdit extends AbstractUndoableEdit{
         private FigureInterface figure;
         private Direction direction;
+        private SymmetryAxis axis;
 
-        public MoveEdit(FigureInterface figure, Direction direction){
+        public MoveEdit(FigureInterface figure, Direction direction, SymmetryAxis axis){
             this.figure = figure;
             this.direction = direction;
+            this.axis = axis;
         }
 
         @Override
         public void undo(){
             super.undo();
+            if(axis != null){
+                figure.applySymmetry();
+                return;
+            }
             switch(direction){
                 case LEFT:
                     figure.move(Direction.RIGHT);
@@ -59,6 +66,10 @@ public class Controleur {
         @Override
         public void redo(){
             super.redo();
+            if(axis != null){
+                figure.applySymmetry();
+                return;
+            }
             switch(direction){
                 case LEFT:
                     figure.move(Direction.LEFT);
@@ -110,7 +121,7 @@ public class Controleur {
             case LEFT:
                 if (checkLeft(block)) {
                     block.move(Direction.LEFT);
-                    undoManager.addEdit(new MoveEdit(block, Direction.LEFT));
+                    undoManager.addEdit(new MoveEdit(block, Direction.LEFT, null));
                     gameArea.repaint();
                 }
                 break;
@@ -118,21 +129,21 @@ public class Controleur {
             case RIGHT:
                 if (checkRight(block)) {
                     block.move(Direction.RIGHT);
-                    undoManager.addEdit(new MoveEdit(block, Direction.RIGHT));
+                    undoManager.addEdit(new MoveEdit(block, Direction.RIGHT, null));
                     gameArea.repaint();
                 }
                 break;
             case UP:
                 if (checkUp(block)) {
                     block.move(Direction.UP);
-                    undoManager.addEdit(new MoveEdit(block, Direction.UP));
+                    undoManager.addEdit(new MoveEdit(block, Direction.UP, null));
                     gameArea.repaint();
                 }
                 break;
             case DOWN:
                 if (checkDown(block)) {
                     block.move(Direction.DOWN);
-                    undoManager.addEdit(new MoveEdit(block, Direction.DOWN));
+                    undoManager.addEdit(new MoveEdit(block, Direction.DOWN, null));
                     gameArea.repaint();
                 }
                 break;
@@ -147,6 +158,41 @@ public class Controleur {
         if(undoManager.canRedo()) undoManager.redo();
     }
 
+    public void symmetryFigure() {
+        FigureInterface block = gameArea.getBlock();
+        if (block == null) {
+            return;
+        }
+        if(checkSymmetry(block)){
+            block.applySymmetry();
+            undoManager.addEdit(new MoveEdit(block, null, SymmetryAxis.VERTICAL));
+            gameArea.repaint();
+        }
+    }
+
+    private boolean checkSymmetry(FigureInterface figure) {
+        figure.applySymmetry();
+    
+        for (int row = 0; row < figure.getShape().length; row++) {
+            for (int col = 0; col < figure.getShape()[row].length; col++) {
+                if (figure.getShape()[row][col] == 1) {
+                    int x = figure.getX() + col;
+                    int y = figure.getY() + row;
+    
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure != figure2 && figureIntersects(figure, figure2, x, y)) {
+                            figure.applySymmetry();
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    
+        figure.applySymmetry();
+        return true;
+    }
+
     /**
      * Fait tourner la figure actuelle si possible.
      */
@@ -157,7 +203,7 @@ public class Controleur {
         }
         if(checkRotation(block)){
             block.rotate();
-            undoManager.addEdit(new MoveEdit(block, null));
+            undoManager.addEdit(new MoveEdit(block, null, null));
             gameArea.repaint();
         }
         // traiter toute la décoration, en remontant au block de base

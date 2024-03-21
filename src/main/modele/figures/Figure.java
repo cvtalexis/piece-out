@@ -82,6 +82,11 @@ public class Figure extends FigureInterface {
         // Implémenté dans RotationDecorator
     }
 
+    @Override
+    public void applySymmetry(){
+        // Implémenté dans SymmetryDecorator
+    }
+
     /* Vérification des Bords */
     @Override
     public int getBottomEdge() {

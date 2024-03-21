@@ -37,6 +37,8 @@ public abstract class FigureInterface {
 
     public abstract void reverseRotate();
 
+    public abstract void applySymmetry();
+
     /* GETTERS SETTERS */
 
     /**

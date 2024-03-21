@@ -86,8 +86,9 @@ public class GameArea extends JPanel {
             TranslationDecorator up = new TranslationDecorator(right, Direction.UP);
             TranslationDecorator down = new TranslationDecorator(up, Direction.DOWN);
             FigureDecorator rotate = new RotationDecorator(down);
+            FigureDecorator symmetry = new SymmetryDecorator(rotate, SymmetryDecorator.SymmetryAxis.VERTICAL);
             // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement
-            blocks.add(rotate);
+            blocks.add(symmetry);
 
         }
         for (FigureInterface fig : blocks) {
