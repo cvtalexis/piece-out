@@ -59,6 +59,11 @@ public abstract class FigureInterface {
      */
     public abstract boolean containsPoint(int localX, int localY, int gridCellSize);
 
+
+    public abstract void reverseRotate();
+
+    public abstract void applySymmetry();
+
     /* GETTERS SETTERS */
 
     /**
@@ -191,5 +196,6 @@ public abstract class FigureInterface {
      */
     public abstract int getRightEdge();
 
+    public abstract Figure getFigureCopy();
 
 }

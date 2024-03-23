@@ -111,6 +111,16 @@ public class Figure extends FigureInterface {
         // Implémenté dans RotationDecorator
     }
 
+    @Override
+    public void reverseRotate(){
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
+    public void applySymmetry(){
+        // Implémenté dans SymmetryDecorator
+    }
+
     /* Vérification des Bords */
     @Override
     public int getBottomEdge() {
@@ -133,6 +143,7 @@ public class Figure extends FigureInterface {
     }
 
     /* Getters et Setters */
+
     @Override
     public int[][] getShape() {
         return shape;
@@ -204,6 +215,14 @@ public class Figure extends FigureInterface {
         return localX >= 0 && localX < w &&
                 localY >= 0 && localY < h &&
                 shape[ly][lx] != 0;
+    }
+
+    @Override
+    public Figure getFigureCopy(){
+        Figure figureCopy = new Figure(this.shape);
+        figureCopy.setX(this.x);
+        figureCopy.setY(this.y);
+        return figureCopy;
     }
 
 }
