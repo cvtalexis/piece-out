@@ -8,12 +8,34 @@ package main.modele.figures;
  */
 public class TranslationDecorator extends FigureDecorator {
 
-
     /**
      * Enumération représentant les différentes directions de translation.
      */
     public enum Direction {
-        LEFT, RIGHT, UP, DOWN
+        LEFT, RIGHT, UP, DOWN;
+
+        /**
+         * Change l'atribut direction de figure après sa rotation
+         * 
+         * @param dir    Direction avant la rotation
+         * @param figure figure qui effectue la rotation
+         */
+        public static void directionAfterRotation(Direction dir, TranslationDecorator figure) {
+            switch (dir) {
+                case LEFT:
+                    figure.direction = UP;
+                    break;
+                case RIGHT:
+                    figure.direction = DOWN;
+                    break;
+                case UP:
+                    figure.direction = RIGHT;
+                    break;
+                case DOWN:
+                    figure.direction = LEFT;
+            }
+        }
+
     }
 
     private Direction direction;
@@ -30,12 +52,8 @@ public class TranslationDecorator extends FigureDecorator {
 
         decoratedFigure.prev = this;
         this.sui = decoratedFigure;
-
-        System.out.println("TranslationDecorator created ( " + this + " ) : " + this.sui + " - " + this.prev);
-
     }
 
-    /************************************************************************** */
 
     /**
      * Déplace la figure dans la direction spécifiée.
@@ -48,54 +66,38 @@ public class TranslationDecorator extends FigureDecorator {
     @Override
     public void move(Direction direction) {
         if (this.direction == direction) {
+            int x, y;
             switch (direction) {
                 case LEFT:
-                    moveLeft();
+                    x = decoratedFigure.getX();
+                    setX(x - 1);
                     break;
+
                 case RIGHT:
-                    moveRight();
+                    x = decoratedFigure.getX();
+                    setX(x + 1);
                     break;
+
                 case UP:
-                    moveUp();
+                    y = decoratedFigure.getY();
+                    setY(y - 1);
+
                     break;
                 case DOWN:
-                    moveDown();
+                    y = decoratedFigure.getY();
+                    setY(y + 1);
                     break;
             }
         } else
             decoratedFigure.move(direction);
     }
 
-    /**
-     * Déplace la figure décorée d'une unité vers le bas.
-     */
-    private void moveDown() {
-        int y = decoratedFigure.getY();
-        setY(y + 1);
+    public Direction getDirection() {
+        return direction;
     }
 
-    /**
-     * Déplace la figure décorée d'une unité vers la gauche.
-     */
-    private void moveLeft() {
-        int x = decoratedFigure.getX();
-        setX(x - 1);
-    }
-
-    /**
-     * Déplace la figure décorée d'une unité vers la droite.
-     */
-    private void moveRight() {
-        int x = decoratedFigure.getX();
-        setX(x + 1);
-    }
-
-    /**
-     * Déplace la figure décorée d'une unité vers le haut.
-     */
-    private void moveUp() {
-        int y = decoratedFigure.getY();
-        setY(y - 1);
+    public void setDirection(Direction direction) {
+        this.direction = direction;
     }
 
 }

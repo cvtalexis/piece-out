@@ -136,14 +136,14 @@ public class Controleur {
     }
 
     public void symmetryFigure() {
-        FigureInterface block = gameArea.getBlock();
-        if (block == null) {
+        FigureInterface figure = gameArea.getBlock();
+        if (figure == null) {
             return;
         }
-        FigureInterface blockBeforeSymmetry = block.getFigureCopy();
-        if(checkSymmetry(block)){
-            block.applySymmetry();
-            undoManager.addEdit(new StateEdit(block, blockBeforeSymmetry));
+        FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
+        if(!checkSymmetryCollision(figure)){
+            figure.applySymmetry();
+            undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             gameArea.repaint();
         }
     }
@@ -152,69 +152,72 @@ public class Controleur {
      * Fait tourner la figure actuelle si possible.
      */
     public void rotateFigure() {
-        FigureInterface block = gameArea.getBlock();
-        if (block == null) {
+        FigureInterface figure = gameArea.getBlock();
+        if (figure == null) {
             return;
         }
-        FigureInterface blockBeforeRotation = block.getFigureCopy();
-        if(checkRotation(block)){
-            block.rotate();
-            undoManager.addEdit(new StateEdit(block, blockBeforeRotation));
+        FigureInterface figureBeforeRotation = figure.getFigureCopy();
+        if(!checkRotationCollision(figure)){
+            figure.rotate();
+            undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             gameArea.repaint();
         }
-        // traiter toute la décoration, en remontant au block de base
-        // ensuite changer l'argument direction (LEFT -> UP et RIGHT -> DOWN)
-        if (block.getLeftEdge() < 0) {
-            block.setX(0);
+        
+        changeDirectionWithRotation(figure);
+
+        if (figure.getLeftEdge() < 0) {
+            figure.setX(0);
         }
-        if (block.getRightEdge() >= gameArea.getGridColumns()) {
-            block.setX(gameArea.getGridColumns() - block.getWidth());
+        if (figure.getRightEdge() >= gameArea.getGridColumns()) {
+            figure.setX(gameArea.getGridColumns() - figure.getWidth());
         }
-        if (block.getBottomEdge() >= gameArea.getGridRows()) {
-            block.setY(gameArea.getGridRows() - block.getHeigth());
+        if (figure.getBottomEdge() >= gameArea.getGridRows()) {
+            figure.setY(gameArea.getGridRows() - figure.getHeigth());
         }
     }
 
-    private boolean checkSymmetry(FigureInterface figure) {
-        figure.applySymmetry();
-    
-        for (int row = 0; row < figure.getShape().length; row++) {
-            for (int col = 0; col < figure.getShape()[row].length; col++) {
-                if (figure.getShape()[row][col] == 1) {
-                    int x = figure.getX() + col;
-                    int y = figure.getY() + row;
-    
-                    if(collisionDetected(figure, x, y)){
-                        figure.applySymmetry();
-                        return false;
-                    }
-                }
+    /**
+     * Change les translations de la figure, après la rotation.
+     * 
+     * @param block le bloc dont la direction doit être modifiée
+     */
+    private void changeDirectionWithRotation(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            TranslationDecorator td = FigureInterface.convertIntoTranslationDecorator(figure);
+            if (td != null) {
+                Direction.directionAfterRotation(td.getDirection(), td);
             }
+
+        }
+    }
+
+
+    private boolean checkSymmetryCollision(FigureInterface figure) {
+        figure.applySymmetry();
+    
+        if(checkCollision(figure, 0, 0)){
+            figure.applySymmetry();
+            return true;
         }
     
         figure.applySymmetry();
-        return true;
+        return false;
     }
 
-    private boolean checkRotation(FigureInterface figure) {
+    private boolean checkRotationCollision(FigureInterface figure) {
         figure.rotate();
     
-        for (int row = 0; row < figure.getShape().length; row++) {
-            for (int col = 0; col < figure.getShape()[row].length; col++) {
-                if (figure.getShape()[row][col] == 1) {
-                    int x = figure.getX() + col;
-                    int y = figure.getY() + row;
-    
-                    if(collisionDetected(figure, x, y)){
-                        figure.reverseRotate();
-                        return false;
-                    }
-                }
-            }
+        if(checkCollision(figure, 0, 0)){
+            figure.reverseRotate();
+            return true;
         }
     
         figure.reverseRotate();
-        return true;
+        return false;
     }
     
     private boolean collisionDetected(FigureInterface figure, int x, int y) {

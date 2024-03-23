@@ -142,6 +142,23 @@ public abstract class FigureInterface {
      */
     public abstract int getHeigth();
 
+    public FigureInterface getPrev() {
+        return prev;
+    }
+
+    public void setPrev(FigureInterface prev) {
+        this.prev = prev;
+    }
+
+    public FigureInterface getSui() {
+        return sui;
+    }
+
+    public void setSui(FigureInterface sui) {
+        this.sui = sui;
+    }
+
+
     /**
      * Retourne la couleur de la pièce.
      * 
