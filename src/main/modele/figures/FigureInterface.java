@@ -50,6 +50,14 @@ public abstract class FigureInterface {
         return null;
     }
 
+    public static SymmetryDecorator convertIntoSymmetryDecorator(FigureInterface figure){
+        if (figure instanceof SymmetryDecorator) {
+            SymmetryDecorator td = (SymmetryDecorator) figure;
+            return td;
+        }
+        return null;
+    }
+
     /**
      * Vérifie si le point (x, y) est contenu dans la figure.
      * 

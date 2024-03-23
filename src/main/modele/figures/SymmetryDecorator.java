@@ -4,7 +4,19 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 public class SymmetryDecorator extends FigureDecorator {
     public enum SymmetryAxis {
-        HORIZONTAL, VERTICAL
+        HORIZONTAL, VERTICAL;
+
+        public static void symmetryAxisAfterRotation(SymmetryAxis axis, SymmetryDecorator figure) {
+            switch (axis) {
+                case HORIZONTAL:
+                    figure.axis = VERTICAL;
+                    break;
+                case VERTICAL:
+                    figure.axis = HORIZONTAL;
+                    break;
+            }
+        }
+
     }
 
     private SymmetryAxis axis;
@@ -41,6 +53,14 @@ public class SymmetryDecorator extends FigureDecorator {
         }
 
         setShape(newShape);
+    }
+
+    public SymmetryAxis getSymmetryAxis(){
+        return axis;
+    }
+
+    public void setSymmetryAxis(SymmetryAxis axis){
+        this.axis = axis;
     }
 
     

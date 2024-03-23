@@ -160,10 +160,10 @@ public class Controleur {
         if(!checkRotationCollision(figure)){
             figure.rotate();
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
+            changeDirectionWithRotation(figure);
+            changeSymmetryAxisWithRotation(figure);
             gameArea.repaint();
         }
-        
-        changeDirectionWithRotation(figure);
 
         if (figure.getLeftEdge() < 0) {
             figure.setX(0);
@@ -190,6 +190,20 @@ public class Controleur {
             TranslationDecorator td = FigureInterface.convertIntoTranslationDecorator(figure);
             if (td != null) {
                 Direction.directionAfterRotation(td.getDirection(), td);
+            }
+
+        }
+    }
+
+    private void changeSymmetryAxisWithRotation(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            SymmetryDecorator td = FigureInterface.convertIntoSymmetryDecorator(figure);
+            if (td != null) {
+                SymmetryAxis.symmetryAxisAfterRotation(td.getSymmetryAxis(), td);
             }
 
         }
