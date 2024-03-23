@@ -33,7 +33,6 @@ public abstract class FigureDecorator extends FigureInterface {
         return decoratedFigure.containsPoint(localX, localY, gridCellSize);
     }
 
-
     /************************************************************************** */
 
     @Override

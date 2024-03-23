@@ -27,7 +27,42 @@ public class Figure extends FigureInterface {
     public Figure(int[][] forme) {
         this.shape = forme;
         initShapes();
-        System.out.println("Figure created ( " + this + " ) : " + this.sui + " - " + this.prev);
+    }
+
+    public static Figure createFigure(String figureName) {
+        switch (figureName) {
+            case "L":
+                int[][] l = { { 1, 0 },
+                        { 1, 0 },
+                        { 1, 1 } };
+                return new Figure(l);
+            case "I":
+                int[][] i = { { 1, 1, 1, 1 } };
+                return new Figure(i);
+            case "O":
+                int[][] o = { { 1, 1 },
+                        { 1, 1 } };
+                return new Figure(o);
+            case "T":
+                int[][] t = { { 1, 1, 1 },
+                        { 0, 1, 0 } };
+                return new Figure(t);
+            case "S":
+                int[][] s = { { 0, 1, 1 },
+                        { 1, 1, 0 } };
+                return new Figure(s);
+            case "Z":
+                int[][] z = { { 1, 1, 0 },
+                        { 0, 1, 1 } };
+                return new Figure(z);
+            case "J":
+                int[][] j = { { 0, 1 },
+                        { 0, 1 },
+                        { 1, 1 } };
+                return new Figure(j);
+            default:
+                return null;
+        }
     }
 
     /**
@@ -50,7 +85,6 @@ public class Figure extends FigureInterface {
         }
     }
 
-   
     @Override
     public void spawn(int gridWidth) {
         Random rd = new Random();

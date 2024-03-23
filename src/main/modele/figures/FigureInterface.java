@@ -13,6 +13,7 @@ public abstract class FigureInterface {
 
     protected FigureInterface prev;
     protected FigureInterface sui;
+   
 
     /**
      * Génère une nouvelle figure aléatoire et la positionne sur la grille.
@@ -157,7 +158,6 @@ public abstract class FigureInterface {
     public void setSui(FigureInterface sui) {
         this.sui = sui;
     }
-
 
     /**
      * Retourne la couleur de la pièce.
