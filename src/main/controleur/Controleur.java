@@ -1,7 +1,12 @@
 package main.controleur;
 
 import main.vue.*;
+
+import javax.swing.undo.AbstractUndoableEdit;
+import javax.swing.undo.UndoManager;
+
 import main.modele.figures.*;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.Direction;
 
 /**
@@ -13,6 +18,39 @@ import main.modele.figures.TranslationDecorator.Direction;
 public class Controleur {
     private GameScreen gameScreen;
     private GameArea gameArea;
+    private UndoManager undoManager = new UndoManager();
+
+    private class StateEdit extends AbstractUndoableEdit{
+        private FigureInterface figure;
+        private FigureInterface oldFigure;
+        private FigureInterface newFigure;
+
+        public StateEdit(FigureInterface figure, FigureInterface oldFigure){
+            this.figure = figure;
+            this.oldFigure = oldFigure;
+            this.newFigure = figure.getFigureCopy();
+        }
+
+        @Override
+        public void undo(){
+            super.undo();
+            setFigure(figure, oldFigure);
+        }
+
+        @Override
+        public void redo(){
+            super.redo();
+            setFigure(figure, newFigure);
+        }
+
+        private void setFigure(FigureInterface figure1, FigureInterface figure2){
+            figure1.setShape(figure2.getShape());
+            figure1.setX(figure2.getX());
+            figure1.setY(figure2.getY());
+            gameArea.repaint();
+        }
+
+    }
 
     /**
      * Crée une nouvelle instance de la classe {@code Controleur}.
@@ -34,6 +72,7 @@ public class Controleur {
         if (figure == null) {
             return;
         }
+        FigureInterface figureBeforeMove = figure.getFigureCopy();
         int dx = 0, dy = 0;
         switch (direction) {
             case LEFT:
@@ -52,6 +91,7 @@ public class Controleur {
 
         if (!checkCollision(figure, dx, dy)) {
             figure.move(direction);
+            undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
             gameArea.repaint();
         }
     }
@@ -86,6 +126,28 @@ public class Controleur {
         return false; // Aucune collision détectée
     }
 
+
+    public void undo(){
+        if(undoManager.canUndo()) undoManager.undo();
+    }
+
+    public void redo(){
+        if(undoManager.canRedo()) undoManager.redo();
+    }
+
+    public void symmetryFigure() {
+        FigureInterface figure = gameArea.getBlock();
+        if (figure == null) {
+            return;
+        }
+        FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
+        if(!checkSymmetryCollision(figure)){
+            figure.applySymmetry();
+            undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
+            gameArea.repaint();
+        }
+    }
+
     /**
      * Fait tourner la figure actuelle si possible.
      */
@@ -94,9 +156,13 @@ public class Controleur {
         if (figure == null) {
             return;
         }
-        figure.rotate();
-        gameArea.repaint();
-
+        FigureInterface figureBeforeRotation = figure.getFigureCopy();
+        if(!checkRotationCollision(figure)){
+            figure.rotate();
+            undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
+            gameArea.repaint();
+        }
+        
         changeDirectionWithRotation(figure);
 
         if (figure.getLeftEdge() < 0) {
@@ -129,6 +195,31 @@ public class Controleur {
         }
     }
 
+
+    private boolean checkSymmetryCollision(FigureInterface figure) {
+        figure.applySymmetry();
+    
+        if(checkCollision(figure, 0, 0)){
+            figure.applySymmetry();
+            return true;
+        }
+    
+        figure.applySymmetry();
+        return false;
+    }
+
+    private boolean checkRotationCollision(FigureInterface figure) {
+        figure.rotate();
+    
+        if(checkCollision(figure, 0, 0)){
+            figure.reverseRotate();
+            return true;
+        }
+    
+        figure.reverseRotate();
+        return false;
+    }
+    
     private boolean collisionDetected(FigureInterface figure, int x, int y) {
         for (FigureInterface figure2 : gameArea.getBlocks()) {
             if (figure != figure2) {
@@ -155,5 +246,7 @@ public class Controleur {
         return false;
 
     }
+
+
 
 }

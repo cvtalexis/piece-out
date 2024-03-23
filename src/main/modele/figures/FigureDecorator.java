@@ -45,6 +45,15 @@ public abstract class FigureDecorator extends FigureInterface {
         decoratedFigure.rotate();
     }
 
+    @Override
+    public void reverseRotate(){
+        decoratedFigure.reverseRotate();
+    }
+
+    public void applySymmetry(){
+        decoratedFigure.applySymmetry();
+    }
+
     /* Vérification des Bords */
 
     @Override
@@ -128,6 +137,11 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public void setY(int y) {
         decoratedFigure.setY(y);
+    }
+
+    @Override
+    public Figure getFigureCopy(){
+        return decoratedFigure.getFigureCopy();
     }
 
 }

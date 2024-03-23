@@ -85,6 +85,18 @@ public class Game extends JFrame implements Runnable {
                         controleur.rotateFigure();
                         System.out.println("rotation");
                         break;
+                    case KeyEvent.VK_D:
+                        controleur.redo();
+                        System.out.println("redo");
+                        break;
+                    case KeyEvent.VK_U:
+                        controleur.undo();
+                        System.out.println("undo");
+                        break;
+                    case KeyEvent.VK_S:
+                        controleur.symmetryFigure();;
+                        System.out.println("symmetry");
+                        break;
                     default:
                         break;
                 }
