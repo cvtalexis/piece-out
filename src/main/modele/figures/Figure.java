@@ -171,6 +171,19 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public boolean containsPoint(int localX, int localY, int gridCellSize) {
+        // Vérifie si les coordonnées locales se trouvent à l'intérieur des dimensions
+        // de la figure
+        int w = getWidth() * gridCellSize;
+        int h = getHeigth() * gridCellSize;
+        int ly = localY / gridCellSize;
+        int lx = localX / gridCellSize;
+        return localX >= 0 && localX < w &&
+                localY >= 0 && localY < h &&
+                shape[ly][lx] != 0;
+    }
+
+    @Override
     public Figure getFigureCopy(){
         Figure figureCopy = new Figure(this.shape);
         figureCopy.setX(this.x);

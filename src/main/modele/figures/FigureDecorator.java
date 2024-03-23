@@ -28,6 +28,12 @@ public abstract class FigureDecorator extends FigureInterface {
         decoratedFigure.spawn(gridWidth);
     }
 
+    @Override
+    public boolean containsPoint(int localX, int localY, int gridCellSize) {
+        return decoratedFigure.containsPoint(localX, localY, gridCellSize);
+    }
+
+
     /************************************************************************** */
 
     @Override
