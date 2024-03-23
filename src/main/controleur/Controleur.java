@@ -127,29 +127,6 @@ public class Controleur {
         }
     }
 
-    private boolean checkSymmetry(FigureInterface figure) {
-        figure.applySymmetry();
-    
-        for (int row = 0; row < figure.getShape().length; row++) {
-            for (int col = 0; col < figure.getShape()[row].length; col++) {
-                if (figure.getShape()[row][col] == 1) {
-                    int x = figure.getX() + col;
-                    int y = figure.getY() + row;
-    
-                    for (FigureInterface figure2 : gameArea.getBlocks()) {
-                        if (figure != figure2 && figureIntersects(figure, figure2, x, y)) {
-                            figure.applySymmetry();
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-    
-        figure.applySymmetry();
-        return true;
-    }
-
     /**
      * Fait tourner la figure actuelle si possible.
      */
@@ -175,6 +152,29 @@ public class Controleur {
         if (block.getBottomEdge() >= gameArea.getGridRows()) {
             block.setY(gameArea.getGridRows() - block.getHeigth());
         }
+    }
+
+    private boolean checkSymmetry(FigureInterface figure) {
+        figure.applySymmetry();
+    
+        for (int row = 0; row < figure.getShape().length; row++) {
+            for (int col = 0; col < figure.getShape()[row].length; col++) {
+                if (figure.getShape()[row][col] == 1) {
+                    int x = figure.getX() + col;
+                    int y = figure.getY() + row;
+    
+                    for (FigureInterface figure2 : gameArea.getBlocks()) {
+                        if (figure != figure2 && figureIntersects(figure, figure2, x, y)) {
+                            figure.applySymmetry();
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    
+        figure.applySymmetry();
+        return true;
     }
 
     private boolean checkRotation(FigureInterface figure) {

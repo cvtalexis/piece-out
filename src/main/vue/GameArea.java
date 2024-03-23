@@ -1,6 +1,7 @@
 package main.vue;
 
 import main.modele.figures.*;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
 
 import java.awt.*;
@@ -86,7 +87,7 @@ public class GameArea extends JPanel {
             TranslationDecorator up = new TranslationDecorator(right, Direction.UP);
             TranslationDecorator down = new TranslationDecorator(up, Direction.DOWN);
             FigureDecorator rotate = new RotationDecorator(down);
-            FigureDecorator symmetry = new SymmetryDecorator(rotate, SymmetryDecorator.SymmetryAxis.VERTICAL);
+            FigureDecorator symmetry = new SymmetryDecorator(rotate, SymmetryAxis.VERTICAL);
             // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement
             blocks.add(symmetry);
 
