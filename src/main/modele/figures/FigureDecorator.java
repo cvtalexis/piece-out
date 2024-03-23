@@ -134,4 +134,9 @@ public abstract class FigureDecorator extends FigureInterface {
         decoratedFigure.setY(y);
     }
 
+    @Override
+    public Figure getFigureCopy(){
+        return decoratedFigure.getFigureCopy();
+    }
+
 }

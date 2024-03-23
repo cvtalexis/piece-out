@@ -20,79 +20,34 @@ public class Controleur {
     private GameArea gameArea;
     private UndoManager undoManager = new UndoManager();
 
-    private class MoveEdit extends AbstractUndoableEdit{
+    private class StateEdit extends AbstractUndoableEdit{
         private FigureInterface figure;
-        private Direction direction;
-        private SymmetryAxis axis;
+        private FigureInterface oldFigure;
+        private FigureInterface newFigure;
 
-        public MoveEdit(FigureInterface figure, Direction direction, SymmetryAxis axis){
+        public StateEdit(FigureInterface figure, FigureInterface oldFigure){
             this.figure = figure;
-            this.direction = direction;
-            this.axis = axis;
+            this.oldFigure = oldFigure;
+            this.newFigure = figure.getFigureCopy();
         }
 
         @Override
         public void undo(){
             super.undo();
-            if(axis != null){
-                figure.applySymmetry();
-                return;
-            }
-            switch(direction){
-                case LEFT:
-                    figure.move(Direction.RIGHT);
-                    gameArea.repaint();
-                    break;
-                case RIGHT:
-                    figure.move(Direction.LEFT);
-                    gameArea.repaint();
-                    break;
-                case UP:
-                    figure.move(Direction.DOWN);
-                    gameArea.repaint();
-                    break;
-                case DOWN:
-                    figure.move(Direction.UP);
-                    gameArea.repaint();
-                    break;
-                case null:
-                    // pour la rotation
-                    figure.reverseRotate();
-                    gameArea.repaint();
-                    break;
-            }
+            setFigure(figure, oldFigure);
         }
 
         @Override
         public void redo(){
             super.redo();
-            if(axis != null){
-                figure.applySymmetry();
-                return;
-            }
-            switch(direction){
-                case LEFT:
-                    figure.move(Direction.LEFT);
-                    gameArea.repaint();
-                    break;
-                case RIGHT:
-                    figure.move(Direction.RIGHT);
-                    gameArea.repaint();
-                    break;
-                case UP:
-                    figure.move(Direction.UP);
-                    gameArea.repaint();
-                    break;
-                case DOWN:
-                    figure.move(Direction.DOWN);
-                    gameArea.repaint();
-                    break;
-                case null:
-                    // pour la rotation
-                    figure.rotate();
-                    gameArea.repaint();
-                    break;
-            }
+            setFigure(figure, newFigure);
+        }
+
+        private void setFigure(FigureInterface figure1, FigureInterface figure2){
+            figure1.setShape(figure2.getShape());
+            figure1.setX(figure2.getX());
+            figure1.setY(figure2.getY());
+            gameArea.repaint();
         }
 
     }
@@ -117,11 +72,12 @@ public class Controleur {
         if (block == null) {
             return;
         }
+        FigureInterface blockBeforeMove = block.getFigureCopy();
         switch (direction) {
             case LEFT:
                 if (checkLeft(block)) {
                     block.move(Direction.LEFT);
-                    undoManager.addEdit(new MoveEdit(block, Direction.LEFT, null));
+                    undoManager.addEdit(new StateEdit(block, blockBeforeMove));
                     gameArea.repaint();
                 }
                 break;
@@ -129,21 +85,21 @@ public class Controleur {
             case RIGHT:
                 if (checkRight(block)) {
                     block.move(Direction.RIGHT);
-                    undoManager.addEdit(new MoveEdit(block, Direction.RIGHT, null));
+                    undoManager.addEdit(new StateEdit(block, blockBeforeMove));
                     gameArea.repaint();
                 }
                 break;
             case UP:
                 if (checkUp(block)) {
                     block.move(Direction.UP);
-                    undoManager.addEdit(new MoveEdit(block, Direction.UP, null));
+                    undoManager.addEdit(new StateEdit(block, blockBeforeMove));
                     gameArea.repaint();
                 }
                 break;
             case DOWN:
                 if (checkDown(block)) {
                     block.move(Direction.DOWN);
-                    undoManager.addEdit(new MoveEdit(block, Direction.DOWN, null));
+                    undoManager.addEdit(new StateEdit(block, blockBeforeMove));
                     gameArea.repaint();
                 }
                 break;
@@ -163,9 +119,10 @@ public class Controleur {
         if (block == null) {
             return;
         }
+        FigureInterface blockBeforeSymmetry = block.getFigureCopy();
         if(checkSymmetry(block)){
             block.applySymmetry();
-            undoManager.addEdit(new MoveEdit(block, null, SymmetryAxis.VERTICAL));
+            undoManager.addEdit(new StateEdit(block, blockBeforeSymmetry));
             gameArea.repaint();
         }
     }
@@ -201,9 +158,10 @@ public class Controleur {
         if (block == null) {
             return;
         }
+        FigureInterface blockBeforeRotation = block.getFigureCopy();
         if(checkRotation(block)){
             block.rotate();
-            undoManager.addEdit(new MoveEdit(block, null, null));
+            undoManager.addEdit(new StateEdit(block, blockBeforeRotation));
             gameArea.repaint();
         }
         // traiter toute la décoration, en remontant au block de base

@@ -170,4 +170,12 @@ public class Figure extends FigureInterface {
         this.y = y;
     }
 
+    @Override
+    public Figure getFigureCopy(){
+        Figure figureCopy = new Figure(this.shape);
+        figureCopy.setX(this.x);
+        figureCopy.setY(this.y);
+        return figureCopy;
+    }
+
 }
