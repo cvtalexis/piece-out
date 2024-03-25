@@ -2,12 +2,13 @@ package main.controleur;
 
 import main.vue.*;
 
-import javax.swing.undo.AbstractUndoableEdit;
-import javax.swing.undo.UndoManager;
-
 import main.modele.figures.*;
-import main.modele.figures.SymmetryDecorator.SymmetryAxis;
+import javax.swing.undo.UndoManager;
+import javax.swing.undo.AbstractUndoableEdit;
 import main.modele.figures.TranslationDecorator.Direction;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
+
+import java.awt.Color;
 
 /**
  * La classe {@code Controleur} représente le contrôleur du jeu.
@@ -93,6 +94,11 @@ public class Controleur {
             figure.move(direction);
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
             gameArea.repaint();
+            if (figure.checkWin(gameArea.getWinShape())) {
+                figure.setColor(Color.green);
+                gameArea.repaint();
+                System.out.println("Win2");
+            }
         }
     }
 
@@ -146,6 +152,11 @@ public class Controleur {
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             gameArea.repaint();
         }
+        if (figure.checkWin(gameArea.getWinShape())) {
+            figure.setColor(Color.green);
+            gameArea.repaint();
+            System.out.println("Win2");
+        }
     }
 
     /**
@@ -163,6 +174,10 @@ public class Controleur {
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
             gameArea.repaint();
+        if (figure.checkWin(gameArea.getWinShape())) {
+            figure.setColor(Color.green);
+            System.out.println("Win2");
+        }
         }
 
         if (figure.getLeftEdge() < 0) {
@@ -234,10 +249,18 @@ public class Controleur {
         return false;
     }
     
+    /**
+     * Vérifie si une collision est détectée entre la figure donnée et les
+     * coordonnées spécifiées.
+     *
+     * @param figure La figure à vérifier pour la collision.
+     * @param x      La coordonnée x à vérifier pour la collision.
+     * @param y      La coordonnée y à vérifier pour la collision.
+     * @return true si une collision est détectée, false sinon.
+     */
     private boolean collisionDetected(FigureInterface figure, int x, int y) {
         for (FigureInterface figure2 : gameArea.getBlocks()) {
             if (figure != figure2) {
-
                 int[][] shape2 = figure2.getShape();
                 int h2 = figure2.getHeigth();
                 int w2 = figure2.getWidth();
@@ -251,14 +274,11 @@ public class Controleur {
                                 return true;
                             }
                         }
-
                     }
-
                 }
             }
         }
         return false;
-
     }
 
 

@@ -66,24 +66,18 @@ public class Game extends JFrame implements Runnable {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_LEFT:
                         controleur.move(Direction.LEFT);
-                        System.out.println("left");
                         break;
                     case KeyEvent.VK_RIGHT:
                         controleur.move(Direction.RIGHT);
-                        System.out.println("right");
                         break;
                     case KeyEvent.VK_DOWN:
                         controleur.move(Direction.DOWN);
-                        // gameArea.dropFigure();
-                        System.out.println("down");
                         break;
                     case KeyEvent.VK_UP:
                         controleur.move(Direction.UP);
-                        System.out.println("up");
                         break;
                     case KeyEvent.VK_R:
                         controleur.rotateFigure();
-                        System.out.println("rotation");
                         break;
                     case KeyEvent.VK_D:
                         controleur.redo();
@@ -156,7 +150,7 @@ public class Game extends JFrame implements Runnable {
             // Vérification des temps
             if (System.currentTimeMillis() - lastTimeCheck > 1_000) {
                 lastTimeCheck = System.currentTimeMillis();
-                System.out.println("FPS: " + frame + " UPS: " + update);
+               // System.out.println("FPS: " + frame + " UPS: " + update);
                 frame = 0;
                 update = 0;
             }

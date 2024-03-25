@@ -19,7 +19,9 @@ public class GameArea extends JPanel {
     private Figure[] figures;
     private ArrayList<FigureInterface> blocks;
 
-    private Color[][] background; // A SUPPRIMER
+    private Color[][] background; 
+
+    private FigureInterface winShape;
 
     public GameArea(JPanel placeHolder, int columns) {
         initControl();
@@ -33,6 +35,8 @@ public class GameArea extends JPanel {
                 Figure.createFigure("O"), Figure.createFigure("S"), Figure.createFigure("T"),
                 Figure.createFigure("Z") };
         blocks = new ArrayList<>();
+
+        winShape = Figure.createFigure("S");
 
     }
 
@@ -62,7 +66,12 @@ public class GameArea extends JPanel {
                     int localX = mouseX - x;
                     int localY = mouseY - y;
 
-                    if(fig.containsPoint(localX, localY, gridCellSize)) {
+                    int w = fig.getWidth() * gridCellSize;
+                    int h = fig.getHeigth() * gridCellSize;
+                    int ly = localY / gridCellSize;
+                    int lx = localX / gridCellSize;
+
+                    if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                         selectFigure(i);
                         repaint();
                         break;
@@ -72,6 +81,11 @@ public class GameArea extends JPanel {
         });
     }
 
+    /**
+     * Sélectionne une figure à partir de son index.
+     *
+     * @param i l'index de la figure à sélectionner
+     */
     private void selectFigure(int i) {
         if (i >= 0 && i < blocks.size()) {
             block = blocks.get(i);
@@ -84,7 +98,7 @@ public class GameArea extends JPanel {
      */
     public void spawnBlock() {
         Random rd = new Random();
-        for (int j = 0; j < 2; j++) {
+        for (int j = 0; j < 3; j++) {
             Figure figure = figures[rd.nextInt(figures.length)];
             TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
             TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
@@ -97,10 +111,15 @@ public class GameArea extends JPanel {
 
         }
         for (FigureInterface fig : blocks) {
-            fig.spawn(gridColumns);
+            fig.spawn(gridColumns, gridRows, blocks);
         }
     }
 
+    /**
+     * Dessine tous les blocs de la zone de jeu.
+     *
+     * @param g L'objet Graphics utilisé pour dessiner les blocs.
+     */
     private void drawBlocks(Graphics g) {
         for (FigureInterface block2 : blocks) {
             drawBlock(g, block2);
@@ -129,7 +148,36 @@ public class GameArea extends JPanel {
         }
     }
 
-    // A SUPPRIMER
+    /**
+     * Dessine la zone de victoire .
+     * La zone de victoire est représentée par une forme définie par winShape.
+     * 
+     * @param g
+     */
+    private void winZone(Graphics g) {
+        Random rd = new Random();
+        int w = winShape.getWidth();
+        int h = winShape.getHeigth();
+        for (int r = 0; r < h; r++) {
+            for (int c = 0; c < w; c++) {
+                if (winShape.getShape()[r][c] == 1) {
+                    int x = (winShape.getX() + c) * gridCellSize;
+                    int y = (winShape.getY() + r) * gridCellSize;
+                    // int x = rd.nextInt(gridColumns - w + 1) + c * gridCellSize;
+                    // int y = rd.nextInt(gridRows - h + 1) + r * gridCellSize;
+                    g.setColor(Color.red);
+                    g.fillRect(x, y, gridCellSize, gridCellSize);
+                    g.drawRect(x, y, gridCellSize, gridCellSize);
+                }
+            }
+        }
+    }
+
+    /**
+     * Dessine l'arrière-plan du jeu.
+     * 
+     * @param g
+     */
     private void drawBackground(Graphics g) {
         Color color;
         for (int r = 0; r < gridRows; r++) {
@@ -143,6 +191,7 @@ public class GameArea extends JPanel {
                 }
             }
         }
+        winZone(g);
     }
 
     private void drawGridSquare(Graphics g, Color color, int x, int y) {
@@ -150,49 +199,6 @@ public class GameArea extends JPanel {
         g.fillRect(x, y, gridCellSize, gridCellSize);
         g.setColor(Color.black);
         g.drawRect(x, y, gridCellSize, gridCellSize);
-    }
-
-    // A SUPPRIMER
-    public int clearLines() {
-        boolean lineFilled;
-        int linesCleared = 0;
-        for (int r = gridRows - 1; r >= 0; r--) {
-            lineFilled = true;
-            for (int c = 0; c < gridColumns; c++) {
-                if (background[r][c] == null) {
-                    lineFilled = false;
-                    break;
-                }
-            }
-
-            if (lineFilled) {
-                linesCleared++;
-                clearLine(r);
-                shiftDown(r);
-                clearLine(0);
-                repaint();
-                r++;
-            }
-        }
-        return linesCleared;
-
-    }
-
-    // A SUPPRIMER
-    private void shiftDown(int r) {
-        for (int row = r; row > 0; row--) {
-            for (int col = 0; col < gridColumns; col++) {
-                background[row][col] = background[row - 1][col];
-            }
-
-        }
-    }
-
-    // A SUPPRIMER
-    private void clearLine(int r) {
-        for (int i = 0; i < gridColumns; i++) {
-            background[r][i] = null;
-        }
     }
 
     @Override
@@ -231,5 +237,9 @@ public class GameArea extends JPanel {
 
     public ArrayList<FigureInterface> getBlocks() {
         return blocks;
+    }
+
+    public FigureInterface getWinShape() {
+        return winShape;
     }
 }

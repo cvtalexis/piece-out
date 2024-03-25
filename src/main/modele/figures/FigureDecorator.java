@@ -3,10 +3,12 @@ package main.modele.figures;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
+import java.util.ArrayList;
 
 /**
  * Classe abstraite représentant un décorateur de figure.
- * Cette classe étend {@code FigureInterface} et permet de décorer une figure en ajoutant des fonctionnalités supplémentaires.
+ * Cette classe étend {@code FigureInterface} et permet de décorer une figure en
+ * ajoutant des fonctionnalités supplémentaires.
  */
 public abstract class FigureDecorator extends FigureInterface {
 
@@ -24,13 +26,18 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void spawn(int gridWidth) {
-        decoratedFigure.spawn(gridWidth);
+    public void spawn(int gridWidth,int gridHeigth,  ArrayList<FigureInterface> blocks) {
+        decoratedFigure.spawn(gridWidth,gridHeigth, blocks);
     }
 
     @Override
-    public boolean containsPoint(int localX, int localY, int gridCellSize) {
-        return decoratedFigure.containsPoint(localX, localY, gridCellSize);
+    public boolean checkWin(FigureInterface winShape) {
+        return decoratedFigure.checkWin(winShape);
+    }
+
+    @Override
+    public boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly) {
+        return decoratedFigure.containsPoint(localX, localY, w, h, lx, ly);
     }
 
     /************************************************************************** */
@@ -81,6 +88,11 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public Color getColor() {
         return decoratedFigure.getColor();
+    }
+
+    @Override
+    public void setColor(Color color) {
+        decoratedFigure.setColor(color);
     }
 
     @Override

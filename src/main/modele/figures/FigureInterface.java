@@ -3,6 +3,7 @@ package main.modele.figures;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
+import java.util.ArrayList;
 
 /**
  * {@code FigureInterface} représente une figure abstraite dans le jeu.
@@ -19,8 +20,17 @@ public abstract class FigureInterface {
      * Génère une nouvelle figure aléatoire et la positionne sur la grille.
      * 
      * @param gridWidth la largeur de la grille
+     * @param blocks    la liste des figures déjà présentes sur la grille
      */
-    public abstract void spawn(int gridWidth);
+    public abstract void spawn(int gridWidth, int gridHeigth,  ArrayList<FigureInterface> blocks);
+
+    /**
+     * Vérifie si la forme passée en paramètre est une forme gagnante.
+     * 
+     * @param winShape la forme à vérifier
+     * @return true si la forme est une forme gagnante, sinon false
+     */
+    public abstract boolean checkWin(FigureInterface winShape);
 
     /* Méthodes de déplacement et rotation de la figure */
 
@@ -47,6 +57,7 @@ public abstract class FigureInterface {
             TranslationDecorator td = (TranslationDecorator) figure;
             return td;
         }
+        
         return null;
     }
 
@@ -65,7 +76,7 @@ public abstract class FigureInterface {
      * @param localY
      * @return true si le point est contenu dans la figure, false sinon
      */
-    public abstract boolean containsPoint(int localX, int localY, int gridCellSize);
+    public abstract boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly);
 
 
     public abstract void reverseRotate();
@@ -173,6 +184,8 @@ public abstract class FigureInterface {
      * @return la couleur de la pièce
      */
     public abstract Color getColor();
+
+    public abstract void setColor(Color color);
 
     /* Vérification des bords */
 

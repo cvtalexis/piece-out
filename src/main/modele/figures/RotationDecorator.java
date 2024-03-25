@@ -15,7 +15,6 @@ public class RotationDecorator extends FigureDecorator {
      */
     public RotationDecorator(FigureInterface decoratedFigure) {
         super(decoratedFigure);
-
         decoratedFigure.prev = this;
         this.sui = decoratedFigure;
     }

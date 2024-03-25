@@ -29,6 +29,32 @@ public class Figure extends FigureInterface {
         initShapes();
     }
 
+    /**
+     * Initialise les différentes formes de la rotation pièce,
+     * dans le tableau shapes.
+     */
+    private void initShapes() {
+        shapes = new int[4][][];
+        for (int i = 0; i < 4; i++) {
+            int r = shape[0].length;
+            int c = shape.length;
+            shapes[i] = new int[r][c];
+            for (int j = 0; j < r; j++) {
+                for (int k = 0; k < c; k++) {
+                    shapes[i][j][k] = shape[c - k - 1][j];
+                }
+            }
+            shape = shapes[i];
+        }
+    }
+
+    /**
+     * Méthode statique pour créer une instance de la classe Figure en fonction du
+     * nom de la figure.
+     * 
+     * @param figureName Le nom de la figure.
+     * @return Une instance de la classe Figure correspondant à la figure spécifiée.
+     */
     public static Figure createFigure(String figureName) {
         switch (figureName) {
             case "L":
@@ -65,35 +91,76 @@ public class Figure extends FigureInterface {
         }
     }
 
-    /**
-     * Initialise les différentes formes de la rotation pièce,
-     * dans le tableau shapes.
-     */
-    private void initShapes() {
-        shapes = new int[4][][];
-
-        for (int i = 0; i < 4; i++) {
-            int r = shape[0].length;
-            int c = shape.length;
-            shapes[i] = new int[r][c];
-            for (int j = 0; j < r; j++) {
-                for (int k = 0; k < c; k++) {
-                    shapes[i][j][k] = shape[c - k - 1][j];
-                }
-            }
-            shape = shapes[i];
-        }
-    }
-
     @Override
-    public void spawn(int gridWidth) {
+    public void spawn(int gridWidth, int gridHeigth, ArrayList<FigureInterface> blocks) {
         Random rd = new Random();
 
         currentRotation = rd.nextInt(shapes.length);
         shape = shapes[currentRotation];
-        y = rd.nextInt(getHeigth());
+
+        // générer de nouvelles coord jusqu'à ce qu'elles ne se chevaussent pas
+        /*
+         * do {
+         * y = rd.nextInt(getHeigth());
+         * x = rd.nextInt(gridWidth - getWidth());
+         * } while (checkSuperposition(blocks));
+         */
+        y = rd.nextInt(gridHeigth - getHeigth());
         x = rd.nextInt(gridWidth - getWidth());
         color = colors[rd.nextInt(colors.length)];
+    }
+
+    /**
+     * Vérifie s'il y a une superposition avec d'autres figures.
+     * 
+     * @param blocks la liste des figures à vérifier
+     * @return true s'il y a une superposition, sinon false
+     */
+    private boolean checkSuperposition(ArrayList<FigureInterface> blocks) {
+        if (blocks != null) {
+            for (FigureInterface figure : blocks) {
+                int fx = figure.getX(), fy = figure.getY();
+                int fw = figure.getWidth(), fh = figure.getHeigth();
+
+                if (figure != this && fx < x + getWidth() && fx + fw > x && fy < y + getHeigth() && fy + fh > y) {
+                    return true; // superposition
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean checkWin(FigureInterface winShape) {
+        int fx = getX(), wx = winShape.getX();
+        int fy = getY(), wy = winShape.getY();
+        int fw = getWidth(), ww = winShape.getWidth();
+        int fh = getHeigth(), wh = winShape.getHeigth();
+
+        int[][] fs = getShape();
+        int[][] ws = winShape.getShape();
+        if (fx == wx && fx + fw == wx + ww && fy == wy && fy + fh == wy + wh) {
+            for (int i = 0; i < fh; i++) {
+                for (int j = 0; j < fw; j++) {
+                    if (fs[i][j] != ws[i][j]) {
+                        return false;
+                    }
+                }
+            }
+            System.out.println("fx : " + fx + " fy : " + fy + " wx : " + wx + " wy : " + wy);
+            return true;
+
+        }
+        return false;
+    }
+
+    @Override
+    public boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly) {
+        // Vérifie si les coordonnées locales se trouvent à l'intérieur des dimensions
+        // de la figure
+        return localX >= 0 && localX < w &&
+                localY >= 0 && localY < h &&
+                shape[ly][lx] != 0;
     }
 
     /************************************************************************** */
@@ -112,12 +179,12 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void reverseRotate(){
+    public void reverseRotate() {
         // Implémenté dans RotationDecorator
     }
 
     @Override
-    public void applySymmetry(){
+    public void applySymmetry() {
         // Implémenté dans SymmetryDecorator
     }
 
@@ -165,6 +232,11 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public void setColor(Color color) {
+        this.color = color;
+    }
+
+    @Override
     public int getHeigth() {
         return shape.length;
     }
@@ -205,20 +277,7 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public boolean containsPoint(int localX, int localY, int gridCellSize) {
-        // Vérifie si les coordonnées locales se trouvent à l'intérieur des dimensions
-        // de la figure
-        int w = getWidth() * gridCellSize;
-        int h = getHeigth() * gridCellSize;
-        int ly = localY / gridCellSize;
-        int lx = localX / gridCellSize;
-        return localX >= 0 && localX < w &&
-                localY >= 0 && localY < h &&
-                shape[ly][lx] != 0;
-    }
-
-    @Override
-    public Figure getFigureCopy(){
+    public Figure getFigureCopy() {
         Figure figureCopy = new Figure(this.shape);
         figureCopy.setX(this.x);
         figureCopy.setY(this.y);

@@ -49,7 +49,6 @@ public class TranslationDecorator extends FigureDecorator {
     public TranslationDecorator(FigureInterface decoratedFigure, Direction dir) {
         super(decoratedFigure);
         this.direction = dir;
-
         decoratedFigure.prev = this;
         this.sui = decoratedFigure;
     }
