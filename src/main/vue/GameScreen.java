@@ -29,8 +29,8 @@ public class GameScreen extends JPanel {
 
     private Game game;
 
-    JFrame playWindow = new JFrame();
-    private ImageIcon image;
+    public static JFrame playWindow = new JFrame();
+    private static ImageIcon image;
     private JLabel label;
 
     public JButton play = new JButton("Start");
@@ -55,6 +55,14 @@ public class GameScreen extends JPanel {
 
     public Rectangle rectangle;
     public PuzzleLoader puzzleLoader;
+    public Container imageCon;
+    public JLabel imageLabel;
+    JPanel image1Panel = new JPanel();
+    JPanel image2Panel = new JPanel();
+    JPanel image3Panel = new JPanel();
+    JPanel image4Panel = new JPanel();
+    JPanel image5Panel = new JPanel();
+    JPanel image6Panel = new JPanel();
 
 
     /**
@@ -81,54 +89,62 @@ public class GameScreen extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 playWindow.setTitle("Piece-Out");
-                playWindow.setSize(900,900);
-                playWindow.setBackground(Color.CYAN);
-                playWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 playWindow.setSize(Game.window.getWidth(), Game.window.getHeight());
+                playWindow.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+                playWindow.setResizable(false);
+                playWindow.setLayout(null);
+                playWindow.getContentPane().setBackground(Color.BLACK);
+                imageCon = playWindow.getContentPane();
 
-                // Crée un panneau pour contenir le bouton et définissez sa couleur de fond
-                JPanel contentPane = new JPanel(new BorderLayout());
-                contentPane.setBackground(Color.CYAN);
+                //Création de six pannels avec les différentes images
 
-                // Chargement de l'image
-                BufferedImage bufferedImage = null;
-                try {
-                    bufferedImage = ImageIO.read(new File("ressources/P1.png"));
-                } catch (IOException ex) {
-                    ex.printStackTrace();
-                }
+                image1Panel.setBounds(75,75,300,200);
+                image1Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle1.png");
+                imageLabel.setIcon(image);
+                image1Panel.add(imageLabel);
 
-                // Création de l'ImageIcon à partir de BufferedImage
-                ImageIcon imageIcon = new ImageIcon(bufferedImage);
+                image2Panel.setBounds(450,75,300,200);
+                image2Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle2.png");
+                imageLabel.setIcon(image);
+                image2Panel.add(imageLabel);
 
-                // Création du JLabel pour afficher l'image
-                JLabel imageLabel = new JLabel(imageIcon);
+                image3Panel.setBounds(825,75,300,200);
+                image3Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle3.png");
+                imageLabel.setIcon(image);
+                image3Panel.add(imageLabel);
 
-                // Ajout d'un MouseListener à l'imageLabel
-                imageLabel.addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
+                image4Panel.setBounds(75,350,300,200);
+                image4Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle4.png");
+                imageLabel.setIcon(image);
+                image4Panel.add(imageLabel);
 
-                        try {
-                            char[][] puzzle = loadPuzzle("ressources/puzzle.txt");
-                            PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
-                            JFrame frame = new JFrame("Piece Out Puzzle");
-                            frame.setSize(900,900);
-                            frame.setResizable(false);
-                            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                            frame.getContentPane().add(puzzleLoader);
-                            //frame.pack();
-                            frame.setVisible(true);
-                        } catch (FileNotFoundException exp) {
-                            exp.printStackTrace();
-                        }
+                image5Panel.setBounds(450,350,300,200);
+                image5Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle5.png");
+                imageLabel.setIcon(image);
+                image5Panel.add(imageLabel);
 
-                        System.out.println("Image clicked");
-                    }
-                });
-
-                contentPane.add(imageLabel);
-                playWindow.setContentPane(contentPane);
+                image6Panel.setBounds(825,350,214,154);
+                image6Panel.setBackground(Color.BLACK);
+                imageLabel = new JLabel();
+                image = new ImageIcon("ressources/puzzle6.png");
+                imageLabel.setIcon(image);
+                image6Panel.add(imageLabel);
+                imageCon.add(image1Panel);
+                imageCon.add(image2Panel);
+                imageCon.add(image3Panel);
+                imageCon.add(image4Panel);
+                imageCon.add(image5Panel);
+                imageCon.add(image6Panel);
 
                 backToMainMenu.setMenuLocation(30, 0);
                 backToMainMenu.add(backToMainMenuitem);
@@ -141,6 +157,14 @@ public class GameScreen extends JPanel {
                 Game.window.dispose();
             }
         });
+
+        image1Panel.addMouseListener(new CustomMouseListener("Action 1"));
+        image2Panel.addMouseListener(new CustomMouseListener("Action 2"));
+        image3Panel.addMouseListener(new CustomMouseListener("Action 3"));
+        image4Panel.addMouseListener(new CustomMouseListener("Action 4"));
+        image5Panel.addMouseListener(new CustomMouseListener("Action 5"));
+        image6Panel.addMouseListener(new CustomMouseListener("Action 6"));
+
 
         quit.addActionListener( (event) -> {Game.window.dispose(); System.exit(0);});
 
@@ -188,6 +212,123 @@ public class GameScreen extends JPanel {
         if (clip != null && clip.isRunning()) {
             clip.stop();
         }
+    }
+
+    // Custom MouseListener class to handle mouse events
+    static class CustomMouseListener implements MouseListener {
+        private String action;
+
+        public CustomMouseListener(String action) {
+            this.action = action;
+        }
+
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            JLabel imageLabel = new JLabel(action);
+            // Action correspondant au JLabel
+            //System.out.println(action);
+            // Action specific
+            switch (action) {
+                case "Action 1":
+                    // Action for Label 1
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle1.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                case "Action 2":
+                    // Action for Label 2
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle2.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                case "Action 3":
+                    // Action for Label 3
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle3.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                case "Action 4":
+                    // Action for Label 4
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle4.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                case "Action 5":
+                    // Action for Label 5
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle5.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                case "Action 6":
+                    // Action for Label 6
+                    try {
+                        char[][] puzzle = loadPuzzle("ressources/puzzle6.txt");
+                        PuzzleLoader puzzleLoader = new PuzzleLoader(puzzle);
+                        JFrame frame = new JFrame("Piece Out Puzzle");
+                        frame.setSize(800,600);
+                        frame.setResizable(false);
+                        frame.getContentPane().add(puzzleLoader);
+                        frame.setVisible(true);
+                    } catch (FileNotFoundException exp) {
+                        exp.printStackTrace();
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        @Override
+        public void mousePressed(MouseEvent e) {}
+
+        @Override
+        public void mouseReleased(MouseEvent e) {}
+
+        @Override
+        public void mouseEntered(MouseEvent e) {}
+
+        @Override
+        public void mouseExited(MouseEvent e) {}
     }
 
     /*@Override

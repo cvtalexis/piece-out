@@ -22,11 +22,20 @@ public class PuzzleLoader extends JPanel {
             for (int j = 0; j < puzzle[i].length; j++) {
                 if (puzzle[i][j] == '1') {
                     g.setColor(Color.RED); // Couleur pour une case remplie
-                } else  if (puzzle[i][j] == '2'){
+                } else if (puzzle[i][j] == '2') {
                     g.setColor(Color.WHITE);
+                } else if (puzzle[i][j] == '3') {
+                    g.setColor(Color.GREEN);
+                }  else if (puzzle[i][j] == '4') {
+                    g.setColor(Color.MAGENTA);
+
+                 } else  if (puzzle[i][j] == 'x'){
+                    g.setColor(Color.PINK);
+                } else {
+                    g.setColor(Color.CYAN);
                 }
                 g.fillRect(j * tileSize, i * tileSize, tileSize, tileSize); // Dessine une case
-                g.setColor(Color.CYAN); // Couleur pour les contours
+                //g.setColor(Color.BLACK); // Couleur pour les contours
                 g.drawRect(j * tileSize, i * tileSize, tileSize, tileSize); // Dessine le contour de la case
             }
         }
