@@ -73,3 +73,10 @@ Rapport du 21/03 au 28/03
 Alexis :
 - Modification pour la fonctionnalité undo/redo : renommage de la classe interne MoveEdit par StateEdit et qui prend maintenant en paramètre la figure qui a effectué une action ainsi que la figure avant d'avoir effectué l'action, ce qui permet de "stocker/sauvegarder" la figure avant l'action
 - Ajout du changement d'axe de symétrie lors de la rotation, grâce au chaînage entre les décorateurs des figures
+
+Sylvain :
+
+- Correction du code
+- Amélioration de l'apparition des figures, elles apparaisent maintenant distribués aléatoirement dans la grille.
+- Ajout de la zone de destination en arrière plan 
+- Ajout de la méthode checkWin pour vérifier si la figure est bien placée dans la zone de destination, si c'est le cas elle devient verte
