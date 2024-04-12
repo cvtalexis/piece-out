@@ -3,6 +3,7 @@ package main.modele.figures;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
+import java.awt.Point;
 import java.util.ArrayList;
 
 /**
@@ -84,6 +85,8 @@ public abstract class FigureInterface {
     public abstract void applySymmetry();
 
     /* GETTERS SETTERS */
+
+    public abstract Point getRotationCenter();
 
     /**
      * Retourne la position en X de la pièce.

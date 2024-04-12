@@ -59,7 +59,7 @@ public class Figure extends FigureInterface {
         switch (figureName) {
             case "L":
                 int[][] l = { { 1, 0 },
-                        { 1, 0 },
+                        { 2, 0 },
                         { 1, 1 } };
                 return new Figure(l);
             case "I":
@@ -70,7 +70,7 @@ public class Figure extends FigureInterface {
                         { 1, 1 } };
                 return new Figure(o);
             case "T":
-                int[][] t = { { 1, 1, 1 },
+                int[][] t = { { 1, 2, 1 },
                         { 0, 1, 0 } };
                 return new Figure(t);
             case "S":
@@ -83,7 +83,7 @@ public class Figure extends FigureInterface {
                 return new Figure(z);
             case "J":
                 int[][] j = { { 0, 1 },
-                        { 0, 1 },
+                        { 0, 2 },
                         { 1, 1 } };
                 return new Figure(j);
             default:
@@ -210,6 +210,18 @@ public class Figure extends FigureInterface {
     }
 
     /* Getters et Setters */
+
+    @Override
+    public Point getRotationCenter() {
+        for (int j = 0; j < shape.length; j++) {
+            for (int i = 0; i < shape[j].length; i++) {
+                if (shape[j][i] == 2) {
+                    return new Point(i, j);
+                }
+            }
+        }
+        return null; 
+    }
 
     @Override
     public int[][] getShape() {

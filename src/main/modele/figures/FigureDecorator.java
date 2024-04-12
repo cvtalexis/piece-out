@@ -3,6 +3,7 @@ package main.modele.figures;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
+import java.awt.Point;
 import java.util.ArrayList;
 
 /**
@@ -84,6 +85,11 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     /* Getters Setters */
+
+    @Override
+    public Point getRotationCenter(){
+        return decoratedFigure.getRotationCenter();
+    }
 
     @Override
     public Color getColor() {

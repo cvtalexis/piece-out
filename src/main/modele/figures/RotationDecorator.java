@@ -30,6 +30,9 @@ public class RotationDecorator extends FigureDecorator {
         setCurrentRotation(getCurrentRotation() + 1);
         int newRotation = decoratedFigure.getCurrentRotation();
         setShape(getShapes()[newRotation % nbRotation]);
+        System.out.println(decoratedFigure.getX() + ", " + decoratedFigure.getY());
+        System.out.println("decoratedfigure current rotation : " + decoratedFigure.getCurrentRotation() % nbRotation);
+        System.out.println("current rotation : " + getCurrentRotation() % 4);
     }
 
     @Override

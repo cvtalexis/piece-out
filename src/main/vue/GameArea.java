@@ -139,7 +139,7 @@ public class GameArea extends JPanel {
 
         for (int row = 0; row < h; row++) {
             for (int col = 0; col < w; col++) {
-                if (shape[row][col] == 1) {
+                if (shape[row][col] != 0) {
                     int x = (block.getX() + col) * gridCellSize;
                     int y = (block.getY() + row) * gridCellSize;
                     drawGridSquare(g, c, x, y);
@@ -160,7 +160,7 @@ public class GameArea extends JPanel {
         int h = winShape.getHeigth();
         for (int r = 0; r < h; r++) {
             for (int c = 0; c < w; c++) {
-                if (winShape.getShape()[r][c] == 1) {
+                if (winShape.getShape()[r][c] != 0) {
                     int x = (winShape.getX() + c) * gridCellSize;
                     int y = (winShape.getY() + r) * gridCellSize;
                     // int x = rd.nextInt(gridColumns - w + 1) + c * gridCellSize;

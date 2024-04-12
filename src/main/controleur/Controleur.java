@@ -9,6 +9,7 @@ import main.modele.figures.TranslationDecorator.Direction;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.Color;
+import java.awt.Point;
 
 /**
  * La classe {@code Controleur} représente le contrôleur du jeu.
@@ -170,6 +171,7 @@ public class Controleur {
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
         if(!checkRotationCollision(figure)){
             figure.rotate();
+            centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
@@ -224,6 +226,15 @@ public class Controleur {
         }
     }
 
+    private void centerRotation(FigureInterface figure, FigureInterface oldFigure){
+        if(figure.getRotationCenter() != null){
+            Point oldRotationCenter = oldFigure.getRotationCenter();
+            Point newRotationCenter = figure.getRotationCenter();
+            figure.setX(figure.getX() + (oldRotationCenter.x - newRotationCenter.x));
+            figure.setY(figure.getY() + (oldRotationCenter.y - newRotationCenter.y));
+        }
+    }
+
 
     private boolean checkSymmetryCollision(FigureInterface figure) {
         figure.applySymmetry();
@@ -238,14 +249,20 @@ public class Controleur {
     }
 
     private boolean checkRotationCollision(FigureInterface figure) {
+        FigureInterface oldFigure = figure.getFigureCopy();
         figure.rotate();
+        centerRotation(figure, oldFigure);
     
         if(checkCollision(figure, 0, 0)){
             figure.reverseRotate();
+            figure.setX(oldFigure.getX());
+            figure.setY(oldFigure.getY());
             return true;
         }
     
         figure.reverseRotate();
+        figure.setX(oldFigure.getX());
+        figure.setY(oldFigure.getY());
         return false;
     }
     
