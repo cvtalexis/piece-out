@@ -33,7 +33,6 @@ public class Game extends JFrame implements Runnable {
      */
     private void init() {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
         // add(gameScreen);
@@ -43,6 +42,7 @@ public class Game extends JFrame implements Runnable {
         controleur = new Controleur(gameArea);
         add(gameArea);
         pack();
+        setLocationRelativeTo(null);
         setVisible(true);
 
     }

@@ -26,6 +26,7 @@ public class GameArea extends JPanel {
     public GameArea(JPanel placeHolder, int columns) {
         initControl();
         initPanel(placeHolder);
+        setPreferredSize(new Dimension(placeHolder.getWidth(), placeHolder.getHeight()));
 
         gridColumns = columns;
         gridCellSize = getBounds().width / gridColumns;
