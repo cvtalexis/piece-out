@@ -1,5 +1,6 @@
 package main.vue;
 
+import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
@@ -11,6 +12,9 @@ import java.awt.event.*;
 
 public class GameArea extends JPanel {
 
+    private  final String puzzleConfig = "src/res/puzzles/puzzle2.txt";
+    private int[][] puzzle;
+
     private int gridRows;
     private int gridColumns;
     private int gridCellSize;
@@ -19,25 +23,30 @@ public class GameArea extends JPanel {
     private Figure[] figures;
     private ArrayList<FigureInterface> blocks;
 
-    private Color[][] background; 
+    private Color[][] background;
 
     private FigureInterface winShape;
 
-    public GameArea(JPanel placeHolder, int columns) {
+    public GameArea(JPanel placeHolder, int columns, int rows) {
         initControl();
         initPanel(placeHolder);
         setPreferredSize(new Dimension(placeHolder.getWidth(), placeHolder.getHeight()));
 
+        puzzle = Model.puzzleReader(puzzleConfig);
+
         gridColumns = columns;
         gridCellSize = getBounds().width / gridColumns;
-        gridRows = getBounds().height / gridCellSize;
+        gridRows = rows;
+        // gridRows = getBounds().height / gridCellSize;
+
         background = new Color[gridRows][gridColumns];
         figures = new Figure[] { Figure.createFigure("I"), Figure.createFigure("J"), Figure.createFigure("L"),
                 Figure.createFigure("O"), Figure.createFigure("S"), Figure.createFigure("T"),
                 Figure.createFigure("Z") };
+
         blocks = new ArrayList<>();
 
-        winShape = Figure.createFigure("S");
+        winShape = Figure.createFigure("O");
 
     }
 
@@ -99,8 +108,10 @@ public class GameArea extends JPanel {
      */
     public void spawnBlock() {
         Random rd = new Random();
-        for (int j = 0; j < 3; j++) {
-            Figure figure = figures[rd.nextInt(figures.length)];
+
+        for (int j = 0; j < 2; j++) {
+            // Figure figure = figures[rd.nextInt(figures.length)];
+            Figure figure = figures[3];
             TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
             TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
             TranslationDecorator up = new TranslationDecorator(figure, Direction.UP);
@@ -155,20 +166,19 @@ public class GameArea extends JPanel {
      * 
      * @param g
      */
-    private void winZone(Graphics g) {
-        Random rd = new Random();
+    private void winZone(Graphics g, int x, int y) {
         int w = winShape.getWidth();
         int h = winShape.getHeigth();
+        winShape.setX(x);
+        winShape.setY(y);
         for (int r = 0; r < h; r++) {
             for (int c = 0; c < w; c++) {
                 if (winShape.getShape()[r][c] != 0) {
-                    int x = (winShape.getX() + c) * gridCellSize;
-                    int y = (winShape.getY() + r) * gridCellSize;
-                    // int x = rd.nextInt(gridColumns - w + 1) + c * gridCellSize;
-                    // int y = rd.nextInt(gridRows - h + 1) + r * gridCellSize;
+                    int x2 = (x + c) * gridCellSize;
+                    int y2 = (y + r) * gridCellSize;
                     g.setColor(Color.red);
-                    g.fillRect(x, y, gridCellSize, gridCellSize);
-                    g.drawRect(x, y, gridCellSize, gridCellSize);
+                    g.fillRect(x2, y2, gridCellSize, gridCellSize);
+                    g.drawRect(x2, y2, gridCellSize, gridCellSize);
                 }
             }
         }
@@ -184,19 +194,32 @@ public class GameArea extends JPanel {
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
                 color = background[r][c];
+                /* Ne pas dessiner les cases vides
                 if (color != null) {
-
                     int x = c * gridCellSize;
                     int y = r * gridCellSize;
                     drawGridSquare(g, color, x, y);
                 }
+                */
+
+                int x = c * gridCellSize;
+                int y = r * gridCellSize;
+                if (puzzle[r][c] == 1) {
+                    drawGridSquare(g, color, x, y);
+                }
+                if (puzzle[r][c] == -1) {
+                   winZone(g, c, r);
+                }
             }
         }
-        winZone(g);
     }
 
     private void drawGridSquare(Graphics g, Color color, int x, int y) {
-        g.setColor(color);
+        if (color == null) {
+            g.setColor(Color.white);
+        } else {
+            g.setColor(color);
+        }
         g.fillRect(x, y, gridCellSize, gridCellSize);
         g.setColor(Color.black);
         g.drawRect(x, y, gridCellSize, gridCellSize);

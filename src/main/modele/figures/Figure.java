@@ -16,7 +16,7 @@ public class Figure extends FigureInterface {
 
     protected int[][][] shapes;
     protected int currentRotation;
-    protected Color[] colors = { Color.BLUE, Color.GREEN, Color.RED, Color.YELLOW };
+    protected Color[] colors = { Color.BLUE, Color.RED, Color.YELLOW };
 
     /**
      * Constructeur de la classe Figure.
@@ -66,8 +66,8 @@ public class Figure extends FigureInterface {
                 int[][] i = { { 1, 1, 1, 1 } };
                 return new Figure(i);
             case "O":
-                int[][] o = { { 1, 1 },
-                        { 1, 1 } };
+                int[][] o = { { 1 }} ;
+                       // { 1, 1 } };
                 return new Figure(o);
             case "T":
                 int[][] t = { { 1, 2, 1 },
@@ -97,15 +97,11 @@ public class Figure extends FigureInterface {
 
         currentRotation = rd.nextInt(shapes.length);
         shape = shapes[currentRotation];
-
-        // générer de nouvelles coord jusqu'à ce qu'elles ne se chevaussent pas
-        /*
-         * do {
-         * y = rd.nextInt(getHeigth());
-         * x = rd.nextInt(gridWidth - getWidth());
-         * } while (checkSuperposition(blocks));
-         */
-        y = rd.nextInt(gridHeigth - getHeigth());
+        if(gridHeigth == 1){
+            y = 0;
+        }else{
+            y = rd.nextInt(gridHeigth - getHeigth());
+        }
         x = rd.nextInt(gridWidth - getWidth());
         color = colors[rd.nextInt(colors.length)];
     }
@@ -147,9 +143,7 @@ public class Figure extends FigureInterface {
                     }
                 }
             }
-            System.out.println("fx : " + fx + " fy : " + fy + " wx : " + wx + " wy : " + wy);
             return true;
-
         }
         return false;
     }

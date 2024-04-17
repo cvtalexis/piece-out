@@ -5,15 +5,17 @@ import java.awt.event.*;
 
 import javax.swing.*;
 import main.modele.figures.TranslationDecorator.Direction;
-import main.controleur.Controleur;
+import main.controleur.*;
+import main.modele.*;
 
 public class Game extends JFrame implements Runnable {
 
     private GameScreen gameScreen;
     private Thread gameThread;
     private Controleur controleur;
-
     private GameArea gameArea;
+
+    private  final String puzzleConfig = "src/res/puzzles/puzzle2.txt";
 
     private final JPanel gameAreaPlaceHolder = new JPanel();
 
@@ -36,9 +38,12 @@ public class Game extends JFrame implements Runnable {
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
         // add(gameScreen);
-
-        initPlaceholder();
-        gameArea = new GameArea(gameAreaPlaceHolder, 10);
+        int columns = Model.puzzleDimensions(puzzleConfig)[0];
+        int rows = Model.puzzleDimensions(puzzleConfig)[1] ;
+        
+        
+        initPlaceholder(columns, rows);
+        gameArea = new GameArea(gameAreaPlaceHolder, columns, rows);
         controleur = new Controleur(gameArea);
         add(gameArea);
         pack();
@@ -50,9 +55,11 @@ public class Game extends JFrame implements Runnable {
     /**
      * Initialise une zone pour game area.
      */
-    void initPlaceholder() {
+    void initPlaceholder(int columns, int rows) {
         gameAreaPlaceHolder.setVisible(true);
-        gameAreaPlaceHolder.setBounds(100, 100, 200, 300);
+        int cellSize = 200 / columns;
+        int height = rows * cellSize;
+        gameAreaPlaceHolder.setBounds(100, 100, 200, height); // height = rows * cellSize
         gameAreaPlaceHolder.setBorder(BorderFactory.createLineBorder(Color.BLACK));
     }
 
@@ -81,15 +88,12 @@ public class Game extends JFrame implements Runnable {
                         break;
                     case KeyEvent.VK_D:
                         controleur.redo();
-                        System.out.println("redo");
                         break;
                     case KeyEvent.VK_U:
                         controleur.undo();
-                        System.out.println("undo");
                         break;
                     case KeyEvent.VK_S:
-                        controleur.symmetryFigure();;
-                        System.out.println("symmetry");
+                        controleur.symmetryFigure();
                         break;
                     default:
                         break;

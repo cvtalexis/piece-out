@@ -22,30 +22,30 @@ public class Controleur {
     private GameArea gameArea;
     private UndoManager undoManager = new UndoManager();
 
-    private class StateEdit extends AbstractUndoableEdit{
+    private class StateEdit extends AbstractUndoableEdit {
         private FigureInterface figure;
         private FigureInterface oldFigure;
         private FigureInterface newFigure;
 
-        public StateEdit(FigureInterface figure, FigureInterface oldFigure){
+        public StateEdit(FigureInterface figure, FigureInterface oldFigure) {
             this.figure = figure;
             this.oldFigure = oldFigure;
             this.newFigure = figure.getFigureCopy();
         }
 
         @Override
-        public void undo(){
+        public void undo() {
             super.undo();
             setFigure(figure, oldFigure);
         }
 
         @Override
-        public void redo(){
+        public void redo() {
             super.redo();
             setFigure(figure, newFigure);
         }
 
-        private void setFigure(FigureInterface figure1, FigureInterface figure2){
+        private void setFigure(FigureInterface figure1, FigureInterface figure2) {
             figure1.setShape(figure2.getShape());
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
@@ -98,7 +98,6 @@ public class Controleur {
             if (figure.checkWin(gameArea.getWinShape())) {
                 figure.setColor(Color.green);
                 gameArea.repaint();
-                System.out.println("Win2");
             }
         }
     }
@@ -133,13 +132,14 @@ public class Controleur {
         return false; // Aucune collision détectée
     }
 
-
-    public void undo(){
-        if(undoManager.canUndo()) undoManager.undo();
+    public void undo() {
+        if (undoManager.canUndo())
+            undoManager.undo();
     }
 
-    public void redo(){
-        if(undoManager.canRedo()) undoManager.redo();
+    public void redo() {
+        if (undoManager.canRedo())
+            undoManager.redo();
     }
 
     public void symmetryFigure() {
@@ -148,7 +148,7 @@ public class Controleur {
             return;
         }
         FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
-        if(!checkSymmetryCollision(figure)){
+        if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             gameArea.repaint();
@@ -169,17 +169,16 @@ public class Controleur {
             return;
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
-        if(!checkRotationCollision(figure)){
+        if (!checkRotationCollision(figure)) {
             figure.rotate();
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
             gameArea.repaint();
-        if (figure.checkWin(gameArea.getWinShape())) {
-            figure.setColor(Color.green);
-            System.out.println("Win2");
-        }
+            if (figure.checkWin(gameArea.getWinShape())) {
+                figure.setColor(Color.green);
+            }
         }
 
         if (figure.getLeftEdge() < 0) {
@@ -226,8 +225,8 @@ public class Controleur {
         }
     }
 
-    private void centerRotation(FigureInterface figure, FigureInterface oldFigure){
-        if(figure.getRotationCenter() != null){
+    private void centerRotation(FigureInterface figure, FigureInterface oldFigure) {
+        if (figure.getRotationCenter() != null) {
             Point oldRotationCenter = oldFigure.getRotationCenter();
             Point newRotationCenter = figure.getRotationCenter();
             figure.setX(figure.getX() + (oldRotationCenter.x - newRotationCenter.x));
@@ -235,15 +234,14 @@ public class Controleur {
         }
     }
 
-
     private boolean checkSymmetryCollision(FigureInterface figure) {
         figure.applySymmetry();
-    
-        if(checkCollision(figure, 0, 0)){
+
+        if (checkCollision(figure, 0, 0)) {
             figure.applySymmetry();
             return true;
         }
-    
+
         figure.applySymmetry();
         return false;
     }
@@ -252,20 +250,20 @@ public class Controleur {
         FigureInterface oldFigure = figure.getFigureCopy();
         figure.rotate();
         centerRotation(figure, oldFigure);
-    
-        if(checkCollision(figure, 0, 0)){
+
+        if (checkCollision(figure, 0, 0)) {
             figure.reverseRotate();
             figure.setX(oldFigure.getX());
             figure.setY(oldFigure.getY());
             return true;
         }
-    
+
         figure.reverseRotate();
         figure.setX(oldFigure.getX());
         figure.setY(oldFigure.getY());
         return false;
     }
-    
+
     /**
      * Vérifie si une collision est détectée entre la figure donnée et les
      * coordonnées spécifiées.
@@ -297,7 +295,5 @@ public class Controleur {
         }
         return false;
     }
-
-
 
 }
