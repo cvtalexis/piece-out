@@ -1,5 +1,6 @@
 package main.vue;
 
+import main.controleur.Controleur;
 import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
@@ -12,50 +13,74 @@ import java.awt.event.*;
 
 public class GameArea extends JPanel {
 
-    private Model model;
-    private final String puzzleConfig = "src/res/puzzles/puzzle6.txt";
-    private int[][] puzzle;
+    private static final String PATH = "src/res/puzzles/";
+    private String puzzleConfig;
+    private static final int WIDTH = 300; // largeur de la fenêtre
 
+    private Game game;
+    private Model model;
+    private Controleur controleur;
+
+    // attributs concernant le puzzle
+    private int[][] puzzle;
     private int gridRows;
     private int gridColumns;
     private int gridCellSize;
 
+    // attributs concernant les figures
     private FigureInterface block;
     private Figure[] figures;
     private ArrayList<FigureInterface> blocks;
+    private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
 
     private Color[][] background;
 
-    private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
+    private boolean isCompleted = false;
 
-    public GameArea(JPanel placeHolder, int columns, int rows, Model model) {
-        initControl();
-        initPanel(placeHolder);
-        setPreferredSize(new Dimension(placeHolder.getWidth(), placeHolder.getHeight()));
+    public GameArea(Game game, int puzzleNumber) {
+        this.game = game;
+        puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        init(puzzleConfig);
+    }
 
-        this.model = model;
+    private void init(String config) {
+        model = new Model(config);
         puzzle = model.puzzleReader(puzzleConfig);
 
-        gridColumns = columns;
-        gridCellSize = getBounds().width / gridColumns;
-        gridRows = rows;
-        // gridRows = getBounds().height / gridCellSize;
+        int[] dimensions = model.getDimensions();
+        gridColumns = dimensions[0];
+        gridRows = dimensions[1];
+        gridCellSize = WIDTH / gridColumns;
 
+        controleur = new Controleur(this);
+
+        initPanel();
+
+        // initialisation des attributs concernants les figures
         background = new Color[gridRows][gridColumns];
         figures = model.getFigures();
         blocks = new ArrayList<>();
         winShape = model.getWinShape();
 
+        initControls();
+
     }
 
-    private void initPanel(JPanel placeHolder) {
-        placeHolder.setVisible(false);
-        setBounds(placeHolder.getBounds());
-        setBackground(placeHolder.getBackground());
-        setBorder(placeHolder.getBorder());
+    private void initPanel() {
+        int height = gridRows * gridCellSize;
+        setBounds(100, 100, WIDTH, height);
+        setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        Dimension size = new Dimension(WIDTH, height);
+        setPreferredSize(size);
     }
 
-    private void initControl() {
+    private void initControls() {
+        initKeyboardListener();
+        initMouseListener();
+        setFocusable(true);
+    }
+
+    private void initMouseListener() {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -89,6 +114,42 @@ public class GameArea extends JPanel {
         });
     }
 
+    private void initKeyboardListener() {
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                switch (e.getKeyCode()) {
+                    case KeyEvent.VK_LEFT:
+                        controleur.move(Direction.LEFT);
+                        break;
+                    case KeyEvent.VK_RIGHT:
+                        controleur.move(Direction.RIGHT);
+                        break;
+                    case KeyEvent.VK_DOWN:
+                        controleur.move(Direction.DOWN);
+                        break;
+                    case KeyEvent.VK_UP:
+                        controleur.move(Direction.UP);
+                        break;
+                    case KeyEvent.VK_R:
+                        controleur.rotateFigure();
+                        break;
+                    case KeyEvent.VK_D:
+                        controleur.redo();
+                        break;
+                    case KeyEvent.VK_U:
+                        controleur.undo();
+                        break;
+                    case KeyEvent.VK_S:
+                        controleur.symmetryFigure();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    }
+
     /**
      * Sélectionne une figure à partir de son index.
      *
@@ -102,9 +163,11 @@ public class GameArea extends JPanel {
     }
 
     /**
-     * Spawns une nouvelle figure dans game area.
+     * Assigne les décorateurs aux figures,
+     * les ajoute dans la liste des figures du puzzle 
+     * et assigne les coordonnées des figures.
      */
-    public void spawnBlock() {
+    public void spawnBlock() { // ! PEUT ETRE A DEPLACER DANS MODEL OU FIGURE
         ArrayList<String> decorators = model.getDecorators();
         for (Figure fig : figures) {
             FigureDecorator decoratedFigure = addDecoratorsToFigure(fig, decorators);
@@ -121,20 +184,20 @@ public class GameArea extends JPanel {
 
     private FigureDecorator addDecoratorsToFigure(Figure fig, ArrayList<String> decorators) {
         String deco = decorators.remove(0);
-        FigureDecorator decoratedFigure =  addDecorator(null, fig, deco);
+        FigureDecorator decoratedFigure = addDecorator(null, fig, deco);
 
         while (!decorators.isEmpty()) {
             deco = decorators.remove(0);
-            if(!deco.equals(" ")) {
+            if (!deco.equals(" ")) {
                 decoratedFigure = addDecorator(decoratedFigure, null, deco);
-            }else{
+            } else {
                 break;
             }
         }
         return decoratedFigure;
     }
 
-    private FigureDecorator addDecorator(FigureDecorator decoratedFigure ,Figure fig, String deco) {
+    private FigureDecorator addDecorator(FigureDecorator decoratedFigure, Figure fig, String deco) {
         if (decoratedFigure == null) {
             switch (deco) {
                 case "LEFT":
@@ -191,6 +254,16 @@ public class GameArea extends JPanel {
         return pos;
     }
 
+    public boolean update() {
+        int puzzleNumber = game.getPuzzleNumber();
+        if (isCompleted && puzzleNumber != 6) {
+            isCompleted = false;
+            repaint();
+            System.out.println("complet");
+            return true;
+        }
+        return false;
+    }
 
     /**
      * Dessine l'arrière-plan du jeu.
@@ -217,7 +290,7 @@ public class GameArea extends JPanel {
                     drawGridSquare(g, color, x, y);
                 }
                 if (puzzle[r][c] == -1) {
-                    winZone(g, c, r);
+                    drawWinZone(g, c, r);
                 }
             }
         }
@@ -256,13 +329,13 @@ public class GameArea extends JPanel {
         }
     }
 
-     /**
+    /**
      * Dessine la zone de victoire .
      * La zone de victoire est représentée par une forme définie par winShape.
      * 
      * @param g
      */
-    private void winZone(Graphics g, int x, int y) { // A CORRIGER la forme est là mais pas complètement dessinée
+    private void drawWinZone(Graphics g, int x, int y) { // A CORRIGER la forme est là mais pas complètement dessinée
         int w = winShape.getWidth();
         int h = winShape.getHeigth();
         winShape.setX(x);
@@ -296,7 +369,6 @@ public class GameArea extends JPanel {
         super.paintComponent(g);
         drawBackground(g);
         drawBlocks(g);
-
     }
 
     /* GETTERS SETTERS */
@@ -331,5 +403,17 @@ public class GameArea extends JPanel {
 
     public FigureInterface getWinShape() {
         return winShape;
+    }
+
+    public boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(boolean isCompleted) {
+        this.isCompleted = isCompleted;
+    }
+
+    public Controleur getControleur() {
+        return controleur;
     }
 }

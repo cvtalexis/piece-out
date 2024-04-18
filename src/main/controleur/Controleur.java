@@ -2,6 +2,7 @@ package main.controleur;
 
 import main.vue.*;
 
+import main.modele.*;
 import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
 import javax.swing.undo.AbstractUndoableEdit;
@@ -95,9 +96,11 @@ public class Controleur {
             figure.move(direction);
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
             gameArea.repaint();
+
             if (figure.checkWin(gameArea.getWinShape())) {
                 figure.setColor(Color.green);
                 gameArea.repaint();
+                gameArea.setCompleted(true);
             }
         }
     }
@@ -156,7 +159,8 @@ public class Controleur {
         if (figure.checkWin(gameArea.getWinShape())) {
             figure.setColor(Color.green);
             gameArea.repaint();
-            System.out.println("Win2");
+            gameArea.setCompleted(true);
+
         }
     }
 
@@ -169,6 +173,7 @@ public class Controleur {
             return;
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
+
         if (!checkRotationCollision(figure)) {
             figure.rotate();
             centerRotation(figure, figureBeforeRotation);
@@ -176,8 +181,12 @@ public class Controleur {
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
             gameArea.repaint();
+
             if (figure.checkWin(gameArea.getWinShape())) {
                 figure.setColor(Color.green);
+                gameArea.repaint();
+                gameArea.setCompleted(true);
+
             }
         }
 
@@ -207,7 +216,6 @@ public class Controleur {
             if (td != null) {
                 Direction.directionAfterRotation(td.getDirection(), td);
             }
-
         }
     }
 

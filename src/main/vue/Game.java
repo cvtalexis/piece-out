@@ -1,24 +1,14 @@
 package main.vue;
 
-import java.awt.Color;
-import java.awt.event.*;
-
 import javax.swing.*;
-import main.modele.figures.TranslationDecorator.Direction;
-import main.controleur.*;
-import main.modele.*;
 
 public class Game extends JFrame implements Runnable {
 
     private GameScreen gameScreen;
     private Thread gameThread;
-    private Controleur controleur;
-    private Model model;
     private GameArea gameArea;
 
-    private  final String puzzleConfig = "src/res/puzzles/puzzle6.txt";
-
-    private final JPanel gameAreaPlaceHolder = new JPanel();
+    private int puzzleNumber = 1;
 
     private final double fps = 120.0; // Frame per second
     private final double ups = 60.0; // Update per second
@@ -26,83 +16,17 @@ public class Game extends JFrame implements Runnable {
     /**
      * Constructeur de la classe {@code Game}.
      */
-    public Game() {
-        init();
-        initControls();
-    }
-
-    /**
-     * Initialise la fenêtre de jeux.
-     */
-    private void init() {
+    public Game(){
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
-        // add(gameScreen);
-        model = new Model(puzzleConfig);
-        int[] dim = model.getDimensions();
-        int columns = dim[0];
-        int rows =dim[1] ;
-        
-        
-        initPlaceholder(columns, rows);
-        gameArea = new GameArea(gameAreaPlaceHolder, columns, rows, model);
-        controleur = new Controleur(gameArea);
+        gameArea = new GameArea(this, puzzleNumber);
+       // int columns = gameArea.getGridColumns(), rows = gameArea.getGridRows();
+       // initPlaceholder(columns, rows);
         add(gameArea);
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
-
-    }
-
-    /**
-     * Initialise une zone pour game area.
-     */
-    void initPlaceholder(int columns, int rows) {
-        gameAreaPlaceHolder.setVisible(true);
-        int cellSize = 200 / columns;
-        int height = rows * cellSize;
-        gameAreaPlaceHolder.setBounds(100, 100, 200, height); // height = rows * cellSize
-        gameAreaPlaceHolder.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-    }
-
-    /**
-     * Initialise les controls pour le jeu.
-     */
-    private void initControls() {
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                switch (e.getKeyCode()) {
-                    case KeyEvent.VK_LEFT:
-                        controleur.move(Direction.LEFT);
-                        break;
-                    case KeyEvent.VK_RIGHT:
-                        controleur.move(Direction.RIGHT);
-                        break;
-                    case KeyEvent.VK_DOWN:
-                        controleur.move(Direction.DOWN);
-                        break;
-                    case KeyEvent.VK_UP:
-                        controleur.move(Direction.UP);
-                        break;
-                    case KeyEvent.VK_R:
-                        controleur.rotateFigure();
-                        break;
-                    case KeyEvent.VK_D:
-                        controleur.redo();
-                        break;
-                    case KeyEvent.VK_U:
-                        controleur.undo();
-                        break;
-                    case KeyEvent.VK_S:
-                        controleur.symmetryFigure();
-                        break;
-                    default:
-                        break;
-                }
-            }
-        });
     }
 
     /**
@@ -111,6 +35,17 @@ public class Game extends JFrame implements Runnable {
     public void start() {
         gameThread = new Thread(this);
         gameThread.start();
+    }
+
+    public void update(){
+        if (gameArea.update()) {
+            puzzleNumber++;
+            remove(gameArea);
+            gameArea = new GameArea(this, puzzleNumber);
+            add(gameArea);
+            pack();
+            gameArea.spawnBlock();   
+        }
     }
 
     /**
@@ -133,7 +68,6 @@ public class Game extends JFrame implements Runnable {
         int update = 0;
 
         long now;
-
         gameArea.spawnBlock();
 
         while (true) {
@@ -150,7 +84,7 @@ public class Game extends JFrame implements Runnable {
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
                 // TODO : Faire une méthode updateGame
-
+                update();
                 lastUpdate = now;
                 update++;
             }
@@ -164,10 +98,19 @@ public class Game extends JFrame implements Runnable {
         }
     }
 
-    public static void main(String[] args) {
+    
 
-        Game game = new Game();
+    public static void main(String[] args) {
+        Game game = new Game(); // test
         game.start();
+    }
+
+    public int getPuzzleNumber() {
+        return puzzleNumber;
+    }
+
+    public GameArea getGameArea() {
+        return gameArea;
     }
 
 }

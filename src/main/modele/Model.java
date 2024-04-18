@@ -8,17 +8,16 @@ import main.modele.figures.*;
 public class Model {
     private Figure[] figures; // figures du puzzle
     // décorateurs de chaque figure du puzzle (dans l'ordre), séparés par un espace
-    private ArrayList<String> decorators; 
+    private ArrayList<String> decorators;
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
     private FigureInterface winShape;
-
-    
 
     public Model(String puzzleConfig) {
         decorators = new ArrayList<>();
         dimensions = puzzleDimensions(puzzleConfig);
         int nbFig = dimensions[2];
         figures = new Figure[nbFig];
+
     }
 
     public int[] puzzleDimensions(String puzzleConfig) {
@@ -43,7 +42,7 @@ public class Model {
                     int nbFigures = Integer.parseInt(line.split(":")[1].trim());
                     dimension[2] = nbFigures;
 
-                }else if (line.contains("win shape")) { // récupérer la forme gagnante
+                } else if (line.contains("win shape")) { // récupérer la forme gagnante
                     String[] parts = line.split(":");
                     String shape = parts[1].trim();
                     winShape = Figure.createFigure(shape);
@@ -93,7 +92,8 @@ public class Model {
                     for (int i = 0; i < tab.length; i++) {
                         if (charIsFigureType(tab[i])) {
                             String figureName = String.valueOf(tab[i]);
-                            figures[indexFig] = Figure.createFigure(figureName); // Créer la figure en fonction de son type
+                            figures[indexFig] = Figure.createFigure(figureName); // Créer la figure en fonction de son
+                                                                                 // type
                             indexFig++;
                         }
                         ligne[i] = convertCharToInt(tab[i]);
@@ -137,41 +137,43 @@ public class Model {
         }
     }
 
-    /* TESTS 
-    public static void main(String[] args) {
-        int x = 4;
-        Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
-        System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " + m.dimensions[1]);
-        System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
-
-        int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
-        for (int i = 0; i < p.length; i++) {
-            for (int j = 0; j < p[0].length; j++) {
-                System.out.print(p[i][j]);
-            }
-            System.out.println();
-        }
-        System.out.println();
-
-        for (Figure f : m.figures) {
-            System.out.println(f.toString());
-        }
-        System.out.println();
-
-
-        while (!m.decorators.isEmpty()) {
-            String d = m.decorators.remove(0);
-            System.out.print(d + " ");
-            System.out.print("size : " + m.decorators.size() + " ");
-            if (d.equals(" ")) {
-
-                System.out.println("espace");
-                break;
-            }
-
-        }
-    }
-    */
+    /*
+     * TESTS
+     * public static void main(String[] args) {
+     * int x = 4;
+     * Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
+     * System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " +
+     * m.dimensions[1]);
+     * System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
+     * 
+     * int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
+     * for (int i = 0; i < p.length; i++) {
+     * for (int j = 0; j < p[0].length; j++) {
+     * System.out.print(p[i][j]);
+     * }
+     * System.out.println();
+     * }
+     * System.out.println();
+     * 
+     * for (Figure f : m.figures) {
+     * System.out.println(f.toString());
+     * }
+     * System.out.println();
+     * 
+     * 
+     * while (!m.decorators.isEmpty()) {
+     * String d = m.decorators.remove(0);
+     * System.out.print(d + " ");
+     * System.out.print("size : " + m.decorators.size() + " ");
+     * if (d.equals(" ")) {
+     * 
+     * System.out.println("espace");
+     * break;
+     * }
+     * 
+     * }
+     * }
+     */
 
     public Figure[] getFigures() {
         return figures;
