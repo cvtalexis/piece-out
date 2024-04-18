@@ -23,6 +23,7 @@ public class GameArea extends JPanel {
 
     // attributs concernant le puzzle
     private int[][] puzzle;
+
     private int gridRows;
     private int gridColumns;
     private int gridCellSize;
@@ -40,6 +41,7 @@ public class GameArea extends JPanel {
     public GameArea(Game game, int puzzleNumber) {
         this.game = game;
         puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        //puzzleConfig = PATH + "puzzleTest.txt";
         init(puzzleConfig);
     }
 
@@ -78,6 +80,7 @@ public class GameArea extends JPanel {
         initKeyboardListener();
         initMouseListener();
         setFocusable(true);
+        requestFocusInWindow();
     }
 
     private void initMouseListener() {
@@ -106,7 +109,10 @@ public class GameArea extends JPanel {
 
                     if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                         selectFigure(i);
-                        repaint();
+                        if (fig.getShape()[ly][lx] == 2) {
+                            controleur.rotateFigure();
+                            repaint();
+                        }
                         break;
                     }
                 }
@@ -286,6 +292,9 @@ public class GameArea extends JPanel {
 
                 int x = c * gridCellSize;
                 int y = r * gridCellSize;
+                if (puzzle[r][c] == 0) {
+                    drawGridSquare(g, Color.DARK_GRAY, x, y);
+                }
                 if (puzzle[r][c] >= 1 && puzzle[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
@@ -415,5 +424,9 @@ public class GameArea extends JPanel {
 
     public Controleur getControleur() {
         return controleur;
+    }
+
+    public int[][] getPuzzle() {
+        return puzzle;
     }
 }

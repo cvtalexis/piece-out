@@ -21,8 +21,7 @@ public class Game extends JFrame implements Runnable {
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
         gameArea = new GameArea(this, puzzleNumber);
-       // int columns = gameArea.getGridColumns(), rows = gameArea.getGridRows();
-       // initPlaceholder(columns, rows);
+
         add(gameArea);
         pack();
         setLocationRelativeTo(null);

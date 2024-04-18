@@ -2,7 +2,6 @@ package main.controleur;
 
 import main.vue.*;
 
-import main.modele.*;
 import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
 import javax.swing.undo.AbstractUndoableEdit;
@@ -110,6 +109,7 @@ public class Controleur {
         int h = figure.getHeigth();
         int w = figure.getWidth();
         int x, y;
+        int[][] puzzle = gameArea.getPuzzle();
 
         // Parcourir chaque cellule de la figure
         for (int row = 0; row < h; row++) {
@@ -120,6 +120,14 @@ public class Controleur {
                     x = figure.getX() + col + dx;
                     y = figure.getY() + row + dy;
 
+                    if (y < 0 || y >= puzzle.length || x < 0 || x >= puzzle[0].length) {
+                        return true;
+                    }
+                    // Vérifier s'il y a collision avec les bords de la zone de jeu
+                    if (puzzle[y][x] != 1 && puzzle[y][x] != -1) {
+                        return true; // Collision avec les bords de la zone de jeu
+                    }
+                    
                     // Vérifier si la nouvelle position dépasse les bords de la zone de jeu
                     if (x < 0 || x >= gameArea.getGridColumns() || y < 0 || y >= gameArea.getGridRows()) {
                         return true; // Collision avec les bords de la zone de jeu
