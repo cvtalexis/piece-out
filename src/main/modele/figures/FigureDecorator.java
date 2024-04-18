@@ -27,8 +27,8 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void spawn(int gridWidth,int gridHeigth,  ArrayList<FigureInterface> blocks) {
-        decoratedFigure.spawn(gridWidth,gridHeigth, blocks);
+    public void spawn(int x, int y) {
+        decoratedFigure.spawn( x, y);
     }
 
     @Override

@@ -12,7 +12,8 @@ import java.awt.event.*;
 
 public class GameArea extends JPanel {
 
-    private  final String puzzleConfig = "src/res/puzzles/puzzle2.txt";
+    private Model model;
+    private final String puzzleConfig = "src/res/puzzles/puzzle6.txt";
     private int[][] puzzle;
 
     private int gridRows;
@@ -25,14 +26,15 @@ public class GameArea extends JPanel {
 
     private Color[][] background;
 
-    private FigureInterface winShape;
+    private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
 
-    public GameArea(JPanel placeHolder, int columns, int rows) {
+    public GameArea(JPanel placeHolder, int columns, int rows, Model model) {
         initControl();
         initPanel(placeHolder);
         setPreferredSize(new Dimension(placeHolder.getWidth(), placeHolder.getHeight()));
 
-        puzzle = Model.puzzleReader(puzzleConfig);
+        this.model = model;
+        puzzle = model.puzzleReader(puzzleConfig);
 
         gridColumns = columns;
         gridCellSize = getBounds().width / gridColumns;
@@ -40,13 +42,9 @@ public class GameArea extends JPanel {
         // gridRows = getBounds().height / gridCellSize;
 
         background = new Color[gridRows][gridColumns];
-        figures = new Figure[] { Figure.createFigure("I"), Figure.createFigure("J"), Figure.createFigure("L"),
-                Figure.createFigure("O"), Figure.createFigure("S"), Figure.createFigure("T"),
-                Figure.createFigure("Z") };
-
+        figures = model.getFigures();
         blocks = new ArrayList<>();
-
-        winShape = Figure.createFigure("O");
+        winShape = model.getWinShape();
 
     }
 
@@ -107,23 +105,121 @@ public class GameArea extends JPanel {
      * Spawns une nouvelle figure dans game area.
      */
     public void spawnBlock() {
-        Random rd = new Random();
-
-        for (int j = 0; j < 2; j++) {
-            // Figure figure = figures[rd.nextInt(figures.length)];
-            Figure figure = figures[3];
-            TranslationDecorator left = new TranslationDecorator(figure, Direction.LEFT);
-            TranslationDecorator right = new TranslationDecorator(left, Direction.RIGHT);
-            TranslationDecorator up = new TranslationDecorator(figure, Direction.UP);
-            TranslationDecorator down = new TranslationDecorator(up, Direction.DOWN);
-            FigureDecorator rotate = new RotationDecorator(down);
-            FigureDecorator symmetry = new SymmetryDecorator(rotate, SymmetryAxis.HORIZONTAL);
-            // Ajouter une méthode addDecorator pour ajouter des décorateurs aléatoirement
-            blocks.add(symmetry);
-
+        ArrayList<String> decorators = model.getDecorators();
+        for (Figure fig : figures) {
+            FigureDecorator decoratedFigure = addDecoratorsToFigure(fig, decorators);
+            blocks.add(decoratedFigure);
         }
+
         for (FigureInterface fig : blocks) {
-            fig.spawn(gridColumns, gridRows, blocks);
+            int[] blockPosition = findBlockPosition();
+            int x = blockPosition[0];
+            int y = blockPosition[1];
+            fig.spawn(x, y);
+        }
+    }
+
+    private FigureDecorator addDecoratorsToFigure(Figure fig, ArrayList<String> decorators) {
+        String deco = decorators.remove(0);
+        FigureDecorator decoratedFigure =  addDecorator(null, fig, deco);
+
+        while (!decorators.isEmpty()) {
+            deco = decorators.remove(0);
+            if(!deco.equals(" ")) {
+                decoratedFigure = addDecorator(decoratedFigure, null, deco);
+            }else{
+                break;
+            }
+        }
+        return decoratedFigure;
+    }
+
+    private FigureDecorator addDecorator(FigureDecorator decoratedFigure ,Figure fig, String deco) {
+        if (decoratedFigure == null) {
+            switch (deco) {
+                case "LEFT":
+                    return new TranslationDecorator(fig, Direction.LEFT);
+                case "RIGHT":
+                    return new TranslationDecorator(fig, Direction.RIGHT);
+                case "UP":
+                    return new TranslationDecorator(fig, Direction.UP);
+                case "DOWN":
+                    return new TranslationDecorator(fig, Direction.DOWN);
+                case "rotation":
+                    return new RotationDecorator(fig);
+                case "HORIZONTALE":
+                    return new SymmetryDecorator(fig, SymmetryAxis.HORIZONTAL);
+                case "VERTICAL":
+                    return new SymmetryDecorator(fig, SymmetryAxis.HORIZONTAL);
+                default:
+                    return null;
+            }
+        }
+        switch (deco) {
+            case "LEFT":
+                return new TranslationDecorator(decoratedFigure, Direction.LEFT);
+            case "RIGHT":
+                return new TranslationDecorator(decoratedFigure, Direction.RIGHT);
+            case "UP":
+                return new TranslationDecorator(decoratedFigure, Direction.UP);
+            case "DOWN":
+                return new TranslationDecorator(decoratedFigure, Direction.DOWN);
+            case "rotation":
+                return new RotationDecorator(decoratedFigure);
+            case "HORIZONTALE":
+                return new SymmetryDecorator(decoratedFigure, SymmetryAxis.HORIZONTAL);
+            case "VERTICAL":
+                return new SymmetryDecorator(decoratedFigure, SymmetryAxis.HORIZONTAL);
+            default:
+                return null;
+        }
+    }
+
+    private int[] findBlockPosition() {
+        int[] pos = new int[2];
+        for (int r = 0; r < gridRows; r++) {
+            for (int c = 0; c < gridColumns; c++) {
+
+                if (puzzle[r][c] > 1 && puzzle[r][c] <= 9) {
+                    pos[0] = c; // colonne pour x
+                    pos[1] = r; // ligne pour y
+                    puzzle[r][c] = 1;
+                    return pos;
+                }
+            }
+        }
+        return pos;
+    }
+
+
+    /**
+     * Dessine l'arrière-plan du jeu.
+     * 
+     * @param g
+     */
+    private void drawBackground(Graphics g) {
+        Color color;
+        for (int r = 0; r < gridRows; r++) {
+            for (int c = 0; c < gridColumns; c++) {
+                color = background[r][c];
+                /*
+                 * Ne pas dessiner les cases vides
+                 * if (color != null) {
+                 * int x = c * gridCellSize;
+                 * int y = r * gridCellSize;
+                 * drawGridSquare(g, color, x, y);
+                 * }
+                 */
+
+                int x = c * gridCellSize;
+                int y = r * gridCellSize;
+                if (puzzle[r][c] >= 1 && puzzle[r][c] <= 9) {
+                    drawGridSquare(g, color, x, y);
+                }
+                if (puzzle[r][c] == -1) {
+                    winZone(g, c, r);
+                }
+            }
         }
     }
 
@@ -160,13 +256,13 @@ public class GameArea extends JPanel {
         }
     }
 
-    /**
+     /**
      * Dessine la zone de victoire .
      * La zone de victoire est représentée par une forme définie par winShape.
      * 
      * @param g
      */
-    private void winZone(Graphics g, int x, int y) {
+    private void winZone(Graphics g, int x, int y) { // A CORRIGER la forme est là mais pas complètement dessinée
         int w = winShape.getWidth();
         int h = winShape.getHeigth();
         winShape.setX(x);
@@ -179,36 +275,6 @@ public class GameArea extends JPanel {
                     g.setColor(Color.red);
                     g.fillRect(x2, y2, gridCellSize, gridCellSize);
                     g.drawRect(x2, y2, gridCellSize, gridCellSize);
-                }
-            }
-        }
-    }
-
-    /**
-     * Dessine l'arrière-plan du jeu.
-     * 
-     * @param g
-     */
-    private void drawBackground(Graphics g) {
-        Color color;
-        for (int r = 0; r < gridRows; r++) {
-            for (int c = 0; c < gridColumns; c++) {
-                color = background[r][c];
-                /* Ne pas dessiner les cases vides
-                if (color != null) {
-                    int x = c * gridCellSize;
-                    int y = r * gridCellSize;
-                    drawGridSquare(g, color, x, y);
-                }
-                */
-
-                int x = c * gridCellSize;
-                int y = r * gridCellSize;
-                if (puzzle[r][c] == 1) {
-                    drawGridSquare(g, color, x, y);
-                }
-                if (puzzle[r][c] == -1) {
-                   winZone(g, c, r);
                 }
             }
         }

@@ -63,11 +63,10 @@ public class Figure extends FigureInterface {
                         { 1, 1 } };
                 return new Figure(l);
             case "I":
-                int[][] i = { { 1, 1, 1, 1 } };
+                int[][] i = { { 1, 1 } }; // mettre à 3 plustard
                 return new Figure(i);
             case "O":
-                int[][] o = { { 1 }} ;
-                       // { 1, 1 } };
+                int[][] o = { { 1 } };
                 return new Figure(o);
             case "T":
                 int[][] t = { { 1, 2, 1 },
@@ -92,38 +91,14 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void spawn(int gridWidth, int gridHeigth, ArrayList<FigureInterface> blocks) {
+    public void spawn(int x, int y) {
         Random rd = new Random();
 
-        currentRotation = rd.nextInt(shapes.length);
-        shape = shapes[currentRotation];
-        if(gridHeigth == 1){
-            y = 0;
-        }else{
-            y = rd.nextInt(gridHeigth - getHeigth());
-        }
-        x = rd.nextInt(gridWidth - getWidth());
+        // currentRotation = rd.nextInt(shapes.length);
+        shape = shapes[2];// shapes[currentRotation];
+        this.x = x;
+        this.y = y;
         color = colors[rd.nextInt(colors.length)];
-    }
-
-    /**
-     * Vérifie s'il y a une superposition avec d'autres figures.
-     * 
-     * @param blocks la liste des figures à vérifier
-     * @return true s'il y a une superposition, sinon false
-     */
-    private boolean checkSuperposition(ArrayList<FigureInterface> blocks) {
-        if (blocks != null) {
-            for (FigureInterface figure : blocks) {
-                int fx = figure.getX(), fy = figure.getY();
-                int fw = figure.getWidth(), fh = figure.getHeigth();
-
-                if (figure != this && fx < x + getWidth() && fx + fw > x && fy < y + getHeigth() && fy + fh > y) {
-                    return true; // superposition
-                }
-            }
-        }
-        return false;
     }
 
     @Override
@@ -163,7 +138,6 @@ public class Figure extends FigureInterface {
 
     @Override
     public void move(Direction direction) {
-        System.out.println("Figure");
         // Version de base
     }
 
@@ -214,7 +188,7 @@ public class Figure extends FigureInterface {
                 }
             }
         }
-        return null; 
+        return null;
     }
 
     @Override

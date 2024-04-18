@@ -13,9 +13,10 @@ public class Game extends JFrame implements Runnable {
     private GameScreen gameScreen;
     private Thread gameThread;
     private Controleur controleur;
+    private Model model;
     private GameArea gameArea;
 
-    private  final String puzzleConfig = "src/res/puzzles/puzzle2.txt";
+    private  final String puzzleConfig = "src/res/puzzles/puzzle6.txt";
 
     private final JPanel gameAreaPlaceHolder = new JPanel();
 
@@ -38,12 +39,14 @@ public class Game extends JFrame implements Runnable {
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
         // add(gameScreen);
-        int columns = Model.puzzleDimensions(puzzleConfig)[0];
-        int rows = Model.puzzleDimensions(puzzleConfig)[1] ;
+        model = new Model(puzzleConfig);
+        int[] dim = model.getDimensions();
+        int columns = dim[0];
+        int rows =dim[1] ;
         
         
         initPlaceholder(columns, rows);
-        gameArea = new GameArea(gameAreaPlaceHolder, columns, rows);
+        gameArea = new GameArea(gameAreaPlaceHolder, columns, rows, model);
         controleur = new Controleur(gameArea);
         add(gameArea);
         pack();

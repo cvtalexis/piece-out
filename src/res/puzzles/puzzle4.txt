@@ -1,0 +1,12 @@
+columns : 5
+rows : 5
+figures : 2
+win shape : O
+decorator figure 1 :rotation
+decorator figure 2 :LEFT:RIGHT:UP:DOWN
+--
+000D0
+00010
+00L11
+00111
+O1111

@@ -23,7 +23,7 @@ public abstract class FigureInterface {
      * @param gridWidth la largeur de la grille
      * @param blocks    la liste des figures déjà présentes sur la grille
      */
-    public abstract void spawn(int gridWidth, int gridHeigth,  ArrayList<FigureInterface> blocks);
+    public abstract void spawn(int x, int y);
 
     /**
      * Vérifie si la forme passée en paramètre est une forme gagnante.
