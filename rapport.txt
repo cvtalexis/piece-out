@@ -25,3 +25,68 @@ Sylvain :
 Alexis :
 - Collision des figures 
 - Rotation des figures
+
+Rapport du 22/02 au 29/02
+
+Alexis :
+- Réorganisation du code et déplacement de l'arraylist rectangles qui était dans la classe Figure et qui est maintenant dans la classe Controleur afin de bien séparer le modèle de la vue/contrôle, création d'une hashmap qui associe une arraylist de rectangles à chaque figure
+
+- Ajout d'une grille de jeu de taille 10x10 avec le tableau de tableaux de boolean grille dans le Controleur, qui reflète l'état actuel et l'emplacement des figures, la grille est mise à jour après des déplacements ou rotations
+
+- Dans la création des figures dans la classe Controleur, on peut maintenant choisir si la figure peut se déplacer ou non horizontalement et/ou verticalement, grâce à l'ajout de paramètres boolean dans les constructeurs des figures
+
+- Implémentation de la rotation d'une figure, pour chaque figure on a un tableau de tableaux de tableaux d'entiers qui représente les différentes formes pour chaque rotation. On a un centre de rotation pour chaque forme et un symbole est affiché sur chaque figure qui peut effectuer une rotation, le symbole est placé sur le centre de rotation de la figure. La rotation d'une figure change également sa capacité à se déplacer horizontalement ou verticalement (par exemple une figure qui se déplace uniquement horizontalement va se déplacer uniquement de façon verticale si on effectue 1 rotation sur celle-ci).
+
+- Détection des collisions lorsqu'on déplace une figure grâce à la méthode peutDeplacer (dans la classe Controleur) qui vérifie si le prochain déplacement d'une figure est valide ou non en vérifiant que la figure ne se place pas en dehors de la grille ou alors sur des endroits où il y a déjà une autre figure. On fait appel à cette méthode dans la vue (dans la classe GameScreen) lorsqu'on sélectionne une figure et qu'on la glisse pour la déplacer
+
+Iman :
+-Recherches animations zoom in zoom out avec Java swing
+
+Sylvain :
+- Ajout d'autres figures (I, J, L, O, S, T, Z)
+- Implémentation de decorator pattern sur les figures pour donner différentes propriétes
+- Ajout de 2 décorateurs pour les figures (Translation et Rotation)
+
+
+Rapport du 29/02 au 07/03
+
+Sylvain :
+- Refactorisation du code, ajout d'un méthode move générale pour les figures.
+- Mise à jour de la classe du décorateur translation, prenant en paramètre 2 directions.
+
+Rapport du 07/03 au 14/03
+
+Sylvain : 
+- Ajout de la sélection avec la souris de la figure à déplacer.
+- Ajout de la détection de collisions entre figures lors du déplacement.
+- Ajout du chaînage entre les décorateurs pour les figures. Ce qui permet le changement de propriétés des figures après la rotation.
+
+Alexis :
+- Ajout des détections de collisions entre les figures lors de la rotation d'une figure (une figure ne peut pas faire de rotation si elle chevauche avec une autre figure lors d'une rotation)
+
+Rapport du 14/03 au 21/03
+
+Alexis :
+- Ajout de méthodes undo/redo qui permettent de revenir en arrière sur une suite d'actions réalisées (déplacement/rotation/symétrie) ou de refaire des actions annulées
+- Début de code pour la symétrie des figures avec l'ajout d'un nouveau décorateur SymmetryDecorator, en appuyant sur la touche S on effectue sur une figure une symétrie selon un axe de symétrie (vertical/horizontal)
+- Détection de collision pour la symétrie ajoutée (une figure ne peut pas faire de symétrie si elle chevauche avec une autre figure après la symétrie)
+
+Sylvain :
+
+- Suppression des classses I, J, O, S, T, Z et ajout d'une méthode statique pour la création des différentes figures
+- Simplification de la méthode move et checkCollisions
+- Suppression des méthodes moveXXX de TranslationDecorator
+- Amélioration de la sélection de figure avec la souris
+
+Rapport du 21/03 au 28/03
+
+Alexis :
+- Modification pour la fonctionnalité undo/redo : renommage de la classe interne MoveEdit par StateEdit et qui prend maintenant en paramètre la figure qui a effectué une action ainsi que la figure avant d'avoir effectué l'action, ce qui permet de "stocker/sauvegarder" la figure avant l'action
+- Ajout du changement d'axe de symétrie lors de la rotation, grâce au chaînage entre les décorateurs des figures
+
+Sylvain :
+
+- Correction du code
+- Amélioration de l'apparition des figures, elles apparaisent maintenant distribués aléatoirement dans la grille.
+- Ajout de la zone de destination en arrière plan 
+- Ajout de la méthode checkWin pour vérifier si la figure est bien placée dans la zone de destination, si c'est le cas elle devient verte
