@@ -12,14 +12,12 @@ import java.awt.Color;
 import java.awt.Point;
 
 /**
- * La classe {@code Controleur} représente le contrôleur du jeu.
- * 
- * Elle est responsable de la gestion des interactions entre la vue et le
- * modèle.
+ * Représente le contrôleur du jeu.
+ * Responsable de la gestion des interactions entre la vue et le modèle.
  */
 public class Controleur {
     private GameScreen gameScreen;
-    private GameArea gameArea;
+    private Puzzle puzzle;
     private UndoManager undoManager = new UndoManager();
 
     private class StateEdit extends AbstractUndoableEdit {
@@ -49,7 +47,7 @@ public class Controleur {
             figure1.setShape(figure2.getShape());
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
-            gameArea.repaint();
+            puzzle.repaint();
         }
 
     }
@@ -57,20 +55,20 @@ public class Controleur {
     /**
      * Crée une nouvelle instance de la classe {@code Controleur}.
      * 
-     * @param gameArea l'objet GameArea associé au contrôleur
+     * @param puzzle l'objet Puzzle à qui est associé le contrôleur
      */
-    public Controleur(GameArea gameArea) {
-        this.gameArea = gameArea;
+    public Controleur(Puzzle puzzle) {
+        this.puzzle = puzzle;
         this.gameScreen = null;
     }
 
     /**
-     * Déplace le bloc actuel dans la direction spécifiée.
+     * Déplace la figure actuel dans la direction spécifiée.
      * 
      * @param direction la direction dans laquelle déplacer le bloc
      */
     public void move(Direction direction) {
-        FigureInterface figure = gameArea.getBlock();
+        FigureInterface figure = puzzle.getBlock();
         if (figure == null) {
             return;
         }
@@ -94,22 +92,32 @@ public class Controleur {
         if (!checkCollision(figure, dx, dy)) {
             figure.move(direction);
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
-            gameArea.repaint();
+            puzzle.repaint();
 
-            if (figure.checkWin(gameArea.getWinShape())) {
+            if (figure.checkWin(puzzle.getWinShape())) {
                 figure.setColor(Color.green);
-                gameArea.repaint();
-                gameArea.setCompleted(true);
+                puzzle.repaint();
+                puzzle.setCompleted(true);
             }
         }
     }
 
+    /**
+     * 
+     * Vérifie s'il y a une collision entre la figure spécifiée et les autres
+     * éléments du puzzle lorsqu'elle est déplacée selon les décalages spécifiés.
+     * 
+     * @param figure La figure à vérifier pour collision.
+     * @param dx     Le décalage horizontal pour déplacer la figure.
+     * @param dy     Le décalage vertical pour déplacer la figure.
+     * @return true s'il y a une collision, sinon false.
+     */
     private boolean checkCollision(FigureInterface figure, int dx, int dy) {
         int[][] shape = figure.getShape();
         int h = figure.getHeigth();
         int w = figure.getWidth();
         int x, y;
-        int[][] puzzle = gameArea.getPuzzle();
+        int[][] p = puzzle.getPuzzleTab();
 
         // Parcourir chaque cellule de la figure
         for (int row = 0; row < h; row++) {
@@ -120,16 +128,16 @@ public class Controleur {
                     x = figure.getX() + col + dx;
                     y = figure.getY() + row + dy;
 
-                    if (y < 0 || y >= puzzle.length || x < 0 || x >= puzzle[0].length) {
+                    if (y < 0 || y >= p.length || x < 0 || x >= p[0].length) {
                         return true;
                     }
                     // Vérifier s'il y a collision avec les bords de la zone de jeu
-                    if (puzzle[y][x] != 1 && puzzle[y][x] != -1) {
+                    if (p[y][x] != 1 && p[y][x] != -1) {
                         return true; // Collision avec les bords de la zone de jeu
                     }
-                    
+
                     // Vérifier si la nouvelle position dépasse les bords de la zone de jeu
-                    if (x < 0 || x >= gameArea.getGridColumns() || y < 0 || y >= gameArea.getGridRows()) {
+                    if (x < 0 || x >= puzzle.getGridColumns() || y < 0 || y >= puzzle.getGridRows()) {
                         return true; // Collision avec les bords de la zone de jeu
                     }
 
@@ -154,7 +162,7 @@ public class Controleur {
     }
 
     public void symmetryFigure() {
-        FigureInterface figure = gameArea.getBlock();
+        FigureInterface figure = puzzle.getBlock();
         if (figure == null) {
             return;
         }
@@ -162,12 +170,12 @@ public class Controleur {
         if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
-            gameArea.repaint();
+            puzzle.repaint();
         }
-        if (figure.checkWin(gameArea.getWinShape())) {
+        if (figure.checkWin(puzzle.getWinShape())) {
             figure.setColor(Color.green);
-            gameArea.repaint();
-            gameArea.setCompleted(true);
+            puzzle.repaint();
+            puzzle.setCompleted(true);
 
         }
     }
@@ -176,7 +184,7 @@ public class Controleur {
      * Fait tourner la figure actuelle si possible.
      */
     public void rotateFigure() {
-        FigureInterface figure = gameArea.getBlock();
+        FigureInterface figure = puzzle.getBlock();
         if (figure == null) {
             return;
         }
@@ -188,12 +196,12 @@ public class Controleur {
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
-            gameArea.repaint();
+            puzzle.repaint();
 
-            if (figure.checkWin(gameArea.getWinShape())) {
+            if (figure.checkWin(puzzle.getWinShape())) {
                 figure.setColor(Color.green);
-                gameArea.repaint();
-                gameArea.setCompleted(true);
+                puzzle.repaint();
+                puzzle.setCompleted(true);
 
             }
         }
@@ -201,18 +209,18 @@ public class Controleur {
         if (figure.getLeftEdge() < 0) {
             figure.setX(0);
         }
-        if (figure.getRightEdge() >= gameArea.getGridColumns()) {
-            figure.setX(gameArea.getGridColumns() - figure.getWidth());
+        if (figure.getRightEdge() >= puzzle.getGridColumns()) {
+            figure.setX(puzzle.getGridColumns() - figure.getWidth());
         }
-        if (figure.getBottomEdge() >= gameArea.getGridRows()) {
-            figure.setY(gameArea.getGridRows() - figure.getHeigth());
+        if (figure.getBottomEdge() >= puzzle.getGridRows()) {
+            figure.setY(puzzle.getGridRows() - figure.getHeigth());
         }
     }
 
     /**
      * Change les translations de la figure, après la rotation.
      * 
-     * @param block le bloc dont la direction doit être modifiée
+     * @param block bloc dont la direction doit être modifiée
      */
     private void changeDirectionWithRotation(FigureInterface figure) {
         while (figure.getSui() != null) {
@@ -290,7 +298,7 @@ public class Controleur {
      * @return true si une collision est détectée, false sinon.
      */
     private boolean collisionDetected(FigureInterface figure, int x, int y) {
-        for (FigureInterface figure2 : gameArea.getBlocks()) {
+        for (FigureInterface figure2 : puzzle.getBlocks()) {
             if (figure != figure2) {
                 int[][] shape2 = figure2.getShape();
                 int h2 = figure2.getHeigth();

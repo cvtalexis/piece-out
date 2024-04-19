@@ -1,14 +1,14 @@
-columns : 5
+columns : 6
 rows : 7
 figures : 2
 win shape : O
 decorator figure 1 :UP:DOWN:rotation
 decorator figure 2 :UP:DOWN
 --
-000D0
-00010
-000I0
-11111
-00010
-00010
-000O0
+000D00
+000100
+000I00
+111110
+000100
+000100
+000O00

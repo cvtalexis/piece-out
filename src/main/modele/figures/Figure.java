@@ -6,22 +6,22 @@ import java.awt.*;
 import java.util.*;
 
 /**
- * Classe qui represente les figures du jeu
+ * Classe qui represente une figure
  */
 public class Figure extends FigureInterface {
 
-    protected int[][] shape; // forme de la piece
-    protected Color color; // couleur de la piece
-    protected int x, y;
+    private int[][] shape; // forme de la piece
+    private Color color; // couleur de la piece
+    private int x, y;
 
-    protected int[][][] shapes;
-    protected int currentRotation;
-    protected Color[] colors = { Color.BLUE, Color.RED, Color.YELLOW };
+    private int[][][] shapes;
+    private int currentRotation;
+    private Color[] colors = { Color.BLUE, Color.RED, Color.YELLOW };
 
     /**
      * Constructeur de la classe Figure.
      * 
-     * @param forme   la forme de la pièce représentée par un tableau d'entiers
+     * @param forme   la forme de la figure
      * @param couleur la couleur de la pièce
      */
     public Figure(int[][] forme) {
@@ -49,8 +49,7 @@ public class Figure extends FigureInterface {
     }
 
     /**
-     * Méthode statique pour créer une instance de la classe Figure en fonction du
-     * nom de la figure.
+     * Génère une instance de la classe Figure en fonction du nom de la figure.
      * 
      * @param figureName Le nom de la figure.
      * @return Une instance de la classe Figure correspondant à la figure spécifiée.
@@ -59,31 +58,31 @@ public class Figure extends FigureInterface {
         switch (figureName) {
             case "L":
                 int[][] l = { { 1, 0 },
-                              { 2, 0 },
-                              { 1, 1 } };
+                        { 2, 0 },
+                        { 1, 1 } };
                 return new Figure(l);
             case "I":
-                int[][] i = { { 1, 2, 1 } }; 
+                int[][] i = { { 1, 2, 1 } };
                 return new Figure(i);
             case "O":
                 int[][] o = { { 1 } };
                 return new Figure(o);
             case "T":
                 int[][] t = { { 1, 2, 1 },
-                              { 0, 1, 0 } };
+                        { 0, 1, 0 } };
                 return new Figure(t);
             case "S":
                 int[][] s = { { 0, 1, 1 },
-                              { 1, 1, 0 } };
+                        { 1, 1, 0 } };
                 return new Figure(s);
             case "Z":
                 int[][] z = { { 1, 1, 0 },
-                              { 0, 1, 1 } };
+                        { 0, 1, 1 } };
                 return new Figure(z);
             case "J":
                 int[][] j = { { 0, 1 },
-                              { 0, 2 },
-                              { 1, 1 } };
+                        { 0, 2 },
+                        { 1, 1 } };
                 return new Figure(j);
             default:
                 return null;
@@ -91,7 +90,7 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void spawn(int x, int y) {
+    public void initFiguresCoordinates(int x, int y) {
         Random rd = new Random();
         shape = shapes[2];
         this.x = x;
@@ -154,15 +153,11 @@ public class Figure extends FigureInterface {
         // Implémenté dans SymmetryDecorator
     }
 
-    /* Vérification des Bords */
+    /* Getters et Setters */
+
     @Override
     public int getBottomEdge() {
         return y + getHeigth();
-    }
-
-    @Override
-    public int getTopEdge() {
-        return y;
     }
 
     @Override
@@ -174,8 +169,6 @@ public class Figure extends FigureInterface {
     public int getRightEdge() {
         return x + getWidth();
     }
-
-    /* Getters et Setters */
 
     @Override
     public Point getRotationCenter() {
@@ -207,6 +200,14 @@ public class Figure extends FigureInterface {
     @Override
     public Color getColor() {
         return color;
+    }
+
+    @Override
+    public Figure getFigureCopy() {
+        Figure figureCopy = new Figure(this.shape);
+        figureCopy.setX(this.x);
+        figureCopy.setY(this.y);
+        return figureCopy;
     }
 
     @Override
@@ -252,14 +253,6 @@ public class Figure extends FigureInterface {
     @Override
     public void setY(int y) {
         this.y = y;
-    }
-
-    @Override
-    public Figure getFigureCopy() {
-        Figure figureCopy = new Figure(this.shape);
-        figureCopy.setX(this.x);
-        figureCopy.setY(this.y);
-        return figureCopy;
     }
 
 }

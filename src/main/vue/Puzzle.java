@@ -11,9 +11,9 @@ import java.util.*;
 import javax.swing.*;
 import java.awt.event.*;
 
-public class GameArea extends JPanel {
+public class Puzzle extends JPanel {
 
-    private static final String PATH = "src/res/puzzles/";
+    private static final String PATH = "src/res/puzzles/"; // ! METTRE build/res/puzzles si on utilise exe.sh
     private String puzzleConfig;
     private static final int WIDTH = 300; // largeur de la fenêtre
 
@@ -22,7 +22,7 @@ public class GameArea extends JPanel {
     private Controleur controleur;
 
     // attributs concernant le puzzle
-    private int[][] puzzle;
+    private int[][] puzzleTab;
 
     private int gridRows;
     private int gridColumns;
@@ -34,32 +34,39 @@ public class GameArea extends JPanel {
     private ArrayList<FigureInterface> blocks;
     private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
 
-    private Color[][] background;
+    private Color[][] arrierePlan;
 
     private boolean isCompleted = false;
 
-    public GameArea(Game game, int puzzleNumber) {
+    /**
+     * Constructeur de la classe Puzzle.
+     * Initialise un puzzle avec le jeu spécifié et le numéro de puzzle donné.
+     * 
+     * @param game         Le jeu auquel appartient le puzzle.
+     * @param puzzleNumber Le numéro du puzzle à initialiser.
+     */
+    public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
         puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        //puzzleConfig = PATH + "puzzleTest.txt";
+        // puzzleConfig = PATH + "puzzleTest.txt";
         init(puzzleConfig);
     }
 
     private void init(String config) {
         model = new Model(config);
-        puzzle = model.puzzleReader(puzzleConfig);
+        puzzleTab = model.puzzleReader(puzzleConfig);
 
         int[] dimensions = model.getDimensions();
         gridColumns = dimensions[0];
         gridRows = dimensions[1];
-        gridCellSize = WIDTH / gridColumns;
+        gridCellSize = WIDTH / gridColumns; // ! CELLULES DE 50px
 
         controleur = new Controleur(this);
 
         initPanel();
 
         // initialisation des attributs concernants les figures
-        background = new Color[gridRows][gridColumns];
+        arrierePlan = new Color[gridRows][gridColumns];
         figures = model.getFigures();
         blocks = new ArrayList<>();
         winShape = model.getWinShape();
@@ -128,27 +135,44 @@ public class GameArea extends JPanel {
                     case KeyEvent.VK_LEFT:
                         controleur.move(Direction.LEFT);
                         break;
+                    case KeyEvent.VK_Q:
+                        controleur.move(Direction.LEFT);
+                        break;
+
                     case KeyEvent.VK_RIGHT:
                         controleur.move(Direction.RIGHT);
                         break;
+                    case KeyEvent.VK_D:
+                        controleur.move(Direction.RIGHT);
+                        break;
+
                     case KeyEvent.VK_DOWN:
                         controleur.move(Direction.DOWN);
                         break;
+                    case KeyEvent.VK_X:
+                        controleur.move(Direction.DOWN);
+                        break;
+
                     case KeyEvent.VK_UP:
                         controleur.move(Direction.UP);
                         break;
+                    case KeyEvent.VK_Z:
+                        controleur.move(Direction.UP);
+                        break;
+
                     case KeyEvent.VK_R:
                         controleur.rotateFigure();
-                        break;
-                    case KeyEvent.VK_D:
-                        controleur.redo();
-                        break;
-                    case KeyEvent.VK_U:
-                        controleur.undo();
                         break;
                     case KeyEvent.VK_S:
                         controleur.symmetryFigure();
                         break;
+                    case KeyEvent.VK_E:
+                        controleur.redo();
+                        break;
+                    case KeyEvent.VK_A:
+                        controleur.undo();
+                        break;
+
                     default:
                         break;
                 }
@@ -169,11 +193,13 @@ public class GameArea extends JPanel {
     }
 
     /**
-     * Assigne les décorateurs aux figures,
-     * les ajoute dans la liste des figures du puzzle 
-     * et assigne les coordonnées des figures.
+     * Initialise les figures du puzzle avec leurs décorateurs correspondants.
+     * Chaque figure est décorée, puis ajoutée à la liste des figures du puzzle.
+     * Ensuite, les coordonnées initiales de chaque bloc sont déterminées et
+     * initialisées.
+     * Ces coordonnées sont utilisées pour positionner chaque bloc dans le puzzle.
      */
-    public void spawnBlock() { // ! PEUT ETRE A DEPLACER DANS MODEL OU FIGURE
+    public void initFiguresDecorators() { // ! PEUT ETRE A DEPLACER DANS MODEL ?
         ArrayList<String> decorators = model.getDecorators();
         for (Figure fig : figures) {
             FigureDecorator decoratedFigure = addDecoratorsToFigure(fig, decorators);
@@ -184,9 +210,21 @@ public class GameArea extends JPanel {
             int[] blockPosition = findBlockPosition();
             int x = blockPosition[0];
             int y = blockPosition[1];
-            fig.spawn(x, y);
+            fig.initFiguresCoordinates(x, y);
         }
     }
+
+    /**
+     * Ajoute les décorateurs spécifiés à la figure donnée.
+     * Chaque décorateur est retiré de la liste et appliqué à la figure, en
+     * utilisant la méthode addDecorator.
+     * Cette opération est répétée jusqu'à ce que tous les décorateurs soient
+     * ajoutés à la figure.
+     * 
+     * @param fig        La figure à décorer.
+     * @param decorators La liste des décorateurs à ajouter à la figure.
+     * @return La figure décorée avec les décorateurs spécifiés.
+     */
 
     private FigureDecorator addDecoratorsToFigure(Figure fig, ArrayList<String> decorators) {
         String deco = decorators.remove(0);
@@ -244,15 +282,21 @@ public class GameArea extends JPanel {
         }
     }
 
+    /**
+     * Recherche une position valide pour placer une nouvelle figure dans le puzzle.
+     * La position de la cellule trouvée est stockée dans un tableau d'entiers
+     * 
+     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée [colonne, ligne].
+     */
     private int[] findBlockPosition() {
         int[] pos = new int[2];
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
 
-                if (puzzle[r][c] > 1 && puzzle[r][c] <= 9) {
+                if (puzzleTab[r][c] > 1 && puzzleTab[r][c] <= 9) {
                     pos[0] = c; // colonne pour x
                     pos[1] = r; // ligne pour y
-                    puzzle[r][c] = 1;
+                    puzzleTab[r][c] = 1;
                     return pos;
                 }
             }
@@ -272,15 +316,15 @@ public class GameArea extends JPanel {
     }
 
     /**
-     * Dessine l'arrière-plan du jeu.
+     * Dessine le puzzle du jeu.
      * 
      * @param g
      */
-    private void drawBackground(Graphics g) {
+    private void drawPuzzle(Graphics g) {
         Color color;
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
-                color = background[r][c];
+                color = arrierePlan[r][c];
                 /*
                  * Ne pas dessiner les cases vides
                  * if (color != null) {
@@ -292,13 +336,13 @@ public class GameArea extends JPanel {
 
                 int x = c * gridCellSize;
                 int y = r * gridCellSize;
-                if (puzzle[r][c] == 0) {
+                if (puzzleTab[r][c] == 0) {
                     drawGridSquare(g, Color.DARK_GRAY, x, y);
                 }
-                if (puzzle[r][c] >= 1 && puzzle[r][c] <= 9) {
+                if (puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
-                if (puzzle[r][c] == -1) {
+                if (puzzleTab[r][c] == -1) {
                     drawWinZone(g, c, r);
                 }
             }
@@ -306,22 +350,22 @@ public class GameArea extends JPanel {
     }
 
     /**
-     * Dessine tous les blocs de la zone de jeu.
+     * Dessine toutes les figures dans le puzzle.
      *
-     * @param g L'objet Graphics utilisé pour dessiner les blocs.
+     * @param g 
      */
-    private void drawBlocks(Graphics g) {
+    private void drawFigures(Graphics g) {
         for (FigureInterface block2 : blocks) {
-            drawBlock(g, block2);
+            drawFigure(g, block2);
         }
     }
 
     /**
-     * Dessine les figures dans game area.
+     * Dessine une figure dans le puzzle.
      * 
      * @param g
      */
-    private void drawBlock(Graphics g, FigureInterface block) {
+    private void drawFigure(Graphics g, FigureInterface block) {
         int h = block.getHeigth();
         int w = block.getWidth();
         Color c = block.getColor();
@@ -376,8 +420,8 @@ public class GameArea extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        drawBackground(g);
-        drawBlocks(g);
+        drawPuzzle(g);
+        drawFigures(g);
     }
 
     /* GETTERS SETTERS */
@@ -398,8 +442,8 @@ public class GameArea extends JPanel {
         return gridCellSize;
     }
 
-    public Color[][] getBack() {
-        return background;
+    public Color[][] getArrierePlan() {
+        return arrierePlan;
     }
 
     public Figure[] getFigures() {
@@ -413,7 +457,15 @@ public class GameArea extends JPanel {
     public FigureInterface getWinShape() {
         return winShape;
     }
+    
+    public Controleur getControleur() {
+        return controleur;
+    }
 
+    public int[][] getPuzzleTab() {
+        return puzzleTab;
+    }
+    
     public boolean isCompleted() {
         return isCompleted;
     }
@@ -422,11 +474,4 @@ public class GameArea extends JPanel {
         this.isCompleted = isCompleted;
     }
 
-    public Controleur getControleur() {
-        return controleur;
-    }
-
-    public int[][] getPuzzle() {
-        return puzzle;
-    }
 }

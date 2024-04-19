@@ -5,6 +5,16 @@ import java.util.*;
 
 import main.modele.figures.*;
 
+/**
+ * La classe Model représente le modèle du puzzle dans le jeu.
+ * Elle est responsable de la lecture de la configuration du puzzle à partir
+ * d'un fichier
+ * et de la création de la structure de données nécessaire pour représenter le
+ * puzzle.
+ * Le modèle contient des informations sur les dimensions du puzzle, les figures
+ * du puzzle,
+ * les décorateurs de chaque figure, ainsi que la forme gagnante du puzzle.
+ */
 public class Model {
     private Figure[] figures; // figures du puzzle
     // décorateurs de chaque figure du puzzle (dans l'ordre), séparés par un espace
@@ -12,14 +22,28 @@ public class Model {
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
     private FigureInterface winShape;
 
+    /**
+     * Constructeur de la classe Model.
+     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier spécifié.
+     * 
+     * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
+     */
     public Model(String puzzleConfig) {
         decorators = new ArrayList<>();
         dimensions = puzzleDimensions(puzzleConfig);
         int nbFig = dimensions[2];
         figures = new Figure[nbFig];
-
     }
 
+    /**
+     * 
+     * Analyse la configuration du puzzle à partir du fichier spécifié pour obtenir
+     * les dimensions du puzzle et d'autres informations.
+     * 
+     * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
+     * @return Un tableau d'entiers contenant les dimensions du puzzle sous la forme
+     *         [largeur, hauteur, nombre de figures].
+     */
     public int[] puzzleDimensions(String puzzleConfig) {
         int[] dimension = new int[3];
         File file = new File(puzzleConfig);
@@ -63,9 +87,16 @@ public class Model {
             e.printStackTrace();
         }
         return dimension;
-
     }
 
+    /**
+     * 
+     * Lit le fichier de configuration du puzzle spécifié et génère une
+     * représentation du puzzle sous forme d'un tableau 2D d'entiers.
+     * 
+     * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
+     * @return Un tableau 2D d'entiers représentant le puzzle.
+     */
     public int[][] puzzleReader(String puzzleConfig) {
         int largeur = dimensions[0];
         int hauteur = dimensions[1];

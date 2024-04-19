@@ -4,19 +4,16 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.util.ArrayList;
 
 /**
- * Classe abstraite représentant un décorateur de figure.
- * Cette classe étend {@code FigureInterface} et permet de décorer une figure en
- * ajoutant des fonctionnalités supplémentaires.
+ * Représente un décorateur de figure.
+ * Etend {@code FigureInterface} et permet de décorer une figure
  */
 public abstract class FigureDecorator extends FigureInterface {
 
     protected FigureInterface decoratedFigure;
 
     /**
-     * Constructeur de {@code FigureDecorator}.
      * Construit un objet FigureDecorator avec la figure décorée spécifiée.
      *
      * @param decoratedFigure la figure à décorer
@@ -27,8 +24,8 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void spawn(int x, int y) {
-        decoratedFigure.spawn( x, y);
+    public void initFiguresCoordinates(int x, int y) {
+        decoratedFigure.initFiguresCoordinates(x, y);
     }
 
     @Override
@@ -54,24 +51,19 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void reverseRotate(){
+    public void reverseRotate() {
         decoratedFigure.reverseRotate();
     }
 
-    public void applySymmetry(){
+    public void applySymmetry() {
         decoratedFigure.applySymmetry();
     }
 
-    /* Vérification des Bords */
+    /* Getters Setters */
 
     @Override
     public int getBottomEdge() {
         return decoratedFigure.getBottomEdge();
-    }
-
-    @Override
-    public int getTopEdge() {
-        return decoratedFigure.getTopEdge();
     }
 
     @Override
@@ -84,21 +76,14 @@ public abstract class FigureDecorator extends FigureInterface {
         return decoratedFigure.getRightEdge();
     }
 
-    /* Getters Setters */
-
     @Override
-    public Point getRotationCenter(){
+    public Point getRotationCenter() {
         return decoratedFigure.getRotationCenter();
     }
 
     @Override
     public Color getColor() {
         return decoratedFigure.getColor();
-    }
-
-    @Override
-    public void setColor(Color color) {
-        decoratedFigure.setColor(color);
     }
 
     @Override
@@ -117,8 +102,8 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void setCurrentRotation(int currentRotation) {
-        decoratedFigure.setCurrentRotation(currentRotation);
+    public Figure getFigureCopy() {
+        return decoratedFigure.getFigureCopy();
     }
 
     @Override
@@ -132,12 +117,6 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void setShape(int[][] shape) {
-        decoratedFigure.setShape(shape);
-
-    }
-
-    @Override
     public int getX() {
         return decoratedFigure.getX();
     }
@@ -148,6 +127,21 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
+    public void setShape(int[][] shape) {
+        decoratedFigure.setShape(shape);
+    }
+
+    @Override
+    public void setColor(Color color) {
+        decoratedFigure.setColor(color);
+    }
+
+    @Override
+    public void setCurrentRotation(int currentRotation) {
+        decoratedFigure.setCurrentRotation(currentRotation);
+    }
+
+    @Override
     public void setX(int x) {
         decoratedFigure.setX(x);
     }
@@ -155,11 +149,6 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public void setY(int y) {
         decoratedFigure.setY(y);
-    }
-
-    @Override
-    public Figure getFigureCopy(){
-        return decoratedFigure.getFigureCopy();
     }
 
 }

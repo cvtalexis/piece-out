@@ -1,10 +1,7 @@
 package main.modele.figures;
 
 /**
- * Hérite de {@code FigureDecorator}, représente un décorateur de translation
- * pour une figure.
- * Elle permet de modifier le comportement d'une figure en ajoutant de la
- * translation.
+ * Hérite de {@code FigureDecorator}, décorateur de translation.
  */
 public class TranslationDecorator extends FigureDecorator {
 
@@ -35,7 +32,6 @@ public class TranslationDecorator extends FigureDecorator {
                     figure.direction = LEFT;
             }
         }
-
     }
 
     private Direction direction;
@@ -53,15 +49,6 @@ public class TranslationDecorator extends FigureDecorator {
         this.sui = decoratedFigure;
     }
 
-
-    /**
-     * Déplace la figure dans la direction spécifiée.
-     * Si la direction spécifiée correspond à la direction de la translation,
-     * la figure est déplacée dans cette direction.
-     * Sinon, la méthode délègue le déplacement à la figure décorée.
-     * 
-     * @param direction La direction du déplacement.
-     */
     @Override
     public void move(Direction direction) {
         if (this.direction == direction) {

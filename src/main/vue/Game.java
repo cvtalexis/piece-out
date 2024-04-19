@@ -6,7 +6,7 @@ public class Game extends JFrame implements Runnable {
 
     private GameScreen gameScreen;
     private Thread gameThread;
-    private GameArea gameArea;
+    private Puzzle puzzle;
 
     private int puzzleNumber = 1;
 
@@ -16,13 +16,13 @@ public class Game extends JFrame implements Runnable {
     /**
      * Constructeur de la classe {@code Game}.
      */
-    public Game(){
+    public Game() {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Piece Out");
         gameScreen = new GameScreen(this);
-        gameArea = new GameArea(this, puzzleNumber);
+        puzzle = new Puzzle(this, puzzleNumber);
 
-        add(gameArea);
+        add(puzzle);
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
@@ -36,14 +36,17 @@ public class Game extends JFrame implements Runnable {
         gameThread.start();
     }
 
-    public void update(){
-        if (gameArea.update()) {
+    /**
+     * Met à jour le puzzle en vérifiant s'il y a des mises à jour disponibles.
+     */
+    public void update() {
+        if (puzzle.update()) {
             puzzleNumber++;
-            remove(gameArea);
-            gameArea = new GameArea(this, puzzleNumber);
-            add(gameArea);
+            remove(puzzle);
+            puzzle = new Puzzle(this, puzzleNumber);
+            add(puzzle);
             pack();
-            gameArea.spawnBlock();   
+            puzzle.initFiguresDecorators();
         }
     }
 
@@ -67,7 +70,7 @@ public class Game extends JFrame implements Runnable {
         int update = 0;
 
         long now;
-        gameArea.spawnBlock();
+        puzzle.initFiguresDecorators();
 
         while (true) {
             now = System.nanoTime();
@@ -90,14 +93,12 @@ public class Game extends JFrame implements Runnable {
             // Vérification des temps
             if (System.currentTimeMillis() - lastTimeCheck > 1_000) {
                 lastTimeCheck = System.currentTimeMillis();
-               // System.out.println("FPS: " + frame + " UPS: " + update);
+                // System.out.println("FPS: " + frame + " UPS: " + update);
                 frame = 0;
                 update = 0;
             }
         }
     }
-
-    
 
     public static void main(String[] args) {
         Game game = new Game(); // test
@@ -108,8 +109,8 @@ public class Game extends JFrame implements Runnable {
         return puzzleNumber;
     }
 
-    public GameArea getGameArea() {
-        return gameArea;
+    public Puzzle getPuzzle() {
+        return puzzle;
     }
 
 }
