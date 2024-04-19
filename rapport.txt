@@ -14,11 +14,17 @@ Alexis :
 Pour l'instant le code est légèrement dans le désordre car par exemple certaines méthodes sont dans la vue au lieu d'être dans le contrôleur, il faudra nettoyer et réorganiser un peu le code
 On peut tester le déplacement des 4 figures qui sont affichées en lançant le jeu
 
-<<<<<<< HEAD
-
-
-=======
 Rapport du 15/02 au 22/02
+
+Iman :
+- Menu complet
+
+Sylvain :
+- Mise en place du puzzle 
+
+Alexis :
+- Collision des figures 
+- Rotation des figures
 
 Rapport du 22/02 au 29/02
 
@@ -84,4 +90,3 @@ Sylvain :
 - Amélioration de l'apparition des figures, elles apparaisent maintenant distribués aléatoirement dans la grille.
 - Ajout de la zone de destination en arrière plan 
 - Ajout de la méthode checkWin pour vérifier si la figure est bien placée dans la zone de destination, si c'est le cas elle devient verte
->>>>>>> 4c644658c6d8963d70379cc14a31cd39565beab5

@@ -1,0 +1,7 @@
+columns : 6
+rows : 1
+figures : 1
+win shape : O
+decorator figure 1 :LEFT:RIGHT
+--
+O1111D

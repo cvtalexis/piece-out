@@ -1,0 +1,13 @@
+columns : 6
+rows : 7
+figures : 1
+win shape : T
+decorator figure 1 :rotation:UP:DOWN
+--
+011100
+D11110
+010110
+000110
+0T0110
+111110
+011100

@@ -13,7 +13,6 @@ public class GameScreen extends JPanel {
      */
     public GameScreen(Game game) {
         this.game = game;
-
         setPanelSize();
     }
 
@@ -22,11 +21,9 @@ public class GameScreen extends JPanel {
      */
     private void setPanelSize() {
         size = new Dimension(640, 800);
-
         setPreferredSize(size);
         setMinimumSize(size);
         setMaximumSize(size);
-
     }
 
     @Override

@@ -1,28 +1,323 @@
 package main.controleur;
 
 import main.vue.*;
+
 import main.modele.figures.*;
+import javax.swing.undo.UndoManager;
+import javax.swing.undo.AbstractUndoableEdit;
+import main.modele.figures.TranslationDecorator.Direction;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
+
+import java.awt.Color;
+import java.awt.Point;
 
 /**
- * Classe qui gère les interactions utilisateur et met à jour le modèle en conséquence
+ * Représente le contrôleur du jeu.
+ * Responsable de la gestion des interactions entre la vue et le modèle.
  */
-public class Controleur{
-    private Figure figure;
+public class Controleur {
     private GameScreen gameScreen;
+    private Puzzle puzzle;
+    private UndoManager undoManager = new UndoManager();
 
-    
-    public Controleur(GameScreen gameScreen){
-        this.gameScreen = gameScreen;
+    private class StateEdit extends AbstractUndoableEdit {
+        private FigureInterface figure;
+        private FigureInterface oldFigure;
+        private FigureInterface newFigure;
+
+        public StateEdit(FigureInterface figure, FigureInterface oldFigure) {
+            this.figure = figure;
+            this.oldFigure = oldFigure;
+            this.newFigure = figure.getFigureCopy();
+        }
+
+        @Override
+        public void undo() {
+            super.undo();
+            setFigure(figure, oldFigure);
+        }
+
+        @Override
+        public void redo() {
+            super.redo();
+            setFigure(figure, newFigure);
+        }
+
+        private void setFigure(FigureInterface figure1, FigureInterface figure2) {
+            figure1.setShape(figure2.getShape());
+            figure1.setX(figure2.getX());
+            figure1.setY(figure2.getY());
+            puzzle.repaint();
+        }
+
     }
 
-    public void rotationFigure(){
-        // TODO : rotation de la figure
+    /**
+     * Crée une nouvelle instance de la classe {@code Controleur}.
+     * 
+     * @param puzzle l'objet Puzzle à qui est associé le contrôleur
+     */
+    public Controleur(Puzzle puzzle) {
+        this.puzzle = puzzle;
+        this.gameScreen = null;
     }
 
-    public void deplacementFigure(int x, int y){
-        // TODO : déplacement de la figure
+    /**
+     * Déplace la figure actuel dans la direction spécifiée.
+     * 
+     * @param direction la direction dans laquelle déplacer le bloc
+     */
+    public void move(Direction direction) {
+        FigureInterface figure = puzzle.getBlock();
+        if (figure == null) {
+            return;
+        }
+        FigureInterface figureBeforeMove = figure.getFigureCopy();
+        int dx = 0, dy = 0;
+        switch (direction) {
+            case LEFT:
+                dx = -1;
+                break;
+            case RIGHT:
+                dx = 1;
+                break;
+            case DOWN:
+                dy = 1;
+                break;
+            case UP:
+                dy = -1;
+                break;
+        }
+
+        if (!checkCollision(figure, dx, dy)) {
+            figure.move(direction);
+            undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
+            puzzle.repaint();
+
+            if (figure.checkWin(puzzle.getWinShape())) {
+                figure.setColor(Color.green);
+                puzzle.repaint();
+                puzzle.setCompleted(true);
+            }
+        }
     }
 
-    // TODO : autres méthodes pour gérer les interactions utilisateur et mettre à jour le modèle en conséquence
+    /**
+     * 
+     * Vérifie s'il y a une collision entre la figure spécifiée et les autres
+     * éléments du puzzle lorsqu'elle est déplacée selon les décalages spécifiés.
+     * 
+     * @param figure La figure à vérifier pour collision.
+     * @param dx     Le décalage horizontal pour déplacer la figure.
+     * @param dy     Le décalage vertical pour déplacer la figure.
+     * @return true s'il y a une collision, sinon false.
+     */
+    private boolean checkCollision(FigureInterface figure, int dx, int dy) {
+        int[][] shape = figure.getShape();
+        int h = figure.getHeigth();
+        int w = figure.getWidth();
+        int x, y;
+        int[][] p = puzzle.getPuzzleTab();
+
+        // Parcourir chaque cellule de la figure
+        for (int row = 0; row < h; row++) {
+            for (int col = 0; col < w; col++) {
+                // Vérifier seulement les cellules occupées par la figure
+                if (shape[row][col] != 0) {
+                    // Calculer les nouvelles coordonnées x et y de la cellule
+                    x = figure.getX() + col + dx;
+                    y = figure.getY() + row + dy;
+
+                    if (y < 0 || y >= p.length || x < 0 || x >= p[0].length) {
+                        return true;
+                    }
+                    // Vérifier s'il y a collision avec les bords de la zone de jeu
+                    if (p[y][x] != 1 && p[y][x] != -1) {
+                        return true; // Collision avec les bords de la zone de jeu
+                    }
+
+                    // Vérifier si la nouvelle position dépasse les bords de la zone de jeu
+                    if (x < 0 || x >= puzzle.getGridColumns() || y < 0 || y >= puzzle.getGridRows()) {
+                        return true; // Collision avec les bords de la zone de jeu
+                    }
+
+                    // Vérifier s'il y a collision avec d'autres figures dans la zone de jeu
+                    if (collisionDetected(figure, x, y)) {
+                        return true; // Collision détectée
+                    }
+                }
+            }
+        }
+        return false; // Aucune collision détectée
+    }
+
+    public void undo() {
+        if (undoManager.canUndo())
+            undoManager.undo();
+    }
+
+    public void redo() {
+        if (undoManager.canRedo())
+            undoManager.redo();
+    }
+
+    public void symmetryFigure() {
+        FigureInterface figure = puzzle.getBlock();
+        if (figure == null) {
+            return;
+        }
+        FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
+        if (!checkSymmetryCollision(figure)) {
+            figure.applySymmetry();
+            undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
+            puzzle.repaint();
+        }
+        if (figure.checkWin(puzzle.getWinShape())) {
+            figure.setColor(Color.green);
+            puzzle.repaint();
+            puzzle.setCompleted(true);
+
+        }
+    }
+
+    /**
+     * Fait tourner la figure actuelle si possible.
+     */
+    public void rotateFigure() {
+        FigureInterface figure = puzzle.getBlock();
+        if (figure == null) {
+            return;
+        }
+        FigureInterface figureBeforeRotation = figure.getFigureCopy();
+
+        if (!checkRotationCollision(figure)) {
+            figure.rotate();
+            centerRotation(figure, figureBeforeRotation);
+            undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
+            changeDirectionWithRotation(figure);
+            changeSymmetryAxisWithRotation(figure);
+            puzzle.repaint();
+
+            if (figure.checkWin(puzzle.getWinShape())) {
+                figure.setColor(Color.green);
+                puzzle.repaint();
+                puzzle.setCompleted(true);
+
+            }
+        }
+
+        if (figure.getLeftEdge() < 0) {
+            figure.setX(0);
+        }
+        if (figure.getRightEdge() >= puzzle.getGridColumns()) {
+            figure.setX(puzzle.getGridColumns() - figure.getWidth());
+        }
+        if (figure.getBottomEdge() >= puzzle.getGridRows()) {
+            figure.setY(puzzle.getGridRows() - figure.getHeigth());
+        }
+    }
+
+    /**
+     * Change les translations de la figure, après la rotation.
+     * 
+     * @param block bloc dont la direction doit être modifiée
+     */
+    private void changeDirectionWithRotation(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            TranslationDecorator td = FigureInterface.convertIntoTranslationDecorator(figure);
+            if (td != null) {
+                Direction.directionAfterRotation(td.getDirection(), td);
+            }
+        }
+    }
+
+    private void changeSymmetryAxisWithRotation(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            SymmetryDecorator td = FigureInterface.convertIntoSymmetryDecorator(figure);
+            if (td != null) {
+                SymmetryAxis.symmetryAxisAfterRotation(td.getSymmetryAxis(), td);
+            }
+
+        }
+    }
+
+    private void centerRotation(FigureInterface figure, FigureInterface oldFigure) {
+        if (figure.getRotationCenter() != null) {
+            Point oldRotationCenter = oldFigure.getRotationCenter();
+            Point newRotationCenter = figure.getRotationCenter();
+            figure.setX(figure.getX() + (oldRotationCenter.x - newRotationCenter.x));
+            figure.setY(figure.getY() + (oldRotationCenter.y - newRotationCenter.y));
+        }
+    }
+
+    private boolean checkSymmetryCollision(FigureInterface figure) {
+        figure.applySymmetry();
+
+        if (checkCollision(figure, 0, 0)) {
+            figure.applySymmetry();
+            return true;
+        }
+
+        figure.applySymmetry();
+        return false;
+    }
+
+    private boolean checkRotationCollision(FigureInterface figure) {
+        FigureInterface oldFigure = figure.getFigureCopy();
+        figure.rotate();
+        centerRotation(figure, oldFigure);
+
+        if (checkCollision(figure, 0, 0)) {
+            figure.reverseRotate();
+            figure.setX(oldFigure.getX());
+            figure.setY(oldFigure.getY());
+            return true;
+        }
+
+        figure.reverseRotate();
+        figure.setX(oldFigure.getX());
+        figure.setY(oldFigure.getY());
+        return false;
+    }
+
+    /**
+     * Vérifie si une collision est détectée entre la figure donnée et les
+     * coordonnées spécifiées.
+     *
+     * @param figure La figure à vérifier pour la collision.
+     * @param x      La coordonnée x à vérifier pour la collision.
+     * @param y      La coordonnée y à vérifier pour la collision.
+     * @return true si une collision est détectée, false sinon.
+     */
+    private boolean collisionDetected(FigureInterface figure, int x, int y) {
+        for (FigureInterface figure2 : puzzle.getBlocks()) {
+            if (figure != figure2) {
+                int[][] shape2 = figure2.getShape();
+                int h2 = figure2.getHeigth();
+                int w2 = figure2.getWidth();
+
+                for (int row2 = 0; row2 < h2; row2++) {
+                    for (int col2 = 0; col2 < w2; col2++) {
+                        if (shape2[row2][col2] != 0) {
+                            int x2 = figure2.getX() + col2;
+                            int y2 = figure2.getY() + row2;
+                            if ((x2 == x && y2 == y)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
 }
