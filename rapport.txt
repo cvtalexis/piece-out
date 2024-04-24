@@ -90,3 +90,18 @@ Sylvain :
 - Amélioration de l'apparition des figures, elles apparaisent maintenant distribués aléatoirement dans la grille.
 - Ajout de la zone de destination en arrière plan 
 - Ajout de la méthode checkWin pour vérifier si la figure est bien placée dans la zone de destination, si c'est le cas elle devient verte
+
+Rapport du 04/04 au 25/04
+
+Sylvain :
+
+- Modelisation d'un puzzle dans un fichier txt, qui contient des information sur les figures du puzzles (type de figure, décorateurs et position initial) et la forme du puzzle.
+- Création de la classe Model, qui permet de parser le fichier txt contenant les informations sur les figures et le puzzle.
+- Ajout d'une méthode update dans la classe Game et Puzzle qui permet de passer au puzzle suivant lorsqu'on à complété l'actuel.
+- Ajout de la rotation lorsqu'on clique sur le centre de rotation d'une figure et ajout de touches clavier qui permettent le déplacement des pièces ce qui permet un gameplay plus fluide.
+haut : z
+bas : x
+gauche : q
+droite : d 
+undo : a
+redo : e
