@@ -342,7 +342,13 @@ public class Puzzle extends JPanel {
                 if (puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
+            }
+        }
+        for (int r = 0; r < gridRows; r++) {
+            for (int c = 0; c < gridColumns; c++) {
                 if (puzzleTab[r][c] == -1) {
+                    // WinZone dessinée en dernier pour éviter d'être recouverte
+                    color = arrierePlan[r][c];
                     drawWinZone(g, c, r);
                 }
             }
@@ -388,7 +394,7 @@ public class Puzzle extends JPanel {
      * 
      * @param g
      */
-    private void drawWinZone(Graphics g, int x, int y) { // A CORRIGER la forme est là mais pas complètement dessinée
+    private void drawWinZone(Graphics g, int x, int y) {
         int w = winShape.getWidth();
         int h = winShape.getHeigth();
         winShape.setX(x);
