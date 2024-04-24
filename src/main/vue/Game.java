@@ -47,6 +47,7 @@ public class Game extends JFrame implements Runnable {
             add(puzzle);
             pack();
             puzzle.initFiguresDecorators();
+            puzzle.requestFocusInWindow();
         }
     }
 
