@@ -17,6 +17,8 @@ import main.modele.figures.*;
  */
 public class Model {
     private Figure[] figures; // figures du puzzle
+    private String[] imagesKeys; // sprites des figures du puzzle
+
     // décorateurs de chaque figure du puzzle (dans l'ordre), séparés par un espace
     private ArrayList<String> decorators;
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
@@ -24,7 +26,8 @@ public class Model {
 
     /**
      * Constructeur de la classe Model.
-     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier spécifié.
+     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier
+     * spécifié.
      * 
      * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
      */
@@ -33,6 +36,7 @@ public class Model {
         dimensions = puzzleDimensions(puzzleConfig);
         int nbFig = dimensions[2];
         figures = new Figure[nbFig];
+        fillSpriteTab(puzzleConfig, nbFig);
     }
 
     /**
@@ -87,6 +91,32 @@ public class Model {
             e.printStackTrace();
         }
         return dimension;
+    }
+
+    private void fillSpriteTab(String puzzleConfig, int taille) {
+        imagesKeys = new String[taille];
+        File file = new File(puzzleConfig);
+
+        try (Scanner sc = new Scanner(file)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                if (line.contains("sprites")) {
+                    String[] parts = line.split(":");
+                    if (taille == 1) {
+                        imagesKeys[0] = parts[1];
+                    } else {
+                        imagesKeys = Arrays.copyOfRange(parts, 1, parts.length);
+                    }
+                } else if (line.contains("--")) {
+                    break;
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Fichier introuvable");
+            e.printStackTrace();
+        }
+
     }
 
     /**
@@ -168,43 +198,44 @@ public class Model {
         }
     }
 
-    /*
-     * TESTS
-     * public static void main(String[] args) {
-     * int x = 4;
-     * Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
-     * System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " +
-     * m.dimensions[1]);
-     * System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
-     * 
-     * int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
-     * for (int i = 0; i < p.length; i++) {
-     * for (int j = 0; j < p[0].length; j++) {
-     * System.out.print(p[i][j]);
-     * }
-     * System.out.println();
-     * }
-     * System.out.println();
-     * 
-     * for (Figure f : m.figures) {
-     * System.out.println(f.toString());
-     * }
-     * System.out.println();
-     * 
-     * 
-     * while (!m.decorators.isEmpty()) {
-     * String d = m.decorators.remove(0);
-     * System.out.print(d + " ");
-     * System.out.print("size : " + m.decorators.size() + " ");
-     * if (d.equals(" ")) {
-     * 
-     * System.out.println("espace");
-     * break;
-     * }
-     * 
-     * }
-     * }
-     */
+    /* 
+    public static void main(String[] args) {
+        int x = 1;
+        Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
+        System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " +
+                m.dimensions[1]);
+        System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
+
+        int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
+        for (int i = 0; i < p.length; i++) {
+            for (int j = 0; j < p[0].length; j++) {
+                System.out.print(p[i][j]);
+            }
+            System.out.println();
+        }
+        System.out.println();
+
+        for (Figure f : m.figures) {
+            System.out.println(f.toString());
+        }
+        System.out.println();
+
+        while (!m.decorators.isEmpty()) {
+            String d = m.decorators.remove(0);
+            System.out.print(d + " ");
+            System.out.print("size : " + m.decorators.size() + " ");
+            if (d.equals(" ")) {
+
+                System.out.println("espace");
+                break;
+            }
+        }
+
+        for (String s : m.spritesKey) {
+            System.out.println(s);
+        }
+    }
+    */
 
     public Figure[] getFigures() {
         return figures;
@@ -220,6 +251,10 @@ public class Model {
 
     public FigureInterface getWinShape() {
         return winShape;
+    }
+
+    public String[] getImagesKeys() {
+        return imagesKeys;
     }
 
 }

@@ -4,7 +4,8 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.util.ArrayList;
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
 
 /**
  * Elle définit les méthodes et les propriétés communes à toutes les figures du
@@ -14,6 +15,8 @@ public abstract class FigureInterface {
 
     protected FigureInterface prev;
     protected FigureInterface sui;
+
+    public abstract void draw(Graphics g);
 
     /**
      * Initialise les coordonnées d'une figure à x et y
@@ -120,6 +123,10 @@ public abstract class FigureInterface {
     public FigureInterface getSui() {
         return sui;
     }
+
+    public abstract BufferedImage getImg();
+
+    public abstract void setImg(BufferedImage type);
 
     public abstract void setX(int x);
 

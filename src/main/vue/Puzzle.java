@@ -1,15 +1,17 @@
 package main.vue;
 
-import main.controleur.Controleur;
+import main.controleur.*;
 import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
+import main.modele.outils.ImgEdit;
 
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
 import java.awt.event.*;
+import java.awt.image.*;
 
 public class Puzzle extends JPanel {
 
@@ -38,6 +40,9 @@ public class Puzzle extends JPanel {
 
     private boolean isCompleted = false;
 
+    private ImageManager tileManager;
+    private BufferedImage[] figuresImgTab;
+
     /**
      * Constructeur de la classe Puzzle.
      * Initialise un puzzle avec le jeu spécifié et le numéro de puzzle donné.
@@ -47,13 +52,17 @@ public class Puzzle extends JPanel {
      */
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
-        puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        // puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        puzzleConfig = PATH + "puzzle2.txt";
         // puzzleConfig = PATH + "puzzleTest.txt";
         init(puzzleConfig);
     }
 
     private void init(String config) {
         model = new Model(config);
+        tileManager = new ImageManager(model);
+
+        figuresImgTab = tileManager.getImgInPuzzleTab();
         puzzleTab = model.puzzleReader(puzzleConfig);
 
         int[] dimensions = model.getDimensions();
@@ -286,7 +295,8 @@ public class Puzzle extends JPanel {
      * Recherche une position valide pour placer une nouvelle figure dans le puzzle.
      * La position de la cellule trouvée est stockée dans un tableau d'entiers
      * 
-     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée [colonne, ligne].
+     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée
+     *         [colonne, ligne].
      */
     private int[] findBlockPosition() {
         int[] pos = new int[2];
@@ -352,11 +362,14 @@ public class Puzzle extends JPanel {
     /**
      * Dessine toutes les figures dans le puzzle.
      *
-     * @param g 
+     * @param g
      */
     private void drawFigures(Graphics g) {
+        int i = 0;
         for (FigureInterface block2 : blocks) {
-            drawFigure(g, block2);
+            //drawFigure(g, block2);
+            drawFigureImg(g, block2, i);
+            i++;
         }
     }
 
@@ -380,6 +393,14 @@ public class Puzzle extends JPanel {
                 }
             }
         }
+    }
+
+    private void drawFigureImg(Graphics g, FigureInterface block, int i) {
+        int x = block.getX() * gridCellSize, y = block.getY() * gridCellSize;
+
+        BufferedImage img = figuresImgTab[i];
+        block.setImg(img);
+        g.drawImage(img, x, y, null);
     }
 
     /**
@@ -457,7 +478,7 @@ public class Puzzle extends JPanel {
     public FigureInterface getWinShape() {
         return winShape;
     }
-    
+
     public Controleur getControleur() {
         return controleur;
     }
@@ -465,7 +486,11 @@ public class Puzzle extends JPanel {
     public int[][] getPuzzleTab() {
         return puzzleTab;
     }
-    
+
+    public ImageManager getTileManager() {
+        return tileManager;
+    }
+
     public boolean isCompleted() {
         return isCompleted;
     }

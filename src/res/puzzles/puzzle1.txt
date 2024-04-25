@@ -3,5 +3,6 @@ rows : 1
 figures : 1
 win shape : O
 decorator figure 1 :LEFT:RIGHT
+sprites :O_LR
 --
 O1111D

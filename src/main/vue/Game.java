@@ -86,7 +86,7 @@ public class Game extends JFrame implements Runnable {
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
                 // TODO : Faire une méthode updateGame
-                update();
+                //update();
                 lastUpdate = now;
                 update++;
             }

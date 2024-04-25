@@ -1,6 +1,7 @@
 package main.controleur;
 
 import main.vue.*;
+import main.controleur.*;
 
 import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
@@ -10,6 +11,8 @@ import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.awt.image.*;
+import java.awt.*;
 
 /**
  * Représente le contrôleur du jeu.
@@ -18,6 +21,8 @@ import java.awt.Point;
 public class Controleur {
     private GameScreen gameScreen;
     private Puzzle puzzle;
+    private ImageManager tileManager;
+
     private UndoManager undoManager = new UndoManager();
 
     private class StateEdit extends AbstractUndoableEdit {
@@ -59,6 +64,7 @@ public class Controleur {
      */
     public Controleur(Puzzle puzzle) {
         this.puzzle = puzzle;
+        this.tileManager = puzzle.getTileManager();
         this.gameScreen = null;
     }
 
@@ -192,6 +198,7 @@ public class Controleur {
 
         if (!checkRotationCollision(figure)) {
             figure.rotate();
+            // figure.setImg(tileManager.iRot[1]);
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);

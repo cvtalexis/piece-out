@@ -4,6 +4,7 @@ import main.modele.figures.TranslationDecorator.*;
 
 import java.awt.*;
 import java.util.*;
+import java.awt.image.*;
 
 /**
  * Classe qui represente une figure
@@ -13,6 +14,7 @@ public class Figure extends FigureInterface {
     private int[][] shape; // forme de la piece
     private Color color; // couleur de la piece
     private int x, y;
+    private BufferedImage img;
 
     private int[][][] shapes;
     private int currentRotation;
@@ -127,6 +129,11 @@ public class Figure extends FigureInterface {
         return localX >= 0 && localX < w &&
                 localY >= 0 && localY < h &&
                 shape[ly][lx] != 0;
+    }
+
+    @Override
+    public void draw(Graphics g){
+        
     }
 
     /************************************************************************** */
@@ -253,6 +260,16 @@ public class Figure extends FigureInterface {
     @Override
     public void setY(int y) {
         this.y = y;
+    }
+
+    @Override
+    public BufferedImage getImg() {
+        return img;
+    }
+
+    @Override
+    public void setImg( BufferedImage img) {
+        this.img = img;
     }
 
 }
