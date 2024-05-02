@@ -2,8 +2,11 @@ columns : 6
 rows : 7
 figures : 2
 win shape : O
+win shape rotation : 0
 decorator figure 1 :rotation
+figure 1 rotation : 2
 decorator figure 2 :UP:DOWN
+figure 2 rotation : 0
 --
 000D00
 000100

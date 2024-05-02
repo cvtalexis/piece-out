@@ -21,6 +21,7 @@ public class Model {
     private ArrayList<String> decorators;
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
     private FigureInterface winShape;
+    private int[] rotations; // formes de rotation de chaque figure du puzzle, représentées par des entiers
 
     /**
      * Constructeur de la classe Model.
@@ -54,31 +55,42 @@ public class Model {
             while (sc.hasNextLine()) {
                 String line = sc.nextLine();
 
-                if (line.contains("columns")) { // récupérer le nombre de colonnes
+                if (line.startsWith("columns")) { // récupérer le nombre de colonnes
                     int largeur = Integer.parseInt(line.split(":")[1].trim());
                     dimension[0] = largeur;
 
-                } else if (line.contains("rows")) { // récupérer le nombre de lignes
+                } else if (line.startsWith("rows")) { // récupérer le nombre de lignes
                     int hauteur = Integer.parseInt(line.split(":")[1].trim());
                     dimension[1] = hauteur;
 
-                } else if (line.contains("figures")) { // récupérer le nombre de figures
+                } else if (line.startsWith("figures")) { // récupérer le nombre de figures
                     int nbFigures = Integer.parseInt(line.split(":")[1].trim());
                     dimension[2] = nbFigures;
+                    rotations = new int[nbFigures];
 
-                } else if (line.contains("win shape")) { // récupérer la forme gagnante
+                } else if (line.startsWith("win shape rotation")){ // récupérer la forme de rotation de la forme gagnante
+                    int winRotation = Integer.parseInt(line.split(":")[1].trim());
+                    winShape.setCurrentRotation(winRotation);
+                    winShape.setShape(winShape.getShapes()[winRotation]);
+
+                } else if (line.startsWith("win shape")) { // récupérer la forme gagnante
                     String[] parts = line.split(":");
                     String shape = parts[1].trim();
                     winShape = Figure.createFigure(shape);
 
-                } else if (line.contains("decorator figure " + index)) { // récupérer les décorateurs de chaque figure
+                } else if (line.startsWith("decorator figure " + index)) { // récupérer les décorateurs de chaque figure
                     String[] parts = line.split(":");
                     String[] decos = Arrays.copyOfRange(parts, 1, parts.length);
                     Collections.addAll(decorators, decos);
                     decorators.add(" "); // Pour ajouter un espace entre les décorateurs
                     index++;
 
-                } else if (line.contains("--")) {
+                } else if (line.startsWith("figure ") && line.contains(" rotation")) { // récupérer la forme de rotation de chaque figure
+                    int figIndex = Integer.parseInt(line.split(" ")[1]) - 1;
+                    int rotation = Integer.parseInt(line.split(":")[1].trim());
+                    rotations[figIndex] = rotation;
+
+                } else if (line.startsWith("--")) {
                     break;
                 }
             }
@@ -205,6 +217,10 @@ public class Model {
      * }
      * }
      */
+
+    public int[] getRotations(){
+        return rotations;
+    }
 
     public Figure[] getFigures() {
         return figures;

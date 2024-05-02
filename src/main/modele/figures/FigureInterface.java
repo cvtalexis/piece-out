@@ -21,7 +21,7 @@ public abstract class FigureInterface {
      * @param x
      * @param y
      */
-    public abstract void initFiguresCoordinates(int x, int y);
+    public abstract void initFiguresCoordinates(int x, int y, int rotation);
 
     /**
      * Vérifie si la forme passée en paramètre est une forme gagnante.

@@ -201,16 +201,20 @@ public class Puzzle extends JPanel {
      */
     public void initFiguresDecorators() { // ! PEUT ETRE A DEPLACER DANS MODEL ?
         ArrayList<String> decorators = model.getDecorators();
+        int[] rotations = model.getRotations();
+        int i = 0;
         for (Figure fig : figures) {
             FigureDecorator decoratedFigure = addDecoratorsToFigure(fig, decorators);
             blocks.add(decoratedFigure);
         }
 
         for (FigureInterface fig : blocks) {
-            int[] blockPosition = findBlockPosition();
+            int rotation = rotations[i];
+            int[] blockPosition = findBlockPosition(fig, rotation);
             int x = blockPosition[0];
             int y = blockPosition[1];
-            fig.initFiguresCoordinates(x, y);
+            fig.initFiguresCoordinates(x, y, rotation);
+            i++;
         }
     }
 
@@ -288,13 +292,24 @@ public class Puzzle extends JPanel {
      * 
      * @return Un tableau d'entiers contenant les coordonnées de la position trouvée [colonne, ligne].
      */
-    private int[] findBlockPosition() {
+    private int[] findBlockPosition(FigureInterface fig, int rotation) {
         int[] pos = new int[2];
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
 
                 if (puzzleTab[r][c] > 1 && puzzleTab[r][c] <= 9) {
-                    pos[0] = c; // colonne pour x
+                    // Ajuster la position de la figure pour qu'elle se positionne en fonction du premier bloc supérieur gauche non vide de la figure
+                    int realC = c;
+                    if(fig.getShapes()[rotation][0][0] == 0) {
+                        for(int i=0; i<fig.getShapes()[rotation][0].length; i++){
+                            if(fig.getShapes()[rotation][0][i] == 0)
+                                realC -= 1;
+                            else
+                                break;
+                        }
+                    }
+
+                    pos[0] = realC; // colonne pour x
                     pos[1] = r; // ligne pour y
                     puzzleTab[r][c] = 1;
                     return pos;

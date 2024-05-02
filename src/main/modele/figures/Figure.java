@@ -90,9 +90,10 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void initFiguresCoordinates(int x, int y) {
+    public void initFiguresCoordinates(int x, int y, int rotation) {
         Random rd = new Random();
-        shape = shapes[2];
+        shape = shapes[rotation];
+        currentRotation = rotation;
         this.x = x;
         this.y = y;
         color = colors[rd.nextInt(colors.length)];

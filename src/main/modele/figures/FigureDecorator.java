@@ -24,8 +24,8 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void initFiguresCoordinates(int x, int y) {
-        decoratedFigure.initFiguresCoordinates(x, y);
+    public void initFiguresCoordinates(int x, int y, int rotation) {
+        decoratedFigure.initFiguresCoordinates(x, y, rotation);
     }
 
     @Override
