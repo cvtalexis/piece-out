@@ -44,8 +44,12 @@ public class Controleur {
         }
 
         private void setFigure(FigureInterface figure1, FigureInterface figure2) {
-            figure1.setCurrentRotation(figure2.getCurrentRotation());
-            figure1.setShape(figure2.getShape());
+            if(figure1.getShape() != figure2.getShape()){
+                figure1.setCurrentRotation(figure2.getCurrentRotation());
+                figure1.setShape(figure2.getShape());
+                changeDirectionWithRotation(figure1);
+                changeSymmetryAxisWithRotation(figure1);
+            }
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
             puzzle.repaint();

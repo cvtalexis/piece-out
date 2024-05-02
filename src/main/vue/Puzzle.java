@@ -47,8 +47,8 @@ public class Puzzle extends JPanel {
      */
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
-        puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        // puzzleConfig = PATH + "puzzleTest.txt";
+        // puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        puzzleConfig = PATH + "puzzle7.txt";
         init(puzzleConfig);
     }
 
