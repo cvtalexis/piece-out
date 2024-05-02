@@ -47,8 +47,8 @@ public class Puzzle extends JPanel {
      */
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
-        // puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        puzzleConfig = PATH + "puzzle7.txt";
+        puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        // puzzleConfig = PATH + "puzzle10.txt";
         init(puzzleConfig);
     }
 
@@ -321,7 +321,7 @@ public class Puzzle extends JPanel {
 
     public boolean update() {
         int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 7) {
+        if (isCompleted && puzzleNumber != 10) {
             isCompleted = false;
             repaint();
             System.out.println("complet");
