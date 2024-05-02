@@ -1,12 +1,12 @@
 package main.controleur;
 
 import main.vue.*;
-import main.controleur.*;
 
 import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
 import javax.swing.undo.AbstractUndoableEdit;
 import main.modele.figures.TranslationDecorator.Direction;
+import main.modele.outils.ImgEdit;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.Color;
@@ -198,7 +198,11 @@ public class Controleur {
 
         if (!checkRotationCollision(figure)) {
             figure.rotate();
-            // figure.setImg(tileManager.iRot[1]);
+            // TODO : A regler lorsqu'on tourne une figure ça tourne automatiquement sont image
+            BufferedImage img = figure.getImg();
+            img = ImgEdit.rotateImg(img, 90);
+            figure.setImg(img);
+            // 
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
@@ -256,14 +260,20 @@ public class Controleur {
         }
     }
 
+    // FIXME : la 1er rotation est effectués dans le sens inverse 
     private void centerRotation(FigureInterface figure, FigureInterface oldFigure) {
         if (figure.getRotationCenter() != null) {
             Point oldRotationCenter = oldFigure.getRotationCenter();
             Point newRotationCenter = figure.getRotationCenter();
-            figure.setX(figure.getX() + (oldRotationCenter.x - newRotationCenter.x));
-            figure.setY(figure.getY() + (oldRotationCenter.y - newRotationCenter.y));
+            int dx = oldRotationCenter.x - newRotationCenter.x;
+            int dy = oldRotationCenter.y - newRotationCenter.y;
+            int newX = figure.getX() + dx;
+            int newY = figure.getY() + dy;
+            figure.setX(newX);
+            figure.setY(newY);
         }
     }
+
 
     private boolean checkSymmetryCollision(FigureInterface figure) {
         figure.applySymmetry();

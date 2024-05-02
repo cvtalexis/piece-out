@@ -4,6 +4,7 @@ figures : 2
 win shape : O
 decorator figure 1 :rotation
 decorator figure 2 :UP:DOWN:LEFT:RIGHT
+sprites :T_R:O_4D
 --
 000D00
 000100

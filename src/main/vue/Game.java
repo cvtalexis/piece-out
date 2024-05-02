@@ -47,6 +47,7 @@ public class Game extends JFrame implements Runnable {
             add(puzzle);
             pack();
             puzzle.initFiguresDecorators();
+            puzzle.requestFocusInWindow();
         }
     }
 
@@ -77,7 +78,6 @@ public class Game extends JFrame implements Runnable {
 
             // Affichage
             if (now - lastFrame >= timePerFrame) {
-
                 repaint(); // On met à jour l'affichage
                 lastFrame = now;
                 frame++;
@@ -86,7 +86,7 @@ public class Game extends JFrame implements Runnable {
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
                 // TODO : Faire une méthode updateGame
-                //update();
+                update();
                 lastUpdate = now;
                 update++;
             }

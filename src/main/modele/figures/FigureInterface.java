@@ -4,7 +4,6 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 /**
@@ -16,7 +15,6 @@ public abstract class FigureInterface {
     protected FigureInterface prev;
     protected FigureInterface sui;
 
-    public abstract void draw(Graphics g);
 
     /**
      * Initialise les coordonnées d'une figure à x et y

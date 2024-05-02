@@ -131,10 +131,6 @@ public class Figure extends FigureInterface {
                 shape[ly][lx] != 0;
     }
 
-    @Override
-    public void draw(Graphics g){
-        
-    }
 
     /************************************************************************** */
 

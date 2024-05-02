@@ -3,6 +3,7 @@ rows : 7
 figures : 1
 win shape : T
 decorator figure 1 :rotation:UP:DOWN
+sprites :T_R_UD
 --
 011100
 D11110

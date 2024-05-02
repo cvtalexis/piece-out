@@ -4,7 +4,6 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.awt.Graphics;
 import java.awt.image.*;
 
 /**
@@ -38,11 +37,6 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly) {
         return decoratedFigure.containsPoint(localX, localY, w, h, lx, ly);
-    }
-
-    @Override
-    public void draw(Graphics g) {
-        decoratedFigure.draw(g);
     }
 
     /************************************************************************** */
