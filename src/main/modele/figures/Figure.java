@@ -208,6 +208,7 @@ public class Figure extends FigureInterface {
         Figure figureCopy = new Figure(this.shape);
         figureCopy.setX(this.x);
         figureCopy.setY(this.y);
+        figureCopy.setCurrentRotation(this.currentRotation);
         return figureCopy;
     }
 

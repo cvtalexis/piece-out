@@ -321,7 +321,7 @@ public class Puzzle extends JPanel {
 
     public boolean update() {
         int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 6) {
+        if (isCompleted && puzzleNumber != 7) {
             isCompleted = false;
             repaint();
             System.out.println("complet");
