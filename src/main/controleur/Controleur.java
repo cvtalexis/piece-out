@@ -188,15 +188,19 @@ public class Controleur {
     /**
      * Fait tourner la figure actuelle si possible.
      */
-    public void rotateFigure() {
+    public void rotateFigure(int i) {
         FigureInterface figure = puzzle.getBlock();
         if (figure == null) {
             return;
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
 
-        if (!checkRotationCollision(figure)) {
-            figure.rotate();
+        if (!checkRotationCollision(figure, i)) {
+            if (i == 1) {
+                figure.rotate();
+            }else{
+                figure.rotateInv();
+            }
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
@@ -275,19 +279,32 @@ public class Controleur {
         return false;
     }
 
-    private boolean checkRotationCollision(FigureInterface figure) {
+    private boolean checkRotationCollision(FigureInterface figure, int i) {
         FigureInterface oldFigure = figure.getFigureCopy();
-        figure.rotate();
+        if (i == 1) {
+            figure.rotate();
+        }else{
+            figure.rotateInv();
+        }
         centerRotation(figure, oldFigure);
 
         if (checkCollision(figure, 0, 0)) {
+            if(i == 1){
+                figure.reverseRotate();
+            } else{
+                figure.reverseRotateInv();
+            }
             figure.reverseRotate();
             figure.setX(oldFigure.getX());
             figure.setY(oldFigure.getY());
             return true;
         }
 
-        figure.reverseRotate();
+        if(i == 1){
+            figure.reverseRotate();
+        } else{
+            figure.reverseRotateInv();
+        }
         figure.setX(oldFigure.getX());
         figure.setY(oldFigure.getY());
         return false;

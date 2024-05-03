@@ -46,6 +46,15 @@ public abstract class FigureInterface {
     public abstract void rotate();
 
     /**
+     * Fait tourner la figure dans le sens inverse.
+     */
+    public abstract void rotateInv();
+
+    public abstract void reverseRotate();
+
+    public abstract void reverseRotateInv();
+
+    /**
      * Convertie un objet de type FigureInterface en un TranslationDecorateur
      * 
      * @param figure la figure a convertir
@@ -88,8 +97,6 @@ public abstract class FigureInterface {
      * @return true si le point est contenu à l'intérieur de la figure, sinon false.
      */
     public abstract boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly);
-
-    public abstract void reverseRotate();
 
     public abstract void applySymmetry();
 

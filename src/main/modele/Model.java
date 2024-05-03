@@ -25,7 +25,8 @@ public class Model {
 
     /**
      * Constructeur de la classe Model.
-     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier spécifié.
+     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier
+     * spécifié.
      * 
      * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
      */
@@ -68,7 +69,8 @@ public class Model {
                     dimension[2] = nbFigures;
                     rotations = new int[nbFigures];
 
-                } else if (line.startsWith("win shape rotation")){ // récupérer la forme de rotation de la forme gagnante
+                } else if (line.startsWith("win shape rotation")) { // récupérer la forme de rotation de la forme
+                                                                    // gagnante
                     int winRotation = Integer.parseInt(line.split(":")[1].trim());
                     winShape.setCurrentRotation(winRotation);
                     winShape.setShape(winShape.getShapes()[winRotation]);
@@ -85,7 +87,8 @@ public class Model {
                     decorators.add(" "); // Pour ajouter un espace entre les décorateurs
                     index++;
 
-                } else if (line.startsWith("figure ") && line.contains(" rotation")) { // récupérer la forme de rotation de chaque figure
+                } else if (line.startsWith("figure ") && line.contains(" rotation")) { // récupérer la forme de rotation
+                                                                                       // de chaque figure
                     int figIndex = Integer.parseInt(line.split(" ")[1]) - 1;
                     int rotation = Integer.parseInt(line.split(":")[1].trim());
                     rotations[figIndex] = rotation;
@@ -180,45 +183,7 @@ public class Model {
         }
     }
 
-    /*
-     * TESTS
-     * public static void main(String[] args) {
-     * int x = 4;
-     * Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
-     * System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " +
-     * m.dimensions[1]);
-     * System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
-     * 
-     * int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
-     * for (int i = 0; i < p.length; i++) {
-     * for (int j = 0; j < p[0].length; j++) {
-     * System.out.print(p[i][j]);
-     * }
-     * System.out.println();
-     * }
-     * System.out.println();
-     * 
-     * for (Figure f : m.figures) {
-     * System.out.println(f.toString());
-     * }
-     * System.out.println();
-     * 
-     * 
-     * while (!m.decorators.isEmpty()) {
-     * String d = m.decorators.remove(0);
-     * System.out.print(d + " ");
-     * System.out.print("size : " + m.decorators.size() + " ");
-     * if (d.equals(" ")) {
-     * 
-     * System.out.println("espace");
-     * break;
-     * }
-     * 
-     * }
-     * }
-     */
-
-    public int[] getRotations(){
+    public int[] getRotations() {
         return rotations;
     }
 

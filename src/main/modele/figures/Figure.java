@@ -145,7 +145,17 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public void rotateInv() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
     public void reverseRotate() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
+    public void reverseRotateInv() {
         // Implémenté dans RotationDecorator
     }
 

@@ -117,7 +117,7 @@ public class Puzzle extends JPanel {
                     if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                         selectFigure(i);
                         if (fig.getShape()[ly][lx] == 2) {
-                            controleur.rotateFigure();
+                            controleur.rotateFigure(1);
                             repaint();
                         }
                         break;
@@ -161,7 +161,10 @@ public class Puzzle extends JPanel {
                         break;
 
                     case KeyEvent.VK_R:
-                        controleur.rotateFigure();
+                        controleur.rotateFigure(1);
+                        break;
+                    case KeyEvent.VK_L:
+                        controleur.rotateFigure(2);
                         break;
                     case KeyEvent.VK_S:
                         controleur.symmetryFigure();
@@ -290,7 +293,8 @@ public class Puzzle extends JPanel {
      * Recherche une position valide pour placer une nouvelle figure dans le puzzle.
      * La position de la cellule trouvée est stockée dans un tableau d'entiers
      * 
-     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée [colonne, ligne].
+     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée
+     *         [colonne, ligne].
      */
     private int[] findBlockPosition(FigureInterface fig, int rotation) {
         int[] pos = new int[2];
@@ -298,11 +302,12 @@ public class Puzzle extends JPanel {
             for (int c = 0; c < gridColumns; c++) {
 
                 if (puzzleTab[r][c] > 1 && puzzleTab[r][c] <= 9) {
-                    // Ajuster la position de la figure pour qu'elle se positionne en fonction du premier bloc supérieur gauche non vide de la figure
+                    // Ajuster la position de la figure pour qu'elle se positionne en fonction du
+                    // premier bloc supérieur gauche non vide de la figure
                     int realC = c;
-                    if(fig.getShapes()[rotation][0][0] == 0) {
-                        for(int i=0; i<fig.getShapes()[rotation][0].length; i++){
-                            if(fig.getShapes()[rotation][0][i] == 0)
+                    if (fig.getShapes()[rotation][0][0] == 0) {
+                        for (int i = 0; i < fig.getShapes()[rotation][0].length; i++) {
+                            if (fig.getShapes()[rotation][0][i] == 0)
                                 realC -= 1;
                             else
                                 break;
@@ -373,7 +378,7 @@ public class Puzzle extends JPanel {
     /**
      * Dessine toutes les figures dans le puzzle.
      *
-     * @param g 
+     * @param g
      */
     private void drawFigures(Graphics g) {
         for (FigureInterface block2 : blocks) {
@@ -478,7 +483,7 @@ public class Puzzle extends JPanel {
     public FigureInterface getWinShape() {
         return winShape;
     }
-    
+
     public Controleur getControleur() {
         return controleur;
     }
@@ -486,7 +491,7 @@ public class Puzzle extends JPanel {
     public int[][] getPuzzleTab() {
         return puzzleTab;
     }
-    
+
     public boolean isCompleted() {
         return isCompleted;
     }

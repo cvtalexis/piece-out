@@ -51,8 +51,18 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
+    public void rotateInv() {
+        decoratedFigure.rotateInv();
+    }
+
+    @Override
     public void reverseRotate() {
         decoratedFigure.reverseRotate();
+    }
+
+    @Override
+    public void reverseRotateInv() {
+        decoratedFigure.reverseRotateInv();
     }
 
     public void applySymmetry() {
