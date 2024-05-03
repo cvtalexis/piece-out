@@ -4,6 +4,7 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.awt.image.*;
 
 /**
  * Représente un décorateur de figure.
@@ -134,6 +135,16 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public int getY() {
         return decoratedFigure.getY();
+    }
+
+    @Override
+    public BufferedImage getImg() {
+        return decoratedFigure.getImg();
+    }
+
+    @Override
+    public void setImg(BufferedImage type) {
+        decoratedFigure.setImg(type);
     }
 
     @Override

@@ -6,10 +6,13 @@ import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
 import javax.swing.undo.AbstractUndoableEdit;
 import main.modele.figures.TranslationDecorator.Direction;
+import main.modele.outils.ImgEdit;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.awt.image.*;
+import java.awt.*;
 
 /**
  * Représente le contrôleur du jeu.
@@ -18,6 +21,8 @@ import java.awt.Point;
 public class Controleur {
     private GameScreen gameScreen;
     private Puzzle puzzle;
+    private ImageManager tileManager;
+
     private UndoManager undoManager = new UndoManager();
 
     private class StateEdit extends AbstractUndoableEdit {
@@ -64,6 +69,7 @@ public class Controleur {
      */
     public Controleur(Puzzle puzzle) {
         this.puzzle = puzzle;
+        this.tileManager = puzzle.getTileManager();
         this.gameScreen = null;
     }
 
@@ -198,6 +204,10 @@ public class Controleur {
         if (!checkRotationCollision(figure, i)) {
             if (i == 1) {
                 figure.rotate();
+                // TODO : A regler lorsqu'on tourne une figure ça tourne automatiquement sont image
+            BufferedImage img = figure.getImg();
+            img = ImgEdit.rotateImg(img, 90);
+            figure.setImg(img);
             }else{
                 figure.rotateInv();
             }
@@ -258,14 +268,20 @@ public class Controleur {
         }
     }
 
+    // FIXME : la 1er rotation est effectués dans le sens inverse 
     private void centerRotation(FigureInterface figure, FigureInterface oldFigure) {
         if (figure.getRotationCenter() != null) {
             Point oldRotationCenter = oldFigure.getRotationCenter();
             Point newRotationCenter = figure.getRotationCenter();
-            figure.setX(figure.getX() + (oldRotationCenter.x - newRotationCenter.x));
-            figure.setY(figure.getY() + (oldRotationCenter.y - newRotationCenter.y));
+            int dx = oldRotationCenter.x - newRotationCenter.x;
+            int dy = oldRotationCenter.y - newRotationCenter.y;
+            int newX = figure.getX() + dx;
+            int newY = figure.getY() + dy;
+            figure.setX(newX);
+            figure.setY(newY);
         }
     }
+
 
     private boolean checkSymmetryCollision(FigureInterface figure) {
         figure.applySymmetry();

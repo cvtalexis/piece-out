@@ -1,15 +1,17 @@
 package main.vue;
 
-import main.controleur.Controleur;
+import main.controleur.*;
 import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
+import main.modele.outils.ImgEdit;
 
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
 import java.awt.event.*;
+import java.awt.image.*;
 
 public class Puzzle extends JPanel {
 
@@ -38,6 +40,11 @@ public class Puzzle extends JPanel {
 
     private boolean isCompleted = false;
 
+    private ImageManager tileManager;
+    private BufferedImage[] figuresImgTab;
+
+    private boolean flag = true;
+
     /**
      * Constructeur de la classe Puzzle.
      * Initialise un puzzle avec le jeu spécifié et le numéro de puzzle donné.
@@ -48,12 +55,16 @@ public class Puzzle extends JPanel {
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
         puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        // puzzleConfig = PATH + "puzzle10.txt";
+       // puzzleConfig = PATH + "puzzle3.txt";
+        // puzzleConfig = PATH + "puzzleTest2.txt";
         init(puzzleConfig);
     }
 
     private void init(String config) {
         model = new Model(config);
+        tileManager = new ImageManager(model);
+
+        figuresImgTab = tileManager.getImgInPuzzleTab();
         puzzleTab = model.puzzleReader(puzzleConfig);
 
         int[] dimensions = model.getDimensions();
@@ -94,13 +105,11 @@ public class Puzzle extends JPanel {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                System.out.println("Mouse clicked");
                 int mouseX = e.getX();
                 int mouseY = e.getY();
 
                 for (int i = blocks.size() - 1; i >= 0; i--) {
                     FigureInterface fig = blocks.get(i);
-                    System.out.println("fig : " + fig.toString());
 
                     int x = fig.getX() * gridCellSize;
                     int y = fig.getY() * gridCellSize;
@@ -192,6 +201,7 @@ public class Puzzle extends JPanel {
         if (i >= 0 && i < blocks.size()) {
             block = blocks.get(i);
             System.out.println("Selected block : " + block.toString());
+            System.out.println("Image de block : " + block.getImg());
         }
     }
 
@@ -381,9 +391,19 @@ public class Puzzle extends JPanel {
      * @param g
      */
     private void drawFigures(Graphics g) {
+        int i = 0;
         for (FigureInterface block2 : blocks) {
             drawFigure(g, block2);
+            if (flag) {
+                initFiguresImg(g, block2, i);
+
+            } else {
+                drawFigureImg(g, block2);
+            }
+
+            i++;
         }
+        flag = false;
     }
 
     /**
@@ -406,6 +426,23 @@ public class Puzzle extends JPanel {
                 }
             }
         }
+    }
+
+    private void initFiguresImg(Graphics g, FigureInterface block, int i) {
+        int x = block.getX() * gridCellSize, y = block.getY() * gridCellSize;
+        BufferedImage img = figuresImgTab[i];
+        block.setImg(img);
+        g.drawImage(img, x, y, null);
+        repaint();
+    }
+
+    private void drawFigureImg(Graphics g, FigureInterface f) {
+        BufferedImage img = f.getImg();
+        int x = f.getX() * gridCellSize;
+        int y = f.getY() * gridCellSize;
+        g.drawImage(img, x, y, null);
+        repaint();
+
     }
 
     /**
@@ -448,6 +485,7 @@ public class Puzzle extends JPanel {
         super.paintComponent(g);
         drawPuzzle(g);
         drawFigures(g);
+
     }
 
     /* GETTERS SETTERS */
@@ -490,6 +528,10 @@ public class Puzzle extends JPanel {
 
     public int[][] getPuzzleTab() {
         return puzzleTab;
+    }
+    
+    public ImageManager getTileManager() {
+        return tileManager;
     }
 
     public boolean isCompleted() {

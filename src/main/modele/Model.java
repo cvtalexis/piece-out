@@ -17,6 +17,8 @@ import main.modele.figures.*;
  */
 public class Model {
     private Figure[] figures; // figures du puzzle
+    private String[] imagesKeys; // sprites des figures du puzzle
+
     // décorateurs de chaque figure du puzzle (dans l'ordre), séparés par un espace
     private ArrayList<String> decorators;
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
@@ -35,6 +37,7 @@ public class Model {
         dimensions = puzzleDimensions(puzzleConfig);
         int nbFig = dimensions[2];
         figures = new Figure[nbFig];
+        fillSpriteTab(puzzleConfig, nbFig);
     }
 
     /**
@@ -102,6 +105,32 @@ public class Model {
             e.printStackTrace();
         }
         return dimension;
+    }
+
+    private void fillSpriteTab(String puzzleConfig, int taille) {
+        imagesKeys = new String[taille];
+        File file = new File(puzzleConfig);
+
+        try (Scanner sc = new Scanner(file)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                if (line.contains("sprites")) {
+                    String[] parts = line.split(":");
+                    if (taille == 1) {
+                        imagesKeys[0] = parts[1];
+                    } else {
+                        imagesKeys = Arrays.copyOfRange(parts, 1, parts.length);
+                    }
+                } else if (line.contains("--")) {
+                    break;
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Fichier introuvable");
+            e.printStackTrace();
+        }
+
     }
 
     /**
@@ -201,6 +230,10 @@ public class Model {
 
     public FigureInterface getWinShape() {
         return winShape;
+    }
+
+    public String[] getImagesKeys() {
+        return imagesKeys;
     }
 
 }
