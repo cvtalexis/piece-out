@@ -1,0 +1,17 @@
+columns : 6
+rows : 5
+figures : 3
+win shape : O
+win shape rotation : 0
+decorator figure 1 :rotation
+figure 1 rotation : 2
+decorator figure 2 :LEFT:RIGHT
+figure 2 rotation : 0
+decorator figure 3 :UP:RIGHT
+figure 3 rotation : 0
+--
+00TD00
+011100
+011Z00
+111100
+111O00
