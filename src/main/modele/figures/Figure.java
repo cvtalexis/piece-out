@@ -92,9 +92,10 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void initFiguresCoordinates(int x, int y) {
+    public void initFiguresCoordinates(int x, int y, int rotation) {
         Random rd = new Random();
-        shape = shapes[2];
+        shape = shapes[rotation];
+        currentRotation = rotation;
         this.x = x;
         this.y = y;
         color = colors[rd.nextInt(colors.length)];
@@ -147,7 +148,17 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public void rotateInv() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
     public void reverseRotate() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
+    public void reverseRotateInv() {
         // Implémenté dans RotationDecorator
     }
 
@@ -210,6 +221,7 @@ public class Figure extends FigureInterface {
         Figure figureCopy = new Figure(this.shape);
         figureCopy.setX(this.x);
         figureCopy.setY(this.y);
+        figureCopy.setCurrentRotation(this.currentRotation);
         return figureCopy;
     }
 

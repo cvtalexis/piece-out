@@ -2,7 +2,9 @@ columns : 6
 rows : 1
 figures : 1
 win shape : O
+win shape rotation : 0
 decorator figure 1 :LEFT:RIGHT
+figure 1 rotation : 0
 sprites :O_LR
 --
 O1111D

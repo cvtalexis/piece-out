@@ -49,7 +49,12 @@ public class Controleur {
         }
 
         private void setFigure(FigureInterface figure1, FigureInterface figure2) {
-            figure1.setShape(figure2.getShape());
+            if(figure1.getShape() != figure2.getShape()){
+                figure1.setCurrentRotation(figure2.getCurrentRotation());
+                figure1.setShape(figure2.getShape());
+                changeDirectionWithRotation(figure1);
+                changeSymmetryAxisWithRotation(figure1);
+            }
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
             puzzle.repaint();
@@ -189,20 +194,23 @@ public class Controleur {
     /**
      * Fait tourner la figure actuelle si possible.
      */
-    public void rotateFigure() {
+    public void rotateFigure(int i) {
         FigureInterface figure = puzzle.getBlock();
         if (figure == null) {
             return;
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
 
-        if (!checkRotationCollision(figure)) {
-            figure.rotate();
-            // TODO : A regler lorsqu'on tourne une figure ça tourne automatiquement sont image
+        if (!checkRotationCollision(figure, i)) {
+            if (i == 1) {
+                figure.rotate();
+                // TODO : A regler lorsqu'on tourne une figure ça tourne automatiquement sont image
             BufferedImage img = figure.getImg();
             img = ImgEdit.rotateImg(img, 90);
             figure.setImg(img);
-            // 
+            }else{
+                figure.rotateInv();
+            }
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
@@ -287,19 +295,32 @@ public class Controleur {
         return false;
     }
 
-    private boolean checkRotationCollision(FigureInterface figure) {
+    private boolean checkRotationCollision(FigureInterface figure, int i) {
         FigureInterface oldFigure = figure.getFigureCopy();
-        figure.rotate();
+        if (i == 1) {
+            figure.rotate();
+        }else{
+            figure.rotateInv();
+        }
         centerRotation(figure, oldFigure);
 
         if (checkCollision(figure, 0, 0)) {
+            if(i == 1){
+                figure.reverseRotate();
+            } else{
+                figure.reverseRotateInv();
+            }
             figure.reverseRotate();
             figure.setX(oldFigure.getX());
             figure.setY(oldFigure.getY());
             return true;
         }
 
-        figure.reverseRotate();
+        if(i == 1){
+            figure.reverseRotate();
+        } else{
+            figure.reverseRotateInv();
+        }
         figure.setX(oldFigure.getX());
         figure.setY(oldFigure.getY());
         return false;
