@@ -4,7 +4,7 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.util.ArrayList;
+import java.awt.image.BufferedImage;
 
 /**
  * Elle définit les méthodes et les propriétés communes à toutes les figures du
@@ -15,13 +15,14 @@ public abstract class FigureInterface {
     protected FigureInterface prev;
     protected FigureInterface sui;
 
+
     /**
      * Initialise les coordonnées d'une figure à x et y
      * 
      * @param x
      * @param y
      */
-    public abstract void initFiguresCoordinates(int x, int y);
+    public abstract void initFiguresCoordinates(int x, int y, int rotation);
 
     /**
      * Vérifie si la forme passée en paramètre est une forme gagnante.
@@ -44,6 +45,15 @@ public abstract class FigureInterface {
      * Fait tourner la figure.
      */
     public abstract void rotate();
+
+    /**
+     * Fait tourner la figure dans le sens inverse.
+     */
+    public abstract void rotateInv();
+
+    public abstract void reverseRotate();
+
+    public abstract void reverseRotateInv();
 
     /**
      * Convertie un objet de type FigureInterface en un TranslationDecorateur
@@ -89,8 +99,6 @@ public abstract class FigureInterface {
      */
     public abstract boolean containsPoint(int localX, int localY, int w, int h, int lx, int ly);
 
-    public abstract void reverseRotate();
-
     public abstract void applySymmetry();
 
     /* GETTERS SETTERS */
@@ -120,6 +128,10 @@ public abstract class FigureInterface {
     public FigureInterface getSui() {
         return sui;
     }
+
+    public abstract BufferedImage getImg();
+
+    public abstract void setImg(BufferedImage type);
 
     public abstract void setX(int x);
 

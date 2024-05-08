@@ -4,6 +4,7 @@ import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.awt.image.*;
 
 /**
  * Représente un décorateur de figure.
@@ -24,8 +25,8 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
-    public void initFiguresCoordinates(int x, int y) {
-        decoratedFigure.initFiguresCoordinates(x, y);
+    public void initFiguresCoordinates(int x, int y, int rotation) {
+        decoratedFigure.initFiguresCoordinates(x, y, rotation);
     }
 
     @Override
@@ -51,8 +52,18 @@ public abstract class FigureDecorator extends FigureInterface {
     }
 
     @Override
+    public void rotateInv() {
+        decoratedFigure.rotateInv();
+    }
+
+    @Override
     public void reverseRotate() {
         decoratedFigure.reverseRotate();
+    }
+
+    @Override
+    public void reverseRotateInv() {
+        decoratedFigure.reverseRotateInv();
     }
 
     public void applySymmetry() {
@@ -124,6 +135,16 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public int getY() {
         return decoratedFigure.getY();
+    }
+
+    @Override
+    public BufferedImage getImg() {
+        return decoratedFigure.getImg();
+    }
+
+    @Override
+    public void setImg(BufferedImage type) {
+        decoratedFigure.setImg(type);
     }
 
     @Override

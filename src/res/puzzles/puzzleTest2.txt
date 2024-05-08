@@ -1,0 +1,14 @@
+columns : 6
+rows : 7
+figures : 1
+win shape : O
+decorator figure 1 :UP:DOWN:LEFT:RIGHT:rotation:HORIZONTALE:VERTICAL
+sprites :I_R_UD
+--
+111D11
+111111
+111I11
+111111
+111111
+111111
+111111

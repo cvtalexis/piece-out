@@ -79,7 +79,6 @@ public class Game extends JFrame implements Runnable {
 
             // Affichage
             if (now - lastFrame >= timePerFrame) {
-
                 repaint(); // On met à jour l'affichage
                 lastFrame = now;
                 frame++;

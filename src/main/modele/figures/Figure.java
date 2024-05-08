@@ -4,6 +4,7 @@ import main.modele.figures.TranslationDecorator.*;
 
 import java.awt.*;
 import java.util.*;
+import java.awt.image.*;
 
 /**
  * Classe qui represente une figure
@@ -13,6 +14,7 @@ public class Figure extends FigureInterface {
     private int[][] shape; // forme de la piece
     private Color color; // couleur de la piece
     private int x, y;
+    private BufferedImage img;
 
     private int[][][] shapes;
     private int currentRotation;
@@ -73,11 +75,11 @@ public class Figure extends FigureInterface {
                 return new Figure(t);
             case "S":
                 int[][] s = { { 0, 1, 1 },
-                        { 1, 1, 0 } };
+                              { 1, 1, 0 } };
                 return new Figure(s);
             case "Z":
                 int[][] z = { { 1, 1, 0 },
-                        { 0, 1, 1 } };
+                              { 0, 1, 1 } };
                 return new Figure(z);
             case "J":
                 int[][] j = { { 0, 1 },
@@ -90,9 +92,10 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void initFiguresCoordinates(int x, int y) {
+    public void initFiguresCoordinates(int x, int y, int rotation) {
         Random rd = new Random();
-        shape = shapes[2];
+        shape = shapes[rotation];
+        currentRotation = rotation;
         this.x = x;
         this.y = y;
         color = colors[rd.nextInt(colors.length)];
@@ -129,6 +132,7 @@ public class Figure extends FigureInterface {
                 shape[ly][lx] != 0;
     }
 
+
     /************************************************************************** */
 
     /* Mouvements */
@@ -144,7 +148,17 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public void rotateInv() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
     public void reverseRotate() {
+        // Implémenté dans RotationDecorator
+    }
+
+    @Override
+    public void reverseRotateInv() {
         // Implémenté dans RotationDecorator
     }
 
@@ -207,6 +221,7 @@ public class Figure extends FigureInterface {
         Figure figureCopy = new Figure(this.shape);
         figureCopy.setX(this.x);
         figureCopy.setY(this.y);
+        figureCopy.setCurrentRotation(this.currentRotation);
         return figureCopy;
     }
 
@@ -253,6 +268,16 @@ public class Figure extends FigureInterface {
     @Override
     public void setY(int y) {
         this.y = y;
+    }
+
+    @Override
+    public BufferedImage getImg() {
+        return img;
+    }
+
+    @Override
+    public void setImg( BufferedImage img) {
+        this.img = img;
     }
 
 }

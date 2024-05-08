@@ -1,9 +1,18 @@
 columns : 6
 rows : 7
+
 figures : 2
-win shape : O
+
 decorator figure 1 :UP:DOWN:rotation
+figure 1 rotation : 0
+
 decorator figure 2 :UP:DOWN
+figure 2 rotation : 0
+
+win shape : O
+win shape rotation : 0
+
+sprites :I_R_UD:O_UD
 --
 000D00
 000100

@@ -1,8 +1,15 @@
 columns : 6
 rows : 7
+
 figures : 1
-win shape : T
+
 decorator figure 1 :rotation:UP:DOWN
+figure 1 rotation : 2
+
+win shape : T
+win shape rotation : 3
+
+sprites :T_R_UD
 --
 011100
 D11110

@@ -1,6 +1,6 @@
 package main.vue;
 
-import main.controleur.Controleur;
+import main.controleur.*;
 import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
@@ -10,6 +10,8 @@ import java.awt.*;
 import java.util.*;
 import javax.swing.*;
 import java.awt.event.*;
+import java.awt.image.*;
+
 
 public class Puzzle extends JPanel {
 
@@ -38,6 +40,11 @@ public class Puzzle extends JPanel {
 
     private boolean isCompleted = false;
 
+    private ImageManager tileManager;
+    private BufferedImage[] figuresImgTab;
+
+    private boolean flag = true;
+
     /**
      * Constructeur de la classe Puzzle.
      * Initialise un puzzle avec le jeu spécifié et le numéro de puzzle donné.
@@ -48,12 +55,15 @@ public class Puzzle extends JPanel {
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
         puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        // puzzleConfig = PATH + "puzzleTest.txt";
+        // puzzleConfig = PATH + "puzzle10.txt";
         init(puzzleConfig);
     }
 
     private void init(String config) {
         model = new Model(config);
+        tileManager = new ImageManager(model);
+
+        figuresImgTab = tileManager.getImgInPuzzleTab();
         puzzleTab = model.puzzleReader(puzzleConfig);
 
         int[] dimensions = model.getDimensions();
@@ -94,13 +104,11 @@ public class Puzzle extends JPanel {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                System.out.println("Mouse clicked");
                 int mouseX = e.getX();
                 int mouseY = e.getY();
 
                 for (int i = blocks.size() - 1; i >= 0; i--) {
                     FigureInterface fig = blocks.get(i);
-                    System.out.println("fig : " + fig.toString());
 
                     int x = fig.getX() * gridCellSize;
                     int y = fig.getY() * gridCellSize;
@@ -117,7 +125,7 @@ public class Puzzle extends JPanel {
                     if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                         selectFigure(i);
                         if (fig.getShape()[ly][lx] == 2) {
-                            controleur.rotateFigure();
+                            controleur.rotateFigure(1);
                             repaint();
                         }
                         break;
@@ -161,7 +169,10 @@ public class Puzzle extends JPanel {
                         break;
 
                     case KeyEvent.VK_R:
-                        controleur.rotateFigure();
+                        controleur.rotateFigure(1);
+                        break;
+                    case KeyEvent.VK_L:
+                        controleur.rotateFigure(2);
                         break;
                     case KeyEvent.VK_S:
                         controleur.symmetryFigure();
@@ -201,16 +212,20 @@ public class Puzzle extends JPanel {
      */
     public void initFiguresDecorators() { // ! PEUT ETRE A DEPLACER DANS MODEL ?
         ArrayList<String> decorators = model.getDecorators();
+        int[] rotations = model.getRotations();
+        int i = 0;
         for (Figure fig : figures) {
             FigureDecorator decoratedFigure = addDecoratorsToFigure(fig, decorators);
             blocks.add(decoratedFigure);
         }
 
         for (FigureInterface fig : blocks) {
-            int[] blockPosition = findBlockPosition();
+            int rotation = rotations[i];
+            int[] blockPosition = findBlockPosition(fig, rotation);
             int x = blockPosition[0];
             int y = blockPosition[1];
-            fig.initFiguresCoordinates(x, y);
+            fig.initFiguresCoordinates(x, y, rotation);
+            i++;
         }
     }
 
@@ -286,15 +301,28 @@ public class Puzzle extends JPanel {
      * Recherche une position valide pour placer une nouvelle figure dans le puzzle.
      * La position de la cellule trouvée est stockée dans un tableau d'entiers
      * 
-     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée [colonne, ligne].
+     * @return Un tableau d'entiers contenant les coordonnées de la position trouvée
+     *         [colonne, ligne].
      */
-    private int[] findBlockPosition() {
+    private int[] findBlockPosition(FigureInterface fig, int rotation) {
         int[] pos = new int[2];
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
 
                 if (puzzleTab[r][c] > 1 && puzzleTab[r][c] <= 9) {
-                    pos[0] = c; // colonne pour x
+                    // Ajuster la position de la figure pour qu'elle se positionne en fonction du
+                    // premier bloc supérieur gauche non vide de la figure
+                    int realC = c;
+                    if (fig.getShapes()[rotation][0][0] == 0) {
+                        for (int i = 0; i < fig.getShapes()[rotation][0].length; i++) {
+                            if (fig.getShapes()[rotation][0][i] == 0)
+                                realC -= 1;
+                            else
+                                break;
+                        }
+                    }
+
+                    pos[0] = realC; // colonne pour x
                     pos[1] = r; // ligne pour y
                     puzzleTab[r][c] = 1;
                     return pos;
@@ -302,17 +330,6 @@ public class Puzzle extends JPanel {
             }
         }
         return pos;
-    }
-
-    public boolean update() {
-        int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 6) {
-            isCompleted = false;
-            repaint();
-            System.out.println("complet");
-            return true;
-        }
-        return false;
     }
 
     /**
@@ -325,21 +342,15 @@ public class Puzzle extends JPanel {
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
                 color = arrierePlan[r][c];
-                /*
-                 * Ne pas dessiner les cases vides
-                 * if (color != null) {
-                 * int x = c * gridCellSize;
-                 * int y = r * gridCellSize;
-                 * drawGridSquare(g, color, x, y);
-                 * }
-                 */
-
                 int x = c * gridCellSize;
                 int y = r * gridCellSize;
                 if (puzzleTab[r][c] == 0) {
-                    drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    BufferedImage img = ImageManager.getBackgroundImg();
+                    // drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    g.drawImage(img, x, y, null);
                 }
-                if (puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
+
+                if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
             }
@@ -358,12 +369,22 @@ public class Puzzle extends JPanel {
     /**
      * Dessine toutes les figures dans le puzzle.
      *
-     * @param g 
+     * @param g
      */
     private void drawFigures(Graphics g) {
+        int i = 0;
         for (FigureInterface block2 : blocks) {
-            drawFigure(g, block2);
+           // drawFigure(g, block2);
+            if (flag) {
+                initFiguresImg(g, block2, i);
+
+            } else {
+                drawFigureImg(g, block2);
+            }
+
+            i++;
         }
+        flag = false;
     }
 
     /**
@@ -386,6 +407,23 @@ public class Puzzle extends JPanel {
                 }
             }
         }
+    }
+
+    private void initFiguresImg(Graphics g, FigureInterface block, int i) {
+        int x = block.getX() * gridCellSize, y = block.getY() * gridCellSize;
+        BufferedImage img = figuresImgTab[i];
+        block.setImg(img);
+        g.drawImage(img, x, y, null);
+        repaint();
+    }
+
+    private void drawFigureImg(Graphics g, FigureInterface f) {
+        BufferedImage img = f.getImg();
+        int x = f.getX() * gridCellSize;
+        int y = f.getY() * gridCellSize;
+        g.drawImage(img, x, y, null);
+        repaint();
+
     }
 
     /**
@@ -428,6 +466,17 @@ public class Puzzle extends JPanel {
         super.paintComponent(g);
         drawPuzzle(g);
         drawFigures(g);
+
+    }
+
+    public boolean update() {
+        int puzzleNumber = game.getPuzzleNumber();
+        if (isCompleted && puzzleNumber != 10) {
+            isCompleted = false;
+            repaint();
+            return true;
+        }
+        return false;
     }
 
     /* GETTERS SETTERS */
@@ -463,7 +512,7 @@ public class Puzzle extends JPanel {
     public FigureInterface getWinShape() {
         return winShape;
     }
-    
+
     public Controleur getControleur() {
         return controleur;
     }
@@ -471,7 +520,11 @@ public class Puzzle extends JPanel {
     public int[][] getPuzzleTab() {
         return puzzleTab;
     }
-    
+
+    public ImageManager getTileManager() {
+        return tileManager;
+    }
+
     public boolean isCompleted() {
         return isCompleted;
     }

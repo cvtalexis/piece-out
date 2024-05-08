@@ -17,14 +17,18 @@ import main.modele.figures.*;
  */
 public class Model {
     private Figure[] figures; // figures du puzzle
+    private String[] imagesKeys; // sprites des figures du puzzle
+
     // décorateurs de chaque figure du puzzle (dans l'ordre), séparés par un espace
     private ArrayList<String> decorators;
     private int[] dimensions; // dimensions du puzzle (largeur, hauteur, nombre de figures)
     private FigureInterface winShape;
+    private int[] rotations; // formes de rotation de chaque figure du puzzle, représentées par des entiers
 
     /**
      * Constructeur de la classe Model.
-     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier spécifié.
+     * Initialise le modèle en lisant la configuration du puzzle à partir du fichier
+     * spécifié.
      * 
      * @param puzzleConfig Le chemin vers le fichier de configuration du puzzle.
      */
@@ -33,6 +37,7 @@ public class Model {
         dimensions = puzzleDimensions(puzzleConfig);
         int nbFig = dimensions[2];
         figures = new Figure[nbFig];
+        fillSpriteTab(puzzleConfig, nbFig);
     }
 
     /**
@@ -54,31 +59,44 @@ public class Model {
             while (sc.hasNextLine()) {
                 String line = sc.nextLine();
 
-                if (line.contains("columns")) { // récupérer le nombre de colonnes
+                if (line.startsWith("columns")) { // récupérer le nombre de colonnes
                     int largeur = Integer.parseInt(line.split(":")[1].trim());
                     dimension[0] = largeur;
 
-                } else if (line.contains("rows")) { // récupérer le nombre de lignes
+                } else if (line.startsWith("rows")) { // récupérer le nombre de lignes
                     int hauteur = Integer.parseInt(line.split(":")[1].trim());
                     dimension[1] = hauteur;
 
-                } else if (line.contains("figures")) { // récupérer le nombre de figures
+                } else if (line.startsWith("figures")) { // récupérer le nombre de figures
                     int nbFigures = Integer.parseInt(line.split(":")[1].trim());
                     dimension[2] = nbFigures;
+                    rotations = new int[nbFigures];
 
-                } else if (line.contains("win shape")) { // récupérer la forme gagnante
+                } else if (line.startsWith("win shape rotation")) { // récupérer la forme de rotation de la forme
+                                                                    // gagnante
+                    int winRotation = Integer.parseInt(line.split(":")[1].trim());
+                    winShape.setCurrentRotation(winRotation);
+                    winShape.setShape(winShape.getShapes()[winRotation]);
+
+                } else if (line.startsWith("win shape")) { // récupérer la forme gagnante
                     String[] parts = line.split(":");
                     String shape = parts[1].trim();
                     winShape = Figure.createFigure(shape);
 
-                } else if (line.contains("decorator figure " + index)) { // récupérer les décorateurs de chaque figure
+                } else if (line.startsWith("decorator figure " + index)) { // récupérer les décorateurs de chaque figure
                     String[] parts = line.split(":");
                     String[] decos = Arrays.copyOfRange(parts, 1, parts.length);
                     Collections.addAll(decorators, decos);
                     decorators.add(" "); // Pour ajouter un espace entre les décorateurs
                     index++;
 
-                } else if (line.contains("--")) {
+                } else if (line.startsWith("figure ") && line.contains(" rotation")) { // récupérer la forme de rotation
+                                                                                       // de chaque figure
+                    int figIndex = Integer.parseInt(line.split(" ")[1]) - 1;
+                    int rotation = Integer.parseInt(line.split(":")[1].trim());
+                    rotations[figIndex] = rotation;
+
+                } else if (line.startsWith("--")) {
                     break;
                 }
             }
@@ -87,6 +105,32 @@ public class Model {
             e.printStackTrace();
         }
         return dimension;
+    }
+
+    private void fillSpriteTab(String puzzleConfig, int taille) {
+        imagesKeys = new String[taille];
+        File file = new File(puzzleConfig);
+
+        try (Scanner sc = new Scanner(file)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine();
+                if (line.contains("sprites")) {
+                    String[] parts = line.split(":");
+                    if (taille == 1) {
+                        imagesKeys[0] = parts[1];
+                    } else {
+                        imagesKeys = Arrays.copyOfRange(parts, 1, parts.length);
+                    }
+                } else if (line.contains("--")) {
+                    break;
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Fichier introuvable");
+            e.printStackTrace();
+        }
+
     }
 
     /**
@@ -168,43 +212,9 @@ public class Model {
         }
     }
 
-    /*
-     * TESTS
-     * public static void main(String[] args) {
-     * int x = 4;
-     * Model m = new Model("src/res/puzzles/puzzle" + x + ".txt");
-     * System.out.println("Largeur: " + m.dimensions[0] + " Hauteur: " +
-     * m.dimensions[1]);
-     * System.out.println("Nombre de figures: " + m.dimensions[2] + "\n");
-     * 
-     * int[][] p = m.puzzleReader("src/res/puzzles/puzzle" + x + ".txt");
-     * for (int i = 0; i < p.length; i++) {
-     * for (int j = 0; j < p[0].length; j++) {
-     * System.out.print(p[i][j]);
-     * }
-     * System.out.println();
-     * }
-     * System.out.println();
-     * 
-     * for (Figure f : m.figures) {
-     * System.out.println(f.toString());
-     * }
-     * System.out.println();
-     * 
-     * 
-     * while (!m.decorators.isEmpty()) {
-     * String d = m.decorators.remove(0);
-     * System.out.print(d + " ");
-     * System.out.print("size : " + m.decorators.size() + " ");
-     * if (d.equals(" ")) {
-     * 
-     * System.out.println("espace");
-     * break;
-     * }
-     * 
-     * }
-     * }
-     */
+    public int[] getRotations() {
+        return rotations;
+    }
 
     public Figure[] getFigures() {
         return figures;
@@ -220,6 +230,10 @@ public class Model {
 
     public FigureInterface getWinShape() {
         return winShape;
+    }
+
+    public String[] getImagesKeys() {
+        return imagesKeys;
     }
 
 }
