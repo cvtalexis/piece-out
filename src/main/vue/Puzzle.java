@@ -5,13 +5,13 @@ import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
-import main.modele.outils.ImgEdit;
 
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.image.*;
+
 
 public class Puzzle extends JPanel {
 
@@ -55,8 +55,7 @@ public class Puzzle extends JPanel {
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
         puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-       // puzzleConfig = PATH + "puzzle3.txt";
-        // puzzleConfig = PATH + "puzzleTest2.txt";
+        // puzzleConfig = PATH + "puzzle10.txt";
         init(puzzleConfig);
     }
 
@@ -201,7 +200,6 @@ public class Puzzle extends JPanel {
         if (i >= 0 && i < blocks.size()) {
             block = blocks.get(i);
             System.out.println("Selected block : " + block.toString());
-            System.out.println("Image de block : " + block.getImg());
         }
     }
 
@@ -334,17 +332,6 @@ public class Puzzle extends JPanel {
         return pos;
     }
 
-    public boolean update() {
-        int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 10) {
-            isCompleted = false;
-            repaint();
-            System.out.println("complet");
-            return true;
-        }
-        return false;
-    }
-
     /**
      * Dessine le puzzle du jeu.
      * 
@@ -355,23 +342,18 @@ public class Puzzle extends JPanel {
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
                 color = arrierePlan[r][c];
-                /*
-                 * Ne pas dessiner les cases vides
-                 * if (color != null) {
-                 * int x = c * gridCellSize;
-                 * int y = r * gridCellSize;
-                 * drawGridSquare(g, color, x, y);
-                 * }
-                 */
-
                 int x = c * gridCellSize;
                 int y = r * gridCellSize;
                 if (puzzleTab[r][c] == 0) {
-                    drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    BufferedImage img = ImageManager.getBackgroundImg();
+                    // drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    g.drawImage(img, x, y, null);
                 }
-                if (puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
+
+                if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
+
             }
         }
         for (int r = 0; r < gridRows; r++) {
@@ -393,7 +375,7 @@ public class Puzzle extends JPanel {
     private void drawFigures(Graphics g) {
         int i = 0;
         for (FigureInterface block2 : blocks) {
-            drawFigure(g, block2);
+           // drawFigure(g, block2);
             if (flag) {
                 initFiguresImg(g, block2, i);
 
@@ -488,6 +470,16 @@ public class Puzzle extends JPanel {
 
     }
 
+    public boolean update() {
+        int puzzleNumber = game.getPuzzleNumber();
+        if (isCompleted && puzzleNumber != 10) {
+            isCompleted = false;
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
     /* GETTERS SETTERS */
 
     public FigureInterface getBlock() {
@@ -529,7 +521,7 @@ public class Puzzle extends JPanel {
     public int[][] getPuzzleTab() {
         return puzzleTab;
     }
-    
+
     public ImageManager getTileManager() {
         return tileManager;
     }

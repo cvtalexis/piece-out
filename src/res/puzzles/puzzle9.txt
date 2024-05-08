@@ -1,10 +1,15 @@
 columns : 6
 rows : 5
+
 figures : 1
-win shape : I
-win shape rotation : 1
+
 decorator figure 1 :rotation:LEFT:RIGHT
 figure 1 rotation : 1
+
+win shape : I
+win shape rotation : 1
+
+sprites :I_R_LR
 --
 010100
 111110

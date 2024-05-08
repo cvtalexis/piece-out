@@ -75,11 +75,11 @@ public class Figure extends FigureInterface {
                 return new Figure(t);
             case "S":
                 int[][] s = { { 0, 1, 1 },
-                        { 1, 1, 0 } };
+                              { 1, 1, 0 } };
                 return new Figure(s);
             case "Z":
                 int[][] z = { { 1, 1, 0 },
-                        { 0, 1, 1 } };
+                              { 0, 1, 1 } };
                 return new Figure(z);
             case "J":
                 int[][] j = { { 0, 1 },

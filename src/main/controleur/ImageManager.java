@@ -1,26 +1,22 @@
 package main.controleur;
 
 import main.modele.*;
-import main.modele.outils.ImgEdit;
-import main.modele.figures.*;
 
 import java.io.*;
 import java.util.*;
+import java.awt.geom.*;
+import java.awt.Graphics2D;
 import javax.imageio.ImageIO;
-
 import java.awt.image.BufferedImage;
 
 public class ImageManager {
 
-    private BufferedImage spriteSheet;
-
     private Model model;
-
-    protected HashMap<String, BufferedImage> figuresImg = new HashMap<>();
-    protected BufferedImage[] iRotationsImgs = new BufferedImage[2];
-
     private String[] imgInPuzzleKeys;
+    private BufferedImage spriteSheet;
     private BufferedImage[] imgInPuzzleTab;
+    protected BufferedImage[] iRotationsImgs = new BufferedImage[2];
+    protected HashMap<String, BufferedImage> figuresImg = new HashMap<>();
 
     public ImageManager(Model model) {
         this.model = model;
@@ -39,7 +35,6 @@ public class ImageManager {
                 imgInPuzzleTab[i] = img;
             }
         }
-
     }
 
     private void createTiles() {
@@ -73,13 +68,62 @@ public class ImageManager {
         // L rotation
         sprite = getSprite(1, 2, 150, 100, 100, 350);
         figuresImg.put(Tiles.L_R, sprite);
-        sprite = getSprite(1, 6, 100, 150, 150, 100);
+
+        sprite = getSprite(1, 1, 100, 150, 250, 800);
         figuresImg.put(Tiles.L_R_UD, sprite);
+        sprite = getSprite(1, 1, 150, 100, 100, 850);
+        figuresImg.put(Tiles.L_R_LR, sprite);
+
+        sprite = getSprite(0, 1, 100, 150, 100, 1850);
+        figuresImg.put(Tiles.Z_LR, sprite);
 
     }
 
+    public static BufferedImage rotateImg(BufferedImage img, int angle) {
+        int w = img.getWidth();
+        int h = img.getHeight();
+
+        // Calculer les dimensions de la nouvelle image après rotation sans déformation
+        double sin = Math.abs(Math.sin(Math.toRadians(angle)));
+        double cos = Math.abs(Math.cos(Math.toRadians(angle)));
+        int newW = (int) Math.floor(w * cos + h * sin);
+        int newH = (int) Math.floor(h * cos + w * sin);
+
+        // Créer une nouvelle image pour stocker l'image tournée
+        BufferedImage newImg = new BufferedImage(newW, newH, img.getType());
+        Graphics2D g2D = newImg.createGraphics();
+
+        // Créer une transformation d'affinité pour effectuer la rotation
+        AffineTransform at = new AffineTransform();
+        at.translate((newW - w) / 2, (newH - h) / 2); // Déplacer l'image au centre
+        at.rotate(Math.toRadians(angle), w / 2.0, h / 2.0); // Tourner l'image autour de son centre
+
+        // Appliquer la transformation à l'image
+        g2D.setTransform(at);
+        g2D.drawImage(img, 0, 0, null);
+        g2D.dispose();
+
+        return newImg;
+    }
+
     public static BufferedImage getSpriteSheet() {
-        String imgPath = "src/res/figuresSprites/figuresSheet.png";
+        String imgPath = "src/res/figuresSprites/figuresSheet2.png";
+        BufferedImage img = null;
+        try {
+            File file = new File(imgPath);
+            if (file.exists()) {
+                img = ImageIO.read(file);
+            } else {
+                System.out.println("File not found");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return img;
+    }
+
+    public static BufferedImage getBackgroundImg() {
+        String imgPath = "src/res/figuresSprites/background.png";
         BufferedImage img = null;
         try {
             File file = new File(imgPath);
@@ -123,6 +167,9 @@ public class ImageManager {
 
         public static final String L_R = "L_R";
         public static final String L_R_UD = "L_R_UD";
+        public static final String L_R_LR = "L_R_LR";
+
+        public static final String Z_LR = "Z_LR";
     }
 
 }
