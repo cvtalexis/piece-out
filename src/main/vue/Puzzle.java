@@ -353,7 +353,6 @@ public class Puzzle extends JPanel {
                 if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
-
             }
         }
         for (int r = 0; r < gridRows; r++) {

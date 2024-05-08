@@ -105,3 +105,10 @@ gauche : q
 droite : d 
 undo : a
 redo : e
+
+Alexis :
+
+- Ajout de la rotation centrée sur les figures L, J et T grâce à l'ajout d'un point de centre de rotation sur ces figures et grâce à l'ajustement de la position des figures après une rotation
+- Réglage de la dimension de la fenêtre, qui prend désormais la taille de la zone de jeu de chaque puzzle, la fenêtre est désormais centrée (elle se positionne au centre de l'écran) et elle se centre à chaque fois qu'on passe à un nouveau puzzle
+- Réglage d'un bug où la winZone ne s'affichait parfois pas entièrement
+- Réglage d'un bug où les contrôles claviers ne chargaient pas lorsqu'on passait à un nouveau puzzle
