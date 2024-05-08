@@ -29,7 +29,7 @@ public class PuzzleLoader extends JPanel {
                 }  else if (puzzle[i][j] == '4') {
                     g.setColor(Color.MAGENTA);
 
-                 } else  if (puzzle[i][j] == 'x'){
+                } else  if (puzzle[i][j] == 'x'){
                     g.setColor(Color.PINK);
                 } else {
                     g.setColor(Color.CYAN);
@@ -60,4 +60,5 @@ public class PuzzleLoader extends JPanel {
         return puzzle;
     }
 }
+
 

@@ -2,138 +2,75 @@ package main.vue;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.IOException;
-import java.util.Objects;
 
+public class Game extends JFrame {
+    public JFrame window = new JFrame();
+    private JPanel cardPanel;
+    private CardLayout cardLayout;
 
+    private PuzzlesScreen puzzlesScreen;
 
-public class Game extends JFrame implements Runnable {
-
-    public static  JFrame window = new JFrame();
-    public GameScreen gameScreen = new GameScreen(this);
-    private Thread gameThread;
-
-    private final double fps = 120.0; // Frame per second
-    private final double ups = 60.0; // Update per second
-
-    /**
-     * Constructeur de la classe {@code Game}.
-     */
+    public static String actuel = "Game";
+    public static String precedent = "";
     public Game() {
-
-        window.setDefaultCloseOperation(EXIT_ON_CLOSE);
-        window.setLocationRelativeTo(null);
+        window.setTitle("PIECE-OUT");
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        window.setPreferredSize(new Dimension(1060,600));
         window.setResizable(false);
-        window.setTitle("Piece Out");
-        window.add(gameScreen);
-        window.setVisible(true);
+        window.setLocationRelativeTo(null);
+
+        // Création du conteneur principal avec CardLayout
+        cardLayout = new CardLayout();
+        cardPanel = new JPanel(cardLayout);
+
+        // Création du conteneur principal
+        JPanel container = new JPanel(new BorderLayout());
+
+        // Création du menu et de l'écran de jeu
+        Menu menu = new Menu(this);
+        GameScreen gameScreen = new GameScreen();
+        puzzlesScreen = PuzzlesScreen.getInstance();
+
+        // Ajout du menu à gauche et de l'écran de jeu à droite
+        container.add(menu, BorderLayout.WEST);
+        container.add(cardPanel, BorderLayout.CENTER);
+
+        // Ajout des panneaux au conteneur principal avec des noms uniques
+        cardPanel.add(gameScreen, "Game");
+        cardPanel.add(puzzlesScreen, "Puzzles");
+
+        // Ajout du conteneur principal à la fenêtre
+        window.getContentPane().add(container);
+
         window.pack();
+        window.setVisible(true);
     }
 
-
-
- public void start() {
-        gameThread = new Thread(this);
-        gameThread.start();
+    // Méthode pour passer du GameScreen au PuzzlesScreen
+    public void showPuzzlesScreen() {
+        precedent = actuel;
+        cardLayout.show(cardPanel, "Puzzles");
+        actuel = "Puzzles";
     }
 
-
-    @Override
-    public void run() {
-        double timePerFrame = 1_000_000_000 / fps; // temps en nanosecondes entre chaque frame
-        double timePerUpdate = 1_000_000_000 / ups; // temps en nanosecondes entre chaque update
-
-        long lastFrame = System.nanoTime(); // Temps de la dernière frame
-        long lastUpdate = lastFrame; // Temps de la dernière update
-        long lastTimeCheck = System.currentTimeMillis(); // Temps de la dernière vérification du temps
-
-        int frame = 0;
-        int update = 0;
-
-        long now;
-
-        while (true) {
-
-            now = System.nanoTime();
-
-            // Affichage
-            if (now - lastFrame >= timePerFrame) {
-                repaint(); // On met à jour l'affichage
-                lastFrame = now;
-                frame++;
-            }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            // Mise à jour
-            if (now - lastUpdate > timePerUpdate) {
-                // TODO : Faire une méthode updateGame
-                lastUpdate = now;
-                update++;
-            }
-            // Vérification des temps
-            if (System.currentTimeMillis() - lastTimeCheck > 1_000) {
-                lastTimeCheck = System.currentTimeMillis();
-                System.out.println("FPS: " + frame + " UPS: " + update);
-                frame = 0;
-                update = 0;
-            }
-        }
+    public void showGrid(JPanel g) {
+        cardPanel.add(g,"g");
+        precedent = actuel;
+        cardLayout.show(cardPanel,"g");
+        actuel = "g";
     }
+
+    // Méthode pour revenir au panneau précédent
+    public void showPreviousPanel() {
+        String tmp = precedent;
+        precedent = actuel;
+        cardLayout.show(cardPanel, tmp);
+        actuel = tmp;
+    }
+
 
     public static void main(String[] args) {
-
-        Game game = new Game();
-        game.start();
+        SwingUtilities.invokeLater(Game::new);
     }
 
 
