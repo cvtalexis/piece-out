@@ -1,7 +1,7 @@
 package main.controleur;
 
 import main.vue.*;
-
+import main.vue.scenes.Puzzle;
 import main.modele.figures.*;
 import javax.swing.undo.UndoManager;
 import javax.swing.undo.AbstractUndoableEdit;
@@ -17,7 +17,6 @@ import java.awt.image.*;
  */
 public class Controleur {
     private Puzzle puzzle;
-    private GameScreen gameScreen;
     private UndoManager undoManager = new UndoManager();
 
     /**
@@ -27,7 +26,6 @@ public class Controleur {
      */
     public Controleur(Puzzle puzzle) {
         this.puzzle = puzzle;
-        this.gameScreen = null;
     }
 
     /** DEPLACEMENT **/
@@ -61,12 +59,12 @@ public class Controleur {
 
         if (!checkCollision(figure, dx, dy)) {
             figure.move(direction);
+            puzzle.getGame().getGameScreen().repaint();
+            puzzle.addMove();
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
-            puzzle.repaint();
 
             if (figure.checkWin(puzzle.getWinShape())) {
                 figure.setColor(Color.green);
-                puzzle.repaint();
                 puzzle.setCompleted(true);
             }
         }
@@ -168,11 +166,15 @@ public class Controleur {
         if (!checkRotationCollision(figure, i)) {
             if (i == 1) {
                 figure.rotate();
+                puzzle.addMove();
+
                 BufferedImage img = figure.getImg();
                 img = ImageManager.rotateImg(img, 90);
                 figure.setImg(img);
             } else {
                 figure.rotateInv();
+                puzzle.addMove();
+
                 BufferedImage img = figure.getImg();
                 img = ImageManager.rotateImg(img, 270);
                 figure.setImg(img);
@@ -181,11 +183,9 @@ public class Controleur {
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
-            puzzle.repaint();
 
             if (figure.checkWin(puzzle.getWinShape())) {
                 figure.setColor(Color.green);
-                puzzle.repaint();
                 puzzle.setCompleted(true);
 
             }
@@ -296,12 +296,11 @@ public class Controleur {
         FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
         if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
+            puzzle.addMove();
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
-            puzzle.repaint();
         }
         if (figure.checkWin(puzzle.getWinShape())) {
             figure.setColor(Color.green);
-            puzzle.repaint();
             puzzle.setCompleted(true);
 
         }
@@ -353,7 +352,6 @@ public class Controleur {
             }
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
-            puzzle.repaint();
         }
 
     }

@@ -2,30 +2,50 @@ package main.vue;
 
 import javax.swing.*;
 
-public class Game extends JFrame implements Runnable {
+import main.vue.scenes.*;
+import main.vue.utils.SoundPlayer;
 
-    private GameScreen gameScreen;
+public class Game extends JFrame implements Runnable {
     private Thread gameThread;
+    
+    private final double fps = 120.0; // Frame per second
+    private final double ups = 60.0; // Update per second
+
+    // classes
+    private Menu menu;
     private Puzzle puzzle;
+    private Render render;
+    private Account account;
+    private Settings settings;
+    private Creating creating;
+    private GameScreen gameScreen;
 
     private int puzzleNumber = 1;
 
-    private final double fps = 120.0; // Frame per second
-    private final double ups = 60.0; // Update per second
 
     /**
      * Constructeur de la classe {@code Game}.
      */
     public Game() {
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        initClasses();
+
         setTitle("Piece Out");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        add(gameScreen);
+        pack();
+        setVisible(true);
+    }
+
+    private void initClasses() {
+        menu = new Menu();
+        account = new Account();
         gameScreen = new GameScreen(this);
         puzzle = new Puzzle(this, puzzleNumber);
-
-        add(puzzle);
-        pack();
-        setLocationRelativeTo(null);
-        setVisible(true);
+        render = new Render(this);
+        creating = new Creating();
+        settings = new Settings();
     }
 
     /**
@@ -36,19 +56,35 @@ public class Game extends JFrame implements Runnable {
         gameThread.start();
     }
 
+    public void updateGame(){
+        switch (GameState.getCurrentState()) {
+            case MENU:
+                break;
+            case ACCOUNT:
+                break;
+            case PUZZLE:
+                update();
+                puzzle.update();
+                break;
+            case CREATE:
+                creating.update();
+                break;
+            case SETTINGS:
+                break;
+            default:
+                break;
+        }
+    }
+
     /**
      * Met à jour le puzzle en vérifiant s'il y a des mises à jour disponibles.
      */
     public void update() {
         if (puzzle.update()) {
             puzzleNumber++;
-            remove(puzzle);
             puzzle = new Puzzle(this, puzzleNumber);
-            add(puzzle);
-            pack();
             puzzle.initFiguresDecorators();
-            puzzle.requestFocusInWindow();
-            setLocationRelativeTo(null);
+            repaint();
         }
     }
 
@@ -86,8 +122,8 @@ public class Game extends JFrame implements Runnable {
 
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
-                // TODO : Faire une méthode updateGame
-                update();
+                updateGame();
+                repaint();
                 lastUpdate = now;
                 update++;
             }
@@ -103,6 +139,7 @@ public class Game extends JFrame implements Runnable {
 
     public static void main(String[] args) {
         Game game = new Game(); // test
+        game.gameScreen.initInputs();
         game.start();
     }
 
@@ -113,5 +150,30 @@ public class Game extends JFrame implements Runnable {
     public Puzzle getPuzzle() {
         return puzzle;
     }
+
+    public Menu getMenu() {
+        return menu;
+    }
+
+    public Render getRender() {
+        return render;
+    }
+
+    public Creating getCreating() {
+        return creating;
+    }
+
+    public GameScreen getGameScreen() {
+        return gameScreen;
+    }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public Settings getSettings() {
+        return settings;
+    }
+
 
 }

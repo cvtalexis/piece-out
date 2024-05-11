@@ -1,26 +1,27 @@
-package main.vue;
+package main.vue.scenes;
 
 import main.controleur.*;
 import main.modele.Model;
 import main.modele.figures.*;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
+import main.vue.Game;
+import main.vue.utils.ActionBar;
+import main.vue.utils.SoundPlayer;
 
 import java.awt.*;
 import java.util.*;
-import javax.swing.*;
 import java.awt.event.*;
 import java.awt.image.*;
+import javax.swing.*;
 
-
-public class Puzzle extends JPanel {
-
-    private static final String PATH = "src/res/puzzles/"; // ! METTRE build/res/puzzles si on utilise exe.sh
-    private String puzzleConfig;
+public class Puzzle implements ScenesMethods {
+    private static final String PATH = "src/res/puzzles/";
     private static final int WIDTH = 300; // largeur de la fenêtre
 
     private Game game;
     private Model model;
+    private ActionBar actionBar;
     private Controleur controleur;
 
     // attributs concernant le puzzle
@@ -31,19 +32,21 @@ public class Puzzle extends JPanel {
     private int gridCellSize;
 
     // attributs concernant les figures
-    private FigureInterface block;
     private Figure[] figures;
-    private ArrayList<FigureInterface> blocks;
+    private FigureInterface block;
     private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
-
-    private Color[][] arrierePlan;
-
-    private boolean isCompleted = false;
-
-    private ImageManager tileManager;
-    private BufferedImage[] figuresImgTab;
+    private ArrayList<FigureInterface> blocks;
 
     private boolean flag = true;
+    private Color[][] arrierePlan;
+    private boolean isCompleted = false;
+    private BufferedImage[] figuresImgTab;
+
+    private long time;
+    private int moveCount;
+
+    private int puzzleX, puzzleY; // decalage pour centrer
+    private boolean isKeyboardBlocked = false;
 
     /**
      * Constructeur de la classe Puzzle.
@@ -54,17 +57,19 @@ public class Puzzle extends JPanel {
      */
     public Puzzle(Game game, int puzzleNumber) {
         this.game = game;
-        puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
+        String puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
         // puzzleConfig = PATH + "puzzle10.txt";
         init(puzzleConfig);
+        time = System.currentTimeMillis();
+
     }
 
     private void init(String config) {
+        actionBar = new ActionBar(0, 650, 650, 150, this);
         model = new Model(config);
-        tileManager = new ImageManager(model);
-
-        figuresImgTab = tileManager.getImgInPuzzleTab();
-        puzzleTab = model.puzzleReader(puzzleConfig);
+        ImageManager imgManager = new ImageManager(model);
+        figuresImgTab = imgManager.getImgInPuzzleTab();
+        puzzleTab = model.puzzleReader(config);
 
         int[] dimensions = model.getDimensions();
         gridColumns = dimensions[0];
@@ -73,134 +78,42 @@ public class Puzzle extends JPanel {
 
         controleur = new Controleur(this);
 
-        initPanel();
-
         // initialisation des attributs concernants les figures
         arrierePlan = new Color[gridRows][gridColumns];
         figures = model.getFigures();
         blocks = new ArrayList<>();
         winShape = model.getWinShape();
 
-        initControls();
+        int puzzleHeight = gridRows * gridCellSize; // Hauteur totale du puzzle
+        puzzleX = (650 - WIDTH) / 2; // Coordonnée x pour le puzzle
+        puzzleY = (650 - puzzleHeight) / 2; // Coordonnée y pour le puzzle
 
     }
 
-    private void initPanel() {
-        int height = gridRows * gridCellSize;
-        setBounds(100, 100, WIDTH, height);
-        setBorder(BorderFactory.createLineBorder(Color.BLACK));
-        Dimension size = new Dimension(WIDTH, height);
-        setPreferredSize(size);
+    @Override
+    public void render(Graphics g) {
+
+        // Calcul des coordonnées pour centrer le puzzle
+        drawPuzzle(g);
+        drawFigures(g);
+        actionBar.draw(g);
     }
 
-    private void initControls() {
-        initKeyboardListener();
-        initMouseListener();
-        setFocusable(true);
-        requestFocusInWindow();
-    }
-
-    private void initMouseListener() {
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int mouseX = e.getX();
-                int mouseY = e.getY();
-
-                for (int i = blocks.size() - 1; i >= 0; i--) {
-                    FigureInterface fig = blocks.get(i);
-
-                    int x = fig.getX() * gridCellSize;
-                    int y = fig.getY() * gridCellSize;
-
-                    // Convertir les coordonnées du clic en coordonnées locales de la figure
-                    int localX = mouseX - x;
-                    int localY = mouseY - y;
-
-                    int w = fig.getWidth() * gridCellSize;
-                    int h = fig.getHeigth() * gridCellSize;
-                    int ly = localY / gridCellSize;
-                    int lx = localX / gridCellSize;
-
-                    if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
-                        selectFigure(i);
-                        if (fig.getShape()[ly][lx] == 2) {
-                            controleur.rotateFigure(1);
-                            repaint();
-                        }
-                        break;
-                    }
-                }
+    public boolean update() {
+        int puzzleNumber = game.getPuzzleNumber();
+        if (isCompleted && puzzleNumber != 10) {
+            SoundPlayer.playAudio("win.wav");
+            isCompleted = false;
+            isKeyboardBlocked = true;
+            try {
+                Thread.sleep(3000); // Pause de 3 secondes
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
-        });
-    }
-
-    private void initKeyboardListener() {
-        addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                switch (e.getKeyCode()) {
-                    case KeyEvent.VK_LEFT:
-                        controleur.move(Direction.LEFT);
-                        break;
-                    case KeyEvent.VK_Q:
-                        controleur.move(Direction.LEFT);
-                        break;
-
-                    case KeyEvent.VK_RIGHT:
-                        controleur.move(Direction.RIGHT);
-                        break;
-                    case KeyEvent.VK_D:
-                        controleur.move(Direction.RIGHT);
-                        break;
-
-                    case KeyEvent.VK_DOWN:
-                        controleur.move(Direction.DOWN);
-                        break;
-                    case KeyEvent.VK_X:
-                        controleur.move(Direction.DOWN);
-                        break;
-
-                    case KeyEvent.VK_UP:
-                        controleur.move(Direction.UP);
-                        break;
-                    case KeyEvent.VK_Z:
-                        controleur.move(Direction.UP);
-                        break;
-
-                    case KeyEvent.VK_R:
-                        controleur.rotateFigure(1);
-                        break;
-                    case KeyEvent.VK_L:
-                        controleur.rotateFigure(2);
-                        break;
-                    case KeyEvent.VK_S:
-                        controleur.symmetryFigure();
-                        break;
-                    case KeyEvent.VK_E:
-                        controleur.redo();
-                        break;
-                    case KeyEvent.VK_A:
-                        controleur.undo();
-                        break;
-
-                    default:
-                        break;
-                }
-            }
-        });
-    }
-
-    /**
-     * Sélectionne une figure à partir de son index.
-     *
-     * @param i l'index de la figure à sélectionner
-     */
-    private void selectFigure(int i) {
-        if (i >= 0 && i < blocks.size()) {
-            block = blocks.get(i);
-            System.out.println("Selected block : " + block.toString());
+            isKeyboardBlocked = false;
+            return true;
         }
+        return false;
     }
 
     /**
@@ -210,7 +123,7 @@ public class Puzzle extends JPanel {
      * initialisées.
      * Ces coordonnées sont utilisées pour positionner chaque bloc dans le puzzle.
      */
-    public void initFiguresDecorators() { // ! PEUT ETRE A DEPLACER DANS MODEL ?
+    public void initFiguresDecorators() {
         ArrayList<String> decorators = model.getDecorators();
         int[] rotations = model.getRotations();
         int i = 0;
@@ -321,7 +234,6 @@ public class Puzzle extends JPanel {
                                 break;
                         }
                     }
-
                     pos[0] = realC; // colonne pour x
                     pos[1] = r; // ligne pour y
                     puzzleTab[r][c] = 1;
@@ -342,11 +254,11 @@ public class Puzzle extends JPanel {
         for (int r = 0; r < gridRows; r++) {
             for (int c = 0; c < gridColumns; c++) {
                 color = arrierePlan[r][c];
-                int x = c * gridCellSize;
-                int y = r * gridCellSize;
+                int x = c * gridCellSize + puzzleX;
+                int y = r * gridCellSize + puzzleY;
                 if (puzzleTab[r][c] == 0) {
                     BufferedImage img = ImageManager.getBackgroundImg();
-                    // drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    drawGridSquare(g, Color.DARK_GRAY, x, y);
                     g.drawImage(img, x, y, null);
                 }
 
@@ -362,6 +274,7 @@ public class Puzzle extends JPanel {
                     color = arrierePlan[r][c];
                     drawWinZone(g, c, r);
                 }
+
             }
         }
     }
@@ -374,7 +287,7 @@ public class Puzzle extends JPanel {
     private void drawFigures(Graphics g) {
         int i = 0;
         for (FigureInterface block2 : blocks) {
-           // drawFigure(g, block2);
+            // drawFigure(g, block2);
             if (flag) {
                 initFiguresImg(g, block2, i);
 
@@ -401,8 +314,8 @@ public class Puzzle extends JPanel {
         for (int row = 0; row < h; row++) {
             for (int col = 0; col < w; col++) {
                 if (shape[row][col] != 0) {
-                    int x = (block.getX() + col) * gridCellSize;
-                    int y = (block.getY() + row) * gridCellSize;
+                    int x = (block.getX() + col) * gridCellSize + puzzleX;
+                    int y = (block.getY() + row) * gridCellSize + puzzleY;
                     drawGridSquare(g, c, x, y);
                 }
             }
@@ -410,19 +323,17 @@ public class Puzzle extends JPanel {
     }
 
     private void initFiguresImg(Graphics g, FigureInterface block, int i) {
-        int x = block.getX() * gridCellSize, y = block.getY() * gridCellSize;
+        int x = block.getX() * gridCellSize + puzzleX, y = block.getY() * gridCellSize + puzzleY;
         BufferedImage img = figuresImgTab[i];
         block.setImg(img);
         g.drawImage(img, x, y, null);
-        repaint();
     }
 
     private void drawFigureImg(Graphics g, FigureInterface f) {
         BufferedImage img = f.getImg();
-        int x = f.getX() * gridCellSize;
-        int y = f.getY() * gridCellSize;
+        int x = f.getX() * gridCellSize + puzzleX;
+        int y = f.getY() * gridCellSize + puzzleY;
         g.drawImage(img, x, y, null);
-        repaint();
 
     }
 
@@ -440,8 +351,8 @@ public class Puzzle extends JPanel {
         for (int r = 0; r < h; r++) {
             for (int c = 0; c < w; c++) {
                 if (winShape.getShape()[r][c] != 0) {
-                    int x2 = (x + c) * gridCellSize;
-                    int y2 = (y + r) * gridCellSize;
+                    int x2 = (x + c) * gridCellSize + puzzleX;
+                    int y2 = (y + r) * gridCellSize + puzzleY;
                     g.setColor(Color.red);
                     g.fillRect(x2, y2, gridCellSize, gridCellSize);
                     g.drawRect(x2, y2, gridCellSize, gridCellSize);
@@ -461,22 +372,138 @@ public class Puzzle extends JPanel {
         g.drawRect(x, y, gridCellSize, gridCellSize);
     }
 
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        drawPuzzle(g);
-        drawFigures(g);
-
+    public void addMove() {
+        moveCount++;
     }
 
-    public boolean update() {
-        int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 10) {
-            isCompleted = false;
-            repaint();
-            return true;
+    @Override
+    public void mouseClicked(int x, int y) {
+        if (y >= 650) {
+            actionBar.mouseClicked(x, y);
+        } else {
+            int mouseX = x;
+            int mouseY = y;
+            for (int i = blocks.size() - 1; i >= 0; i--) {
+                FigureInterface fig = blocks.get(i);
+
+                int x2 = fig.getX() * gridCellSize + puzzleX;
+                int y2 = fig.getY() * gridCellSize + puzzleY;
+
+                // Convertir les coordonnées du clic en coordonnées locales de la figure
+                int localX = mouseX - x2;
+                int localY = mouseY - y2;
+
+                int w = fig.getWidth() * gridCellSize;
+                int h = fig.getHeigth() * gridCellSize;
+                int ly = localY / gridCellSize;
+                int lx = localX / gridCellSize;
+
+                if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
+                    selectFigure(i);
+                    if (fig.getShape()[ly][lx] == 2) {
+                        controleur.rotateFigure(1);
+                    }
+                    break;
+                }
+
+            }
+
         }
-        return false;
+    }
+
+    /**
+     * Sélectionne une figure à partir de son index.
+     *
+     * @param i l'index de la figure à sélectionner
+     */
+    private void selectFigure(int i) {
+        if (i >= 0 && i < blocks.size()) {
+            block = blocks.get(i);
+            System.out.println("Selected block : " + block.toString());
+        }
+    }
+
+    @Override
+    public void mouseMoved(int x, int y) {
+        if (y >= 650) {
+            actionBar.mouseMoved(x, y);
+        } else {
+            // NE FAIS RIEN
+        }
+    }
+
+    @Override
+    public void mousePressed(int x, int y) {
+        if (y >= 650) {
+            actionBar.mousePressed(x, y);
+        } else {
+            // NE FAIS RIEN
+        }
+    }
+
+    @Override
+    public void mouseReleased(int x, int y) {
+        actionBar.mouseReleased(x, y);
+    }
+
+    @Override
+    public void mouseDragged(int x, int y) {
+        // NE FAIS RIEN
+    }
+
+    @Override
+    public void keyPressed(int keyCode) {
+        if (!isKeyboardBlocked) {
+            switch (keyCode) {
+                case KeyEvent.VK_LEFT:
+                    controleur.move(Direction.LEFT);
+                    break;
+                case KeyEvent.VK_Q:
+                    controleur.move(Direction.LEFT);
+                    break;
+
+                case KeyEvent.VK_RIGHT:
+                    controleur.move(Direction.RIGHT);
+                    break;
+                case KeyEvent.VK_D:
+                    controleur.move(Direction.RIGHT);
+                    break;
+
+                case KeyEvent.VK_DOWN:
+                    controleur.move(Direction.DOWN);
+                    break;
+                case KeyEvent.VK_X:
+                    controleur.move(Direction.DOWN);
+                    break;
+
+                case KeyEvent.VK_UP:
+                    controleur.move(Direction.UP);
+                    break;
+                case KeyEvent.VK_Z:
+                    controleur.move(Direction.UP);
+                    break;
+
+                case KeyEvent.VK_R:
+                    controleur.rotateFigure(1);
+                    break;
+                case KeyEvent.VK_L:
+                    controleur.rotateFigure(2);
+                    break;
+                case KeyEvent.VK_S:
+                    controleur.symmetryFigure();
+                    break;
+                case KeyEvent.VK_E:
+                    controleur.redo();
+                    break;
+                case KeyEvent.VK_A:
+                    controleur.undo();
+                    break;
+
+                default:
+                    break;
+            }
+
+        }
     }
 
     /* GETTERS SETTERS */
@@ -521,16 +548,24 @@ public class Puzzle extends JPanel {
         return puzzleTab;
     }
 
-    public ImageManager getTileManager() {
-        return tileManager;
-    }
-
     public boolean isCompleted() {
         return isCompleted;
     }
 
     public void setCompleted(boolean isCompleted) {
         this.isCompleted = isCompleted;
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public long getTime() {
+        return System.currentTimeMillis() - time;
+    }
+
+    public int getMoveCount() {
+        return moveCount;
     }
 
 }
