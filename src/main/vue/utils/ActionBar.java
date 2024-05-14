@@ -37,8 +37,8 @@ public class ActionBar extends Bar {
         // arrière plan
         g.setColor(Color.LIGHT_GRAY);
         g.fillRect(x, y, width, height);
-       // g.drawImage(ImageManager.getBackgroundImg(), x, y, null);
-        
+        // g.drawImage(ImageManager.getBackgroundImg(), x, y, null);
+
         // boutons
         bMenu.draw(g);
         bUndo.draw(g);
@@ -57,7 +57,9 @@ public class ActionBar extends Bar {
         // informations
         g.setFont(new Font("LucidaSans", Font.BOLD, 25));
         long time = puzzle.getTime();
-        String formatTime = String.format("%02d:%02d", time / 60000, (time / 1000) % 60);
+        long min = time / 60000;
+        long sec = (time / 1000) % 60;
+        String formatTime = String.format("%02d:%02d", min, sec);
 
         g.drawString("Time: " + formatTime, x, y + yOffSet);
         g.drawString("Moves: " + puzzle.getMoveCount(), x, y + yOffSet * 2);

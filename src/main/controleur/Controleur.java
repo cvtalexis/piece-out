@@ -1,15 +1,14 @@
 package main.controleur;
 
-import main.vue.*;
-import main.vue.scenes.Puzzle;
+import main.vue.scenes.*;
 import main.modele.figures.*;
-import javax.swing.undo.UndoManager;
-import javax.swing.undo.AbstractUndoableEdit;
 import main.modele.figures.TranslationDecorator.Direction;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.*;
 import java.awt.image.*;
+import javax.swing.undo.UndoManager;
+import javax.swing.undo.AbstractUndoableEdit;
 
 /**
  * Représente le contrôleur du jeu.

@@ -1,4 +1,5 @@
 package main.vue.scenes;
+
 import java.awt.*;
 import main.vue.utils.*;
 import static main.vue.scenes.GameState.*;
@@ -6,7 +7,7 @@ import static main.vue.scenes.GameState.*;
 public class Settings implements ScenesMethods {
     private MyButton bMenu;
 
-    public Settings(){
+    public Settings() {
         initButtons();
 
     }
@@ -21,7 +22,7 @@ public class Settings implements ScenesMethods {
 
     }
 
-    public void update(){
+    public void update() {
         // TODO Auto-generated method stub
 
     }
@@ -43,7 +44,7 @@ public class Settings implements ScenesMethods {
     @Override
     public void mouseMoved(int x, int y) {
         bMenu.setMouseOver(false);
-        if (bMenu.getBounds().contains(x, y)){
+        if (bMenu.getBounds().contains(x, y)) {
             bMenu.setMouseOver(true);
         }
 

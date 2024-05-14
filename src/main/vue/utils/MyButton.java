@@ -5,7 +5,7 @@ import java.awt.*;
 /**
  * MyButton
  */
-public class MyButton {
+public class MyButton extends Button {
     private int x, y, width, height;
     private String text;
     private Rectangle bounds;

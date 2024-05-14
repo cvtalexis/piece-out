@@ -1,18 +1,37 @@
 package main.vue.scenes;
 
-
 import java.awt.*;
+import java.nio.file.*;
+import java.util.List;
 
 import main.vue.utils.*;
 import static main.vue.scenes.GameState.*;
 
-
 public class Account implements ScenesMethods {
     private MyButton bMenu;
+    private String data;
 
-    public Account(){
+    public Account() {
         intButtons();
+        loadData();
 
+    }
+
+    private void loadData() {
+        try {
+            List<String> lines = Files.readAllLines(Paths.get("src/res/data/data.txt"));
+            StringBuilder sb = new StringBuilder();
+            for (String line : lines) {
+                sb.append(line);
+                sb.append("\n");
+            }
+            data = sb.toString();
+
+        } catch (Exception e) {
+            data = "Erreur lors du chargement de données";
+            System.out.println(data);
+            e.printStackTrace();
+        }
     }
 
     private void intButtons() {
@@ -28,6 +47,19 @@ public class Account implements ScenesMethods {
     @Override
     public void render(Graphics g) {
         bMenu.draw(g);
+        drawData(g);
+
+    }
+
+    private void drawData(Graphics g) {
+        g.setColor(Color.BLACK);
+        g.setFont(new Font("Arial", Font.PLAIN, 25));
+        int x = 25;
+        int y = 100;
+        for (String line : data.split("\n")) {
+            g.drawString(line, x, y);
+            y += g.getFontMetrics().getHeight();
+        }
     }
 
     @Override
@@ -40,7 +72,7 @@ public class Account implements ScenesMethods {
     @Override
     public void mouseMoved(int x, int y) {
         bMenu.setMouseOver(false);
-        if (bMenu.getBounds().contains(x, y)){
+        if (bMenu.getBounds().contains(x, y)) {
             bMenu.setMouseOver(true);
         }
     }
@@ -67,5 +99,5 @@ public class Account implements ScenesMethods {
         // TODO Auto-generated method stub
 
     }
-    
+
 }

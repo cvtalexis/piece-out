@@ -1,19 +1,19 @@
 package main.vue.scenes;
 
+import main.vue.*;
+import main.modele.*;
+import main.vue.utils.*;
 import main.controleur.*;
-import main.modele.Model;
 import main.modele.figures.*;
-import main.modele.figures.SymmetryDecorator.SymmetryAxis;
+import main.modele.figures.SymmetryDecorator.*;
 import main.modele.figures.TranslationDecorator.*;
-import main.vue.Game;
-import main.vue.utils.ActionBar;
-import main.vue.utils.SoundPlayer;
 
 import java.awt.*;
 import java.util.*;
+import java.util.List;
+import java.nio.file.*;
 import java.awt.event.*;
 import java.awt.image.*;
-import javax.swing.*;
 
 public class Puzzle implements ScenesMethods {
     private static final String PATH = "src/res/puzzles/";
@@ -26,27 +26,27 @@ public class Puzzle implements ScenesMethods {
 
     // attributs concernant le puzzle
     private int[][] puzzleTab;
-
     private int gridRows;
     private int gridColumns;
     private int gridCellSize;
+    private Color[][] arrierePlan;
+    private boolean isCompleted = false;
 
     // attributs concernant les figures
     private Figure[] figures;
     private FigureInterface block;
     private FigureInterface winShape; // Peut être à supprimer et utiliser celui de model
+    private BufferedImage[] figuresImgTab;
     private ArrayList<FigureInterface> blocks;
 
-    private boolean flag = true;
-    private Color[][] arrierePlan;
-    private boolean isCompleted = false;
-    private BufferedImage[] figuresImgTab;
-
+    // data
     private long time;
     private int moveCount;
 
-    private int puzzleX, puzzleY; // decalage pour centrer
+    // flags
+    private boolean flag = true;
     private boolean isKeyboardBlocked = false;
+    private int puzzleX, puzzleY; // decalage pour centrer
 
     /**
      * Constructeur de la classe Puzzle.
@@ -61,7 +61,6 @@ public class Puzzle implements ScenesMethods {
         // puzzleConfig = PATH + "puzzle10.txt";
         init(puzzleConfig);
         time = System.currentTimeMillis();
-
     }
 
     private void init(String config) {
@@ -87,17 +86,99 @@ public class Puzzle implements ScenesMethods {
         int puzzleHeight = gridRows * gridCellSize; // Hauteur totale du puzzle
         puzzleX = (650 - WIDTH) / 2; // Coordonnée x pour le puzzle
         puzzleY = (650 - puzzleHeight) / 2; // Coordonnée y pour le puzzle
-
     }
 
     @Override
     public void render(Graphics g) {
-
-        // Calcul des coordonnées pour centrer le puzzle
         drawPuzzle(g);
         drawFigures(g);
         actionBar.draw(g);
     }
+
+    /** AFFICHAGE DU PUZZLE **/
+
+    /**
+     * Dessine le puzzle du jeu.
+     * 
+     * @param g
+     */
+    private void drawPuzzle(Graphics g) {
+        Color color;
+        for (int r = 0; r < gridRows; r++) {
+            for (int c = 0; c < gridColumns; c++) {
+                color = arrierePlan[r][c];
+                int x = c * gridCellSize + puzzleX;
+                int y = r * gridCellSize + puzzleY;
+                if (puzzleTab[r][c] == 0) {
+                    BufferedImage img = ImageManager.getBackgroundImg();
+                    drawGridSquare(g, Color.DARK_GRAY, x, y);
+                    g.drawImage(img, x, y, null);
+                }
+
+                if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
+                    drawGridSquare(g, color, x, y);
+                }
+            }
+        }
+        for (int r = 0; r < gridRows; r++) {
+            for (int c = 0; c < gridColumns; c++) {
+                if (puzzleTab[r][c] == -1) {
+                    // WinZone dessinée en dernier pour éviter d'être recouverte
+                    color = arrierePlan[r][c];
+                    drawWinZone(g, c, r);
+                }
+
+            }
+        }
+    }
+
+    /**
+     * Dessine la zone de victoire .
+     * La zone de victoire est représentée par une forme définie par winShape.
+     * 
+     * @param g
+     */
+    private void drawWinZone(Graphics g, int x, int y) {
+        int w = winShape.getWidth();
+        int h = winShape.getHeigth();
+        winShape.setX(x);
+        winShape.setY(y);
+        for (int r = 0; r < h; r++) {
+            for (int c = 0; c < w; c++) {
+                if (winShape.getShape()[r][c] != 0) {
+                    int x2 = (x + c) * gridCellSize + puzzleX;
+                    int y2 = (y + r) * gridCellSize + puzzleY;
+                    g.setColor(Color.red);
+                    g.fillRect(x2, y2, gridCellSize, gridCellSize);
+                    g.drawRect(x2, y2, gridCellSize, gridCellSize);
+                }
+            }
+        }
+    }
+
+    /** AFFICHAGE DES FIGURES **/
+
+    /**
+     * Dessine toutes les figures dans le puzzle.
+     *
+     * @param g
+     */
+    private void drawFigures(Graphics g) {
+        int i = 0;
+        for (FigureInterface block2 : blocks) {
+            // drawFigure(g, block2);
+            if (flag) {
+                initFiguresImg(g, block2, i);
+
+            } else {
+                drawFigureImg(g, block2);
+            }
+            i++;
+        }
+        flag = false;
+    }
+
+    /** MISE A JOUR DU PUZZLE **/
 
     public boolean update() {
         int puzzleNumber = game.getPuzzleNumber();
@@ -106,8 +187,9 @@ public class Puzzle implements ScenesMethods {
             isCompleted = false;
             isKeyboardBlocked = true;
             try {
+                saveData(puzzleNumber);
                 Thread.sleep(3000); // Pause de 3 secondes
-            } catch (InterruptedException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
             isKeyboardBlocked = false;
@@ -115,6 +197,61 @@ public class Puzzle implements ScenesMethods {
         }
         return false;
     }
+
+    private void saveData(int puzzleId) {
+        long end = System.currentTimeMillis();
+        long duree = end - time;
+        long min = duree / 60000;
+        long sec = (duree / 1000) % 60;
+        String formatTime = String.format("%02d:%02d", min, sec);
+
+        try {
+            List<String> lines = Files.readAllLines(Paths.get("src/res/data/data.txt"));
+            boolean found = false;
+            for (int i = 0; i < lines.size(); i++) {
+                if (lines.get(i).contains("Puzzle N°" + puzzleId)) {
+                    found = true;
+                    String oldTime = lines.get(i + 1).substring(6);
+                    if (compareTimes(oldTime, formatTime) > 0) {
+                        lines.set(i + 1, "Time: " + formatTime);
+                        lines.set(i + 2, "Moves: " + moveCount);
+                    }
+                    break;
+                }
+            }
+            if (!found) {
+                lines.add("Puzzle N°" + puzzleId);
+                lines.add("Time: " + formatTime);
+                lines.add("Moves: " + moveCount);
+                lines.add("");
+            }
+            Files.write(Paths.get("src/res/data/data.txt"), lines);
+
+        } catch (Exception e) {
+            System.out.println("Erreur dans la sauvegarde de données");
+            e.printStackTrace();
+        }
+
+    }
+
+    private int compareTimes(String t1, String t2) {
+        String[] parts1 = t1.split(":");
+        String[] parts2 = t2.split(":");
+        int min1 = Integer.parseInt(parts1[0]);
+        int min2 = Integer.parseInt(parts2[0]);
+        if (min1 != min2) {
+            return Integer.compare(min1, min2);
+        }
+        int sec1 = Integer.parseInt(parts1[1]);
+        int sec2 = Integer.parseInt(parts2[1]);
+        return Integer.compare(sec1, sec2);
+    }
+
+    public void addMove() {
+        moveCount++;
+    }
+
+    /** INITIALISATIONS DES CARACTERISTIQUES DES FIGURES **/
 
     /**
      * Initialise les figures du puzzle avec leurs décorateurs correspondants.
@@ -153,7 +290,6 @@ public class Puzzle implements ScenesMethods {
      * @param decorators La liste des décorateurs à ajouter à la figure.
      * @return La figure décorée avec les décorateurs spécifiés.
      */
-
     private FigureDecorator addDecoratorsToFigure(Figure fig, ArrayList<String> decorators) {
         String deco = decorators.remove(0);
         FigureDecorator decoratedFigure = addDecorator(null, fig, deco);
@@ -244,62 +380,7 @@ public class Puzzle implements ScenesMethods {
         return pos;
     }
 
-    /**
-     * Dessine le puzzle du jeu.
-     * 
-     * @param g
-     */
-    private void drawPuzzle(Graphics g) {
-        Color color;
-        for (int r = 0; r < gridRows; r++) {
-            for (int c = 0; c < gridColumns; c++) {
-                color = arrierePlan[r][c];
-                int x = c * gridCellSize + puzzleX;
-                int y = r * gridCellSize + puzzleY;
-                if (puzzleTab[r][c] == 0) {
-                    BufferedImage img = ImageManager.getBackgroundImg();
-                    drawGridSquare(g, Color.DARK_GRAY, x, y);
-                    g.drawImage(img, x, y, null);
-                }
-
-                if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
-                    drawGridSquare(g, color, x, y);
-                }
-            }
-        }
-        for (int r = 0; r < gridRows; r++) {
-            for (int c = 0; c < gridColumns; c++) {
-                if (puzzleTab[r][c] == -1) {
-                    // WinZone dessinée en dernier pour éviter d'être recouverte
-                    color = arrierePlan[r][c];
-                    drawWinZone(g, c, r);
-                }
-
-            }
-        }
-    }
-
-    /**
-     * Dessine toutes les figures dans le puzzle.
-     *
-     * @param g
-     */
-    private void drawFigures(Graphics g) {
-        int i = 0;
-        for (FigureInterface block2 : blocks) {
-            // drawFigure(g, block2);
-            if (flag) {
-                initFiguresImg(g, block2, i);
-
-            } else {
-                drawFigureImg(g, block2);
-            }
-
-            i++;
-        }
-        flag = false;
-    }
-
+    /*** Fonctions auxilières pour l'affichage des figures ****/
     /**
      * Dessine une figure dans le puzzle.
      * 
@@ -337,30 +418,6 @@ public class Puzzle implements ScenesMethods {
 
     }
 
-    /**
-     * Dessine la zone de victoire .
-     * La zone de victoire est représentée par une forme définie par winShape.
-     * 
-     * @param g
-     */
-    private void drawWinZone(Graphics g, int x, int y) {
-        int w = winShape.getWidth();
-        int h = winShape.getHeigth();
-        winShape.setX(x);
-        winShape.setY(y);
-        for (int r = 0; r < h; r++) {
-            for (int c = 0; c < w; c++) {
-                if (winShape.getShape()[r][c] != 0) {
-                    int x2 = (x + c) * gridCellSize + puzzleX;
-                    int y2 = (y + r) * gridCellSize + puzzleY;
-                    g.setColor(Color.red);
-                    g.fillRect(x2, y2, gridCellSize, gridCellSize);
-                    g.drawRect(x2, y2, gridCellSize, gridCellSize);
-                }
-            }
-        }
-    }
-
     private void drawGridSquare(Graphics g, Color color, int x, int y) {
         if (color == null) {
             g.setColor(Color.white);
@@ -372,8 +429,61 @@ public class Puzzle implements ScenesMethods {
         g.drawRect(x, y, gridCellSize, gridCellSize);
     }
 
-    public void addMove() {
-        moveCount++;
+    /** IMPLEMENTATIONS DES METHODES DE SCENES **/
+
+    @Override
+    public void keyPressed(int keyCode) {
+        if (!isKeyboardBlocked) {
+            switch (keyCode) {
+                case KeyEvent.VK_LEFT:
+                    controleur.move(Direction.LEFT);
+                    break;
+                case KeyEvent.VK_Q:
+                    controleur.move(Direction.LEFT);
+                    break;
+
+                case KeyEvent.VK_RIGHT:
+                    controleur.move(Direction.RIGHT);
+                    break;
+                case KeyEvent.VK_D:
+                    controleur.move(Direction.RIGHT);
+                    break;
+
+                case KeyEvent.VK_DOWN:
+                    controleur.move(Direction.DOWN);
+                    break;
+                case KeyEvent.VK_X:
+                    controleur.move(Direction.DOWN);
+                    break;
+
+                case KeyEvent.VK_UP:
+                    controleur.move(Direction.UP);
+                    break;
+                case KeyEvent.VK_Z:
+                    controleur.move(Direction.UP);
+                    break;
+
+                case KeyEvent.VK_R:
+                    controleur.rotateFigure(1);
+                    break;
+                case KeyEvent.VK_L:
+                    controleur.rotateFigure(2);
+                    break;
+                case KeyEvent.VK_S:
+                    controleur.symmetryFigure();
+                    break;
+                case KeyEvent.VK_E:
+                    controleur.redo();
+                    break;
+                case KeyEvent.VK_A:
+                    controleur.undo();
+                    break;
+
+                default:
+                    break;
+            }
+
+        }
     }
 
     @Override
@@ -449,61 +559,6 @@ public class Puzzle implements ScenesMethods {
     @Override
     public void mouseDragged(int x, int y) {
         // NE FAIS RIEN
-    }
-
-    @Override
-    public void keyPressed(int keyCode) {
-        if (!isKeyboardBlocked) {
-            switch (keyCode) {
-                case KeyEvent.VK_LEFT:
-                    controleur.move(Direction.LEFT);
-                    break;
-                case KeyEvent.VK_Q:
-                    controleur.move(Direction.LEFT);
-                    break;
-
-                case KeyEvent.VK_RIGHT:
-                    controleur.move(Direction.RIGHT);
-                    break;
-                case KeyEvent.VK_D:
-                    controleur.move(Direction.RIGHT);
-                    break;
-
-                case KeyEvent.VK_DOWN:
-                    controleur.move(Direction.DOWN);
-                    break;
-                case KeyEvent.VK_X:
-                    controleur.move(Direction.DOWN);
-                    break;
-
-                case KeyEvent.VK_UP:
-                    controleur.move(Direction.UP);
-                    break;
-                case KeyEvent.VK_Z:
-                    controleur.move(Direction.UP);
-                    break;
-
-                case KeyEvent.VK_R:
-                    controleur.rotateFigure(1);
-                    break;
-                case KeyEvent.VK_L:
-                    controleur.rotateFigure(2);
-                    break;
-                case KeyEvent.VK_S:
-                    controleur.symmetryFigure();
-                    break;
-                case KeyEvent.VK_E:
-                    controleur.redo();
-                    break;
-                case KeyEvent.VK_A:
-                    controleur.undo();
-                    break;
-
-                default:
-                    break;
-            }
-
-        }
     }
 
     /* GETTERS SETTERS */

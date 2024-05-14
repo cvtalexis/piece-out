@@ -1,0 +1,12 @@
+Puzzle N°1
+Time: 00:03
+Moves: 5
+
+Puzzle N°2
+Time: 00:04
+Moves: 9
+
+Puzzle N°3
+Time: 00:03
+Moves: 8
+

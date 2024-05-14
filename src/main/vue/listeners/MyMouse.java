@@ -35,7 +35,6 @@ public class MyMouse implements MouseListener, MouseMotionListener {
             default:
                 break;
         }
-
     }
 
     @Override
