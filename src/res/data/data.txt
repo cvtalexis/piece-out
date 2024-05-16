@@ -1,12 +1,36 @@
 Puzzle N°1
-Time: 00:03
+Time: 00:00
 Moves: 5
 
 Puzzle N°2
-Time: 00:04
+Time: 00:03
 Moves: 9
 
 Puzzle N°3
-Time: 00:03
+Time: 00:02
 Moves: 8
+
+Puzzle N°4
+Time: 00:03
+Moves: 9
+
+Puzzle N°5
+Time: 00:05
+Moves: 18
+
+Puzzle N°6
+Time: 00:06
+Moves: 17
+
+Puzzle N°7
+Time: 00:05
+Moves: 9
+
+Puzzle N°8
+Time: 00:11
+Moves: 16
+
+Puzzle N°9
+Time: 00:05
+Moves: 11
 

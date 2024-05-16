@@ -251,6 +251,10 @@ public class Puzzle implements ScenesMethods {
         moveCount++;
     }
 
+    public void removeMove(){
+        moveCount--;
+    }
+
     /** INITIALISATIONS DES CARACTERISTIQUES DES FIGURES **/
 
     /**

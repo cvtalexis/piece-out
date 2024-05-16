@@ -70,9 +70,9 @@ public class ActionBar extends Bar {
         if (bMenu.getBounds().contains(x, y)) {
             setCurrentState(MENU);
         } else if (bUndo.getBounds().contains(x, y)) {
-            puzzle.keyPressed(KeyEvent.VK_A);
+            puzzle.getControleur().undo();
         } else if (bRedo.getBounds().contains(x, y)) {
-            puzzle.keyPressed(KeyEvent.VK_E);
+            puzzle.getControleur().redo();
         }
     }
 

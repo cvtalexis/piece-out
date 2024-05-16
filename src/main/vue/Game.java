@@ -31,11 +31,12 @@ public class Game extends JFrame implements Runnable {
 
         setTitle("Piece Out");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+        
 
         add(gameScreen);
         pack();
         setVisible(true);
+        setLocationRelativeTo(null);
     }
 
     private void initClasses() {
