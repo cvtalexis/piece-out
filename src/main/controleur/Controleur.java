@@ -6,8 +6,11 @@ import main.modele.figures.TranslationDecorator.Direction;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.image.*;
 import javax.swing.undo.UndoManager;
+import javax.swing.Timer;
 import javax.swing.undo.AbstractUndoableEdit;
 
 /**
@@ -182,12 +185,15 @@ public class Controleur {
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
             changeDirectionWithRotation(figure);
             changeSymmetryAxisWithRotation(figure);
+            animateFigureSelection(figure);
 
             if (figure.checkWin(puzzle.getWinShape())) {
                 figure.setColor(Color.green);
                 puzzle.setCompleted(true);
 
             }
+        } else{
+            animateInvalidMove(figure);
         }
 
         // correction des bords sortants du puzzle
@@ -297,6 +303,7 @@ public class Controleur {
             figure.applySymmetry();
             puzzle.addMove();
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
+            animateFigureSelection(figure);
         }
         if (figure.checkWin(puzzle.getWinShape())) {
             figure.setColor(Color.green);
@@ -315,6 +322,47 @@ public class Controleur {
 
         figure.applySymmetry();
         return false;
+    }
+
+    public void animateFigureSelection(FigureInterface figure) {
+        Timer timer = new Timer(10, new ActionListener() {
+            private int counter = 0;
+            private boolean growing = true;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (counter >= 2) {
+                    ((Timer) e.getSource()).stop();
+                    
+                    return;
+                }
+                if (growing) {
+                    figure.setScale(0.9);
+                } else {
+                    figure.setScale(1.0);
+                }
+                growing = !growing;
+                counter++;
+            }
+        });
+        timer.start();
+    }
+
+    private void animateInvalidMove(FigureInterface figure) {
+        Timer timer = new Timer(50, new ActionListener() {
+            private int counter = 0;
+    
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (counter >= 10) {
+                    ((Timer) e.getSource()).stop();
+                    return;
+                }
+                figure.setColor(counter % 2 == 0 ? Color.RED : null);
+                counter++;
+            }
+        });
+        timer.start();
     }
 
     /** UNDO/REDO **/

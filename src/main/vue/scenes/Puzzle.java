@@ -416,10 +416,36 @@ public class Puzzle implements ScenesMethods {
 
     private void drawFigureImg(Graphics g, FigureInterface f) {
         BufferedImage img = f.getImg();
-        int x = f.getX() * gridCellSize + puzzleX;
-        int y = f.getY() * gridCellSize + puzzleY;
-        g.drawImage(img, x, y, null);
+        int x = (int) (f.getX() * gridCellSize + puzzleX - (f.getScale() - 1) * img.getWidth() / 2);
+        int y = (int) (f.getY() * gridCellSize + puzzleY - (f.getScale() - 1) * img.getHeight() / 2);
+        int width = (int) (img.getWidth() * f.getScale());
+        int height = (int) (img.getHeight() * f.getScale());
 
+        Color color = f.getColor();
+        if (color != null) {
+            drawFigureAnimation(g, f);
+        } else {
+            g.drawImage(img, x, y, width, height, null);
+        }
+
+    }
+
+    private void drawFigureAnimation(Graphics g, FigureInterface block){
+        int h = block.getHeigth();
+        int w = block.getWidth();
+        Color c = block.getColor();
+        int[][] shape = block.getShape();
+
+        for (int row = 0; row < h; row++) {
+            for (int col = 0; col < w; col++) {
+                if (shape[row][col] != 0) {
+                    int x = (block.getX() + col) * gridCellSize + puzzleX;
+                    int y = (block.getY() + row) * gridCellSize + puzzleY;
+                    g.setColor(c);
+                    g.fillRect(x, y, gridCellSize, gridCellSize);
+                }
+            }
+        }
     }
 
     private void drawGridSquare(Graphics g, Color color, int x, int y) {
@@ -516,6 +542,8 @@ public class Puzzle implements ScenesMethods {
                     selectFigure(i);
                     if (fig.getShape()[ly][lx] == 2) {
                         controleur.rotateFigure(1);
+                    } else{
+                        controleur.animateFigureSelection(fig);
                     }
                     break;
                 }

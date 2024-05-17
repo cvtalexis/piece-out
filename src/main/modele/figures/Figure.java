@@ -12,7 +12,7 @@ import java.awt.image.*;
 public class Figure extends FigureInterface {
 
     private int[][] shape; // forme de la piece
-    private Color color; // couleur de la piece
+    private Color color = null; // couleur de la piece
     private int x, y;
     private BufferedImage img;
 
@@ -98,7 +98,6 @@ public class Figure extends FigureInterface {
         currentRotation = rotation;
         this.x = x;
         this.y = y;
-        color = colors[rd.nextInt(colors.length)];
     }
 
     @Override

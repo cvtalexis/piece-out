@@ -15,6 +15,7 @@ public abstract class FigureInterface {
     protected FigureInterface prev;
     protected FigureInterface sui;
 
+    private double scale = 1.0;
 
     /**
      * Initialise les coordonnées d'une figure à x et y
@@ -130,6 +131,14 @@ public abstract class FigureInterface {
     }
 
     public abstract BufferedImage getImg();
+
+    public double getScale() {
+        return scale;
+    }
+
+    public void setScale(double scale) {
+        this.scale = scale;
+    }
 
     public abstract void setImg(BufferedImage type);
 
