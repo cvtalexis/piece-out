@@ -3,25 +3,19 @@ package main.vue;
 import javax.swing.*;
 
 import main.vue.scenes.*;
-import main.vue.utils.SoundPlayer;
 
 public class Game extends JFrame implements Runnable {
     private Thread gameThread;
-    
+
     private final double fps = 120.0; // Frame per second
     private final double ups = 60.0; // Update per second
 
     // classes
     private Menu menu;
-    private Puzzle puzzle;
     private Render render;
     private Account account;
-    private Settings settings;
-    private Creating creating;
     private GameScreen gameScreen;
-
-    private int puzzleNumber = 1;
-
+    private PuzzlesCollection puzzlesCollection;
 
     /**
      * Constructeur de la classe {@code Game}.
@@ -31,7 +25,6 @@ public class Game extends JFrame implements Runnable {
 
         setTitle("Piece Out");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        
 
         add(gameScreen);
         pack();
@@ -40,13 +33,11 @@ public class Game extends JFrame implements Runnable {
     }
 
     private void initClasses() {
-        menu = new Menu(this);
+        menu = new Menu();
         account = new Account();
         gameScreen = new GameScreen(this);
-        puzzle = new Puzzle(this, puzzleNumber);
+        puzzlesCollection = new PuzzlesCollection(this);
         render = new Render(this);
-        creating = new Creating();
-        settings = new Settings();
     }
 
     /**
@@ -57,38 +48,20 @@ public class Game extends JFrame implements Runnable {
         gameThread.start();
     }
 
-    public void updateGame(){
+    public void updateGame() {
         switch (GameState.getCurrentState()) {
             case MENU:
                 break;
             case ACCOUNT:
                 break;
             case PUZZLE:
-                update();
-                puzzle.update();
+                    puzzlesCollection.update();
                 break;
-            case CREATE:
-                creating.update();
-                break;
-            case SETTINGS:
+            case CHOOSE:
                 break;
             default:
                 break;
         }
-    }
-
-    /**
-     * Met à jour le puzzle en vérifiant s'il y a des mises à jour disponibles.
-     */
-    public void update() {
-
-    }
-
-    public void nextPuzzle() {
-        puzzleNumber++;
-        puzzle = new Puzzle(this, puzzleNumber);
-        puzzle.initFiguresDecorators();
-        repaint();
     }
 
     /**
@@ -109,15 +82,13 @@ public class Game extends JFrame implements Runnable {
 
         int frame = 0;
         int update = 0;
-
         long now;
-        puzzle.initFiguresDecorators();
-
         while (true) {
             now = System.nanoTime();
 
             // Affichage
             if (now - lastFrame >= timePerFrame) {
+                gameScreen.repaint();
                 repaint(); // On met à jour l'affichage
                 lastFrame = now;
                 frame++;
@@ -126,14 +97,12 @@ public class Game extends JFrame implements Runnable {
             // Mise à jour
             if (now - lastUpdate > timePerUpdate) {
                 updateGame();
-                repaint();
                 lastUpdate = now;
                 update++;
             }
             // Vérification des temps
             if (System.currentTimeMillis() - lastTimeCheck > 1_000) {
                 lastTimeCheck = System.currentTimeMillis();
-                // System.out.println("FPS: " + frame + " UPS: " + update);
                 frame = 0;
                 update = 0;
             }
@@ -146,13 +115,7 @@ public class Game extends JFrame implements Runnable {
         game.start();
     }
 
-    public int getPuzzleNumber() {
-        return puzzleNumber;
-    }
 
-    public Puzzle getPuzzle() {
-        return puzzle;
-    }
 
     public Menu getMenu() {
         return menu;
@@ -162,9 +125,6 @@ public class Game extends JFrame implements Runnable {
         return render;
     }
 
-    public Creating getCreating() {
-        return creating;
-    }
 
     public GameScreen getGameScreen() {
         return gameScreen;
@@ -174,9 +134,8 @@ public class Game extends JFrame implements Runnable {
         return account;
     }
 
-    public Settings getSettings() {
-        return settings;
+    public PuzzlesCollection getPuzzlesCollection() {
+        return puzzlesCollection;
     }
-
 
 }

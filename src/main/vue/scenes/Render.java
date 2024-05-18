@@ -15,7 +15,7 @@ public class Render {
         this.game = game;
     }
 
-    public void render(Graphics g){
+    public void render(Graphics g) {
         switch (GameState.getCurrentState()) {
             case MENU:
                 game.getMenu().render(g);
@@ -24,13 +24,11 @@ public class Render {
                 game.getAccount().render(g);
                 break;
             case PUZZLE:
-                game.getPuzzle().render(g);
+                Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                puzzle.render(g);
                 break;
-            case CREATE:
-                game.getCreating().render(g);
-                break;
-            case SETTINGS:
-                game.getSettings().render(g);
+            case CHOOSE:
+                game.getPuzzlesCollection().render(g);
                 break;
             default:
                 break;

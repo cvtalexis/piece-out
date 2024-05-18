@@ -9,7 +9,6 @@ public interface ScenesMethods {
     public void mouseMoved(int x, int y);
     public void mousePressed(int x, int y);
     public void mouseReleased(int x, int y);
-    public void mouseDragged(int x, int y);
     public void keyPressed(int keyCode);
 
 

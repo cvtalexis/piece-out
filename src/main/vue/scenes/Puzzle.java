@@ -58,10 +58,11 @@ public class Puzzle implements ScenesMethods {
      * @param game         Le jeu auquel appartient le puzzle.
      * @param puzzleNumber Le numéro du puzzle à initialiser.
      */
-    public Puzzle(Game game, int puzzleNumber) {
+    public Puzzle(Game game, int id) {
         this.game = game;
-        String puzzleConfig = PATH + "puzzle" + puzzleNumber + ".txt";
-        // puzzleConfig = PATH + "puzzle10.txt";
+
+        String puzzleConfig = PATH + "puzzle" + id + ".txt";
+        // String puzzleConfig = PATH + "puzzle12.txt";
         init(puzzleConfig);
         time = System.currentTimeMillis();
     }
@@ -112,13 +113,14 @@ public class Puzzle implements ScenesMethods {
                 color = arrierePlan[r][c];
                 int x = c * gridCellSize + puzzleX;
                 int y = r * gridCellSize + puzzleY;
-                if (puzzleTab[r][c] == 0) {
-                    BufferedImage img = ImageManager.getBackgroundImg();
-                    drawGridSquare(g, Color.DARK_GRAY, x, y);
-                    g.drawImage(img, x, y, null);
+                if (puzzleTab[r][c] == 1) {
+                    // drawGridSquare(g, null, x, y);
+                    g.setColor(Color.white);
+                    g.fillRect(x, y, gridCellSize, gridCellSize);
+
                 }
 
-                if (color != null && puzzleTab[r][c] >= 1 && puzzleTab[r][c] <= 9) {
+                if (color != null && puzzleTab[r][c] > 1 && puzzleTab[r][c] <= 9) {
                     drawGridSquare(g, color, x, y);
                 }
             }
@@ -151,7 +153,7 @@ public class Puzzle implements ScenesMethods {
                 if (winShape.getShape()[r][c] != 0) {
                     int x2 = (x + c) * gridCellSize + puzzleX;
                     int y2 = (y + r) * gridCellSize + puzzleY;
-                    g.setColor(Color.red);
+                    g.setColor(new Color(255, 194, 209));
                     g.fillRect(x2, y2, gridCellSize, gridCellSize);
                     g.drawRect(x2, y2, gridCellSize, gridCellSize);
                 }
@@ -167,44 +169,47 @@ public class Puzzle implements ScenesMethods {
      * @param g
      */
     private void drawFigures(Graphics g) {
-        int i = 0;
-        for (FigureInterface block2 : blocks) {
-            // drawFigure(g, block2);
-            if (flag) {
-                initFiguresImg(g, block2, i);
+        int theme = game.getAccount().getTheme();
+        switch (theme) {
+            case 1:
+                int i = 0;
+                for (FigureInterface fig : blocks) {
+                    // drawFigure(g, fig);
+                    if (flag) {
+                        initFiguresImg(g, fig, i);
+                    } else {
+                        drawFigureImg(g, fig);
+                    }
+                    i++;
+                }
+                flag = false;
 
-            } else {
-                drawFigureImg(g, block2);
-            }
-            i++;
+                break;
+            case 2:
+                for (FigureInterface fig : blocks) {
+                    drawFigure(g, fig);
+                }
+                break;
+            default:
+                break;
         }
-        flag = false;
     }
 
     /** MISE A JOUR DU PUZZLE **/
 
-    public boolean update() {
-        int puzzleNumber = game.getPuzzleNumber();
-        if (isCompleted && puzzleNumber != 10) {
+    public boolean update(){
+        int puzzleId = game.getPuzzlesCollection().getSelectedButton().getId();
+        if(isCompleted && puzzleId < 12){
             SoundPlayer.playAudio("win.wav");
-            saveData(puzzleNumber);
-            isCompleted = false;
+            saveData(puzzleId);
             isKeyboardBlocked = true;
-            endTime = System.currentTimeMillis() - time;
-            isTimeStopped = true;
-            
-            Timer timer = new Timer(3000, new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    ((Timer) e.getSource()).stop();
-                    isKeyboardBlocked = false;
-                    isTimeStopped = false;
-                    game.nextPuzzle();
-                }
-            });
-            timer.setRepeats(false);
-            timer.start();
-
+            try {
+                Thread.sleep(3000); // Pause de 3 secondes
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            isCompleted = false;
+            isKeyboardBlocked = false;
             return true;
         }
         return false;
@@ -263,7 +268,7 @@ public class Puzzle implements ScenesMethods {
         moveCount++;
     }
 
-    public void removeMove(){
+    public void removeMove() {
         moveCount--;
     }
 
@@ -337,7 +342,7 @@ public class Puzzle implements ScenesMethods {
                 case "HORIZONTALE":
                     return new SymmetryDecorator(fig, SymmetryAxis.HORIZONTAL);
                 case "VERTICAL":
-                    return new SymmetryDecorator(fig, SymmetryAxis.HORIZONTAL);
+                    return new SymmetryDecorator(fig, SymmetryAxis.VERTICAL);
                 default:
                     return null;
             }
@@ -356,7 +361,7 @@ public class Puzzle implements ScenesMethods {
             case "HORIZONTALE":
                 return new SymmetryDecorator(decoratedFigure, SymmetryAxis.HORIZONTAL);
             case "VERTICAL":
-                return new SymmetryDecorator(decoratedFigure, SymmetryAxis.HORIZONTAL);
+                return new SymmetryDecorator(decoratedFigure, SymmetryAxis.VERTICAL);
             default:
                 return null;
         }
@@ -445,7 +450,7 @@ public class Puzzle implements ScenesMethods {
 
     }
 
-    private void drawFigureAnimation(Graphics g, FigureInterface block){
+    private void drawFigureAnimation(Graphics g, FigureInterface block) {
         int h = block.getHeigth();
         int w = block.getWidth();
         Color c = block.getColor();
@@ -555,9 +560,13 @@ public class Puzzle implements ScenesMethods {
 
                 if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                     selectFigure(i);
-                    if (fig.getShape()[ly][lx] == 2) {
-                        controleur.rotateFigure(1);
-                    } else{
+                    if (fig.getShape()[ly][lx] == 2) {  // si on clique sur le centre
+                        if (fig.getSymmetryAxis() == null) {
+                            controleur.rotateFigure(1); // tourner la figure
+                        }else{
+                            controleur.symmetryFigure();    // effectuer symetrie
+                        }
+                    } else {
                         controleur.animateFigureSelection(fig);
                     }
                     break;
@@ -576,7 +585,6 @@ public class Puzzle implements ScenesMethods {
     private void selectFigure(int i) {
         if (i >= 0 && i < blocks.size()) {
             block = blocks.get(i);
-            System.out.println("Selected block : " + block.toString());
         }
     }
 
@@ -601,11 +609,6 @@ public class Puzzle implements ScenesMethods {
     @Override
     public void mouseReleased(int x, int y) {
         actionBar.mouseReleased(x, y);
-    }
-
-    @Override
-    public void mouseDragged(int x, int y) {
-        // NE FAIS RIEN
     }
 
     /* GETTERS SETTERS */
@@ -675,6 +678,10 @@ public class Puzzle implements ScenesMethods {
 
     public int getMoveCount() {
         return moveCount;
+    }
+
+    public void setTime(long time) {
+        this.time = time;
     }
 
 }

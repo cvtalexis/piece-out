@@ -1,8 +1,10 @@
 package main.modele.figures;
 
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.*;
 
 import java.awt.*;
+import static java.awt.Color.*;
 import java.util.*;
 import java.awt.image.*;
 
@@ -18,7 +20,7 @@ public class Figure extends FigureInterface {
 
     private int[][][] shapes;
     private int currentRotation;
-    private Color[] colors = { Color.BLUE, Color.RED, Color.YELLOW };
+    private Color[] colors = { BLUE, YELLOW, WHITE, BLACK, PINK, DARK_GRAY, LIGHT_GRAY, MAGENTA, CYAN };
 
     /**
      * Constructeur de la classe Figure.
@@ -75,11 +77,11 @@ public class Figure extends FigureInterface {
                 return new Figure(t);
             case "S":
                 int[][] s = { { 0, 1, 1 },
-                              { 1, 1, 0 } };
+                        { 1, 1, 0 } };
                 return new Figure(s);
             case "Z":
                 int[][] z = { { 1, 1, 0 },
-                              { 0, 1, 1 } };
+                        { 0, 1, 1 } };
                 return new Figure(z);
             case "J":
                 int[][] j = { { 0, 1 },
@@ -93,7 +95,6 @@ public class Figure extends FigureInterface {
 
     @Override
     public void initFiguresCoordinates(int x, int y, int rotation) {
-        Random rd = new Random();
         shape = shapes[rotation];
         currentRotation = rotation;
         this.x = x;
@@ -130,7 +131,6 @@ public class Figure extends FigureInterface {
                 localY >= 0 && localY < h &&
                 shape[ly][lx] != 0;
     }
-
 
     /************************************************************************** */
 
@@ -251,6 +251,11 @@ public class Figure extends FigureInterface {
     }
 
     @Override
+    public SymmetryAxis getSymmetryAxis() {
+        return null;
+    }
+
+    @Override
     public void setShape(int[][] shape) {
         this.shape = shape;
     }
@@ -276,7 +281,7 @@ public class Figure extends FigureInterface {
     }
 
     @Override
-    public void setImg( BufferedImage img) {
+    public void setImg(BufferedImage img) {
         this.img = img;
     }
 

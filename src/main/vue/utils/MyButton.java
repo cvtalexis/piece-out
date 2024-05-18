@@ -5,45 +5,57 @@ import java.awt.*;
 /**
  * MyButton
  */
-public class MyButton extends Button {
-    private int x, y, width, height;
+public class MyButton {
+    private int x, y, w, h, id;
     private String text;
     private Rectangle bounds;
     private boolean mouseOver, mousePressed;
 
-    
-
-    public MyButton(String text, int x, int y, int width, int height){
+    public MyButton(String text, int x, int y, int width, int height) {
         this.text = text;
         this.x = x;
         this.y = y;
-        this.width = width;
-        this.height = height;
+        this.w = width;
+        this.h = height;
+        id = -1;
         intBounds();
     }
 
-    private void intBounds() {
-        bounds = new Rectangle(x, y, width, height);
+    public MyButton(String text, int x, int y, int width, int height, int id) {
+        this.text = text;
+        this.x = x;
+        this.y = y;
+        this.w = width;
+        this.h = height;
+        this.id = id;
+        intBounds();
+    }
+    public MyButton(int id){
+        this.id = id;
     }
 
-    public void draw(Graphics g){
+    private void intBounds() {
+        bounds = new Rectangle(x, y, w, h);
+    }
+
+    public void draw(Graphics g) {
         drawBody(g);
         drawBorder(g);
         drawText(g);
     }
 
     private void drawBody(Graphics g) {
-        if(mouseOver){
+        if (mouseOver) {
             g.setColor(Color.GRAY);
-        }else{
+        } else {
             g.setColor(Color.WHITE);
         }
-        g.fillRect(x, y, width, height);
+        g.fillRect(x, y, w, h);
     }
 
     private void drawBorder(Graphics g) {
         g.setColor(Color.BLACK);
-        g.drawRect(x, y, width, height);
+        g.drawRect(x, y, w, h);
 
     }
 
@@ -51,16 +63,13 @@ public class MyButton extends Button {
         int textWidth = g.getFontMetrics().stringWidth(text);
         int textHeight = g.getFontMetrics().getHeight();
         g.setFont(new Font("LucidaSans", Font.BOLD, 15));
-        g.drawString(text, x - textWidth / 2 + width / 2, y + textHeight / 2 + height / 2);
+        g.drawString(text, x - textWidth / 2 + w / 2, y + textHeight / 2 + h / 2);
     }
 
-    public void resetBooleans(){
+    public void resetBooleans() {
         mouseOver = false;
         mousePressed = false;
     }
-
-
-
 
     /* GETTEURS ET SETTEURS */
 
@@ -73,11 +82,11 @@ public class MyButton extends Button {
     }
 
     public int getWidth() {
-        return width;
+        return w;
     }
 
     public int getHeight() {
-        return height;
+        return h;
     }
 
     public String getText() {
@@ -86,6 +95,10 @@ public class MyButton extends Button {
 
     public Rectangle getBounds() {
         return bounds;
+    }
+
+    public int getId() {
+        return id;
     }
 
     public boolean isMouseOver() {
@@ -104,5 +117,4 @@ public class MyButton extends Button {
         this.mouseOver = mouseOver;
     }
 
-    
 }

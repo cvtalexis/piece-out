@@ -1,5 +1,6 @@
 package main.modele.figures;
 
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
@@ -131,6 +132,8 @@ public abstract class FigureInterface {
     }
 
     public abstract BufferedImage getImg();
+
+    public abstract SymmetryAxis getSymmetryAxis();
 
     public double getScale() {
         return scale;

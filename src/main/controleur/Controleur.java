@@ -165,21 +165,26 @@ public class Controleur {
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
 
+        int theme = puzzle.getGame().getAccount().getTheme();
         if (!checkRotationCollision(figure, i)) {
             if (i == 1) {
                 figure.rotate();
                 puzzle.addMove();
-
-                BufferedImage img = figure.getImg();
-                img = ImageManager.rotateImg(img, 90);
-                figure.setImg(img);
+                puzzle.getGame().getGameScreen().repaint();
+                if (theme != 2) {
+                    BufferedImage img = figure.getImg();
+                    img = ImageManager.rotateImg(img, 90);
+                    figure.setImg(img);
+                }
             } else {
                 figure.rotateInv();
                 puzzle.addMove();
-
-                BufferedImage img = figure.getImg();
-                img = ImageManager.rotateImg(img, 270);
-                figure.setImg(img);
+                puzzle.getGame().getGameScreen().repaint();
+                if (theme != 2) {
+                    BufferedImage img = figure.getImg();
+                    img = ImageManager.rotateImg(img, 270);
+                    figure.setImg(img);
+                }
             }
             centerRotation(figure, figureBeforeRotation);
             undoManager.addEdit(new StateEdit(figure, figureBeforeRotation));
@@ -302,6 +307,18 @@ public class Controleur {
         if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
             puzzle.addMove();
+            puzzle.getGame().getGameScreen().repaint();
+            int theme = puzzle.getGame().getAccount().getTheme();
+
+            if (theme != 2) {
+                BufferedImage img = figure.getImg();
+                if (figure.getSymmetryAxis() == SymmetryAxis.HORIZONTAL) {
+                    img = ImageManager.symmetryImg(img, SymmetryAxis.HORIZONTAL);
+                } else {
+                    img = ImageManager.symmetryImg(img, SymmetryAxis.VERTICAL);
+                }
+                figure.setImg(img);
+            }
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             animateFigureSelection(figure);
         }

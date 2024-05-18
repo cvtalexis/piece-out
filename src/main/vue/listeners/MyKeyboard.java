@@ -5,17 +5,16 @@ import main.vue.scenes.*;
 
 import java.awt.event.*;
 
-
-public class MyKeyboard implements KeyListener{
+public class MyKeyboard implements KeyListener {
     private Game game;
 
-    public MyKeyboard(Game game){
+    public MyKeyboard(Game game) {
         this.game = game;
     }
 
     @Override
     public void keyTyped(KeyEvent e) {
-        // TODO Auto-generated method stub
+        // pas utilisé
     }
 
     @Override
@@ -23,16 +22,14 @@ public class MyKeyboard implements KeyListener{
         int keyCode = e.getKeyCode();
         switch (GameState.getCurrentState()) {
             case MENU:
-                //game.getMenu().keyPressed(keyCode);
+                // game.getMenu().keyPressed(keyCode);
                 break;
             case PUZZLE:
-                game.getPuzzle().keyPressed(keyCode);
+                Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                puzzle.keyPressed(keyCode);
                 break;
-            case CREATE:
-                game.getCreating().keyPressed(keyCode);
-                break;
-            case SETTINGS:
-                //game.getSettings().keyPressed(keyCode);
+            case CHOOSE:
+                // game.getSettings().keyPressed(keyCode);
                 break;
             default:
                 break;
@@ -41,8 +38,7 @@ public class MyKeyboard implements KeyListener{
 
     @Override
     public void keyReleased(KeyEvent e) {
-        // TODO Auto-generated method stub
-
+        // pas utilisé
     }
-    
+
 }

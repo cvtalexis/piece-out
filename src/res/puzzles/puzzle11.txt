@@ -1,0 +1,20 @@
+columns : 6
+rows : 7
+
+figures : 1
+
+decorator figure 1 :UP:VERTICAL:DOWN
+figure 1 rotation : 3
+
+win shape : L 
+win shape rotation : 3
+
+sprites:L_S_R
+--
+000D00
+000100
+001110
+001100
+001L10
+000110
+001110

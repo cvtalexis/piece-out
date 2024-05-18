@@ -4,8 +4,7 @@ public enum  GameState {
     MENU,
     ACCOUNT,
     PUZZLE,
-    CREATE,
-    SETTINGS;
+    CHOOSE;
 
     private static GameState currentState = MENU;
 

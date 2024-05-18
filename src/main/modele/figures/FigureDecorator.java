@@ -1,5 +1,6 @@
 package main.modele.figures;
 
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 import main.modele.figures.TranslationDecorator.Direction;
 
 import java.awt.Color;
@@ -10,7 +11,7 @@ import java.awt.image.*;
  * Représente un décorateur de figure.
  * Etend {@code FigureInterface} et permet de décorer une figure
  */
-public abstract class FigureDecorator extends FigureInterface {
+public abstract class FigureDecorator extends Figure {
 
     protected FigureInterface decoratedFigure;
 
@@ -20,6 +21,7 @@ public abstract class FigureDecorator extends FigureInterface {
      * @param decoratedFigure la figure à décorer
      */
     protected FigureDecorator(FigureInterface decoratedFigure) {
+        super(decoratedFigure.getShape());
         this.decoratedFigure = decoratedFigure;
 
     }
@@ -140,6 +142,11 @@ public abstract class FigureDecorator extends FigureInterface {
     @Override
     public BufferedImage getImg() {
         return decoratedFigure.getImg();
+    }
+
+    @Override
+    public SymmetryAxis getSymmetryAxis(){
+        return decoratedFigure.getSymmetryAxis();
     }
 
     @Override

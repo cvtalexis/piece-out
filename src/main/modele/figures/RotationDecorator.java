@@ -18,7 +18,6 @@ public class RotationDecorator extends FigureDecorator {
 
     @Override
     public void rotate() {
-
         int nbRotation = getShapes().length; // ou 4
         setCurrentRotation(getCurrentRotation() + 1);
         int newRotation = decoratedFigure.getCurrentRotation();

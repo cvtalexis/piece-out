@@ -14,27 +14,7 @@ public class MyMouse implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseDragged(MouseEvent e) {
-        int x = e.getX();
-        int y = e.getY();
-        switch (GameState.getCurrentState()) {
-            case MENU:
-                // game.getMenu().mouseDragged(x, y);
-                break;
-            case ACCOUNT:
-                // game.getAccount().mouseDragged(x, y);
-                break;
-            case PUZZLE:
-                // game.getPuzzle().mouseDragged(x, y);
-                break;
-            case CREATE:
-                game.getCreating().mouseDragged(x, y);
-                break;
-            case SETTINGS:
-                // game.getSettings().mouseDragged(x, y);
-                break;
-            default:
-                break;
-        }
+       // pas utilisé
     }
 
     @Override
@@ -49,13 +29,11 @@ public class MyMouse implements MouseListener, MouseMotionListener {
                 game.getAccount().mouseMoved(x, y);
                 break;
             case PUZZLE:
-                game.getPuzzle().mouseMoved(x, y);
+                Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                puzzle.mouseMoved(x, y);
                 break;
-            case CREATE:
-                game.getCreating().mouseMoved(x, y);
-                break;
-            case SETTINGS:
-                game.getSettings().mouseMoved(x, y);
+            case CHOOSE:
+                game.getPuzzlesCollection().mouseMoved(x, y);
                 break;
             default:
                 break;
@@ -75,13 +53,11 @@ public class MyMouse implements MouseListener, MouseMotionListener {
                     game.getAccount().mouseClicked(x, y);
                     break;
                 case PUZZLE:
-                    game.getPuzzle().mouseClicked(x, y);
+                    Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                    puzzle.mouseClicked(x, y);
                     break;
-                case CREATE:
-                    game.getCreating().mouseClicked(x, y);
-                    break;
-                case SETTINGS:
-                    game.getSettings().mouseClicked(x, y);
+                case CHOOSE:
+                    game.getPuzzlesCollection().mouseClicked(x, y);
                     break;
                 default:
                     break;
@@ -101,13 +77,12 @@ public class MyMouse implements MouseListener, MouseMotionListener {
                 game.getAccount().mousePressed(x, y);
                 break;
             case PUZZLE:
-                // game.getPuzzle().mousePressed(x, y);
+                Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                puzzle.mousePressed(x, y);
                 break;
-            case CREATE:
-                game.getCreating().mousePressed(x, y);
-                break;
-            case SETTINGS:
-                game.getSettings().mousePressed(x, y);
+            
+            case CHOOSE:
+                game.getPuzzlesCollection().mousePressed(x, y);
                 break;
             default:
                 break;
@@ -126,13 +101,11 @@ public class MyMouse implements MouseListener, MouseMotionListener {
                 game.getAccount().mouseReleased(x, y);
                 break;
             case PUZZLE:
-                // game.getPuzzle().mouseReleased(x, y);
+                Puzzle puzzle = game.getPuzzlesCollection().getSelectedPuzzle();
+                puzzle.mouseReleased(x, y);
                 break;
-            case CREATE:
-                game.getCreating().mouseReleased(x, y);
-                break;
-            case SETTINGS:
-                game.getSettings().mouseReleased(x, y);
+           case CHOOSE:
+                game.getPuzzlesCollection().mouseReleased(x, y);
                 break;
             default:
                 break;
@@ -141,12 +114,12 @@ public class MyMouse implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseEntered(MouseEvent e) {
-        // TODO Auto-generated method stub
+        // pas utilisé
     }
 
     @Override
     public void mouseExited(MouseEvent e) {
-        // TODO Auto-generated method stub
+        // pas utilisé
     }
 
 }

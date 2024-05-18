@@ -47,6 +47,7 @@ public class SymmetryDecorator extends FigureDecorator {
         setShape(newShape);
     }
 
+    @Override
     public SymmetryAxis getSymmetryAxis() {
         return axis;
     }

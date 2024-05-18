@@ -1,6 +1,7 @@
 package main.controleur;
 
 import main.modele.*;
+import main.modele.figures.SymmetryDecorator.SymmetryAxis;
 
 import java.io.*;
 import java.util.*;
@@ -73,9 +74,16 @@ public class ImageManager {
         figuresImg.put(Tiles.L_R_UD, sprite);
         sprite = getSprite(1, 1, 150, 100, 100, 850);
         figuresImg.put(Tiles.L_R_LR, sprite);
+        // L symetrie
+        sprite = getSprite(1, 1, 100, 150, 100, 1700);
+        figuresImg.put(Tiles.L_S_R, sprite);
 
         sprite = getSprite(0, 1, 100, 150, 100, 1850);
         figuresImg.put(Tiles.Z_LR, sprite);
+
+        // J symetrie
+        sprite = getSprite(1, 1, 100, 150, 200, 1700);
+        figuresImg.put(Tiles.J_S_L, sprite);
 
     }
 
@@ -98,6 +106,31 @@ public class ImageManager {
         at.translate((newW - w) / 2, (newH - h) / 2); // Déplacer l'image au centre
         at.rotate(Math.toRadians(angle), w / 2.0, h / 2.0); // Tourner l'image autour de son centre
 
+        // Appliquer la transformation à l'image
+        g2D.setTransform(at);
+        g2D.drawImage(img, 0, 0, null);
+        g2D.dispose();
+
+        return newImg;
+    }
+
+    public static BufferedImage symmetryImg(BufferedImage img, SymmetryAxis axis) {
+        int w = img.getWidth();
+        int h = img.getHeight();
+
+        // Créer une nouvelle image pour stocker l'image symétrique
+        BufferedImage newImg = new BufferedImage(w, h, img.getType());
+        Graphics2D g2D = newImg.createGraphics();
+
+        // Créer une transformation d'affinité pour effectuer la symétrie
+        AffineTransform at = new AffineTransform();
+        if (axis == SymmetryAxis.HORIZONTAL) {
+            at.scale(1, -1);
+            at.translate(0, -h);
+        } else if (axis == SymmetryAxis.VERTICAL) {
+            at.scale(-1, 1);
+            at.translate(-w, 0);
+        }
         // Appliquer la transformation à l'image
         g2D.setTransform(at);
         g2D.drawImage(img, 0, 0, null);
@@ -168,8 +201,13 @@ public class ImageManager {
         public static final String L_R = "L_R";
         public static final String L_R_UD = "L_R_UD";
         public static final String L_R_LR = "L_R_LR";
+        public static final String L_S_L = "L_S_L";
+        public static final String L_S_R = "L_S_R";
 
         public static final String Z_LR = "Z_LR";
+
+        public static final String J_S_L = "J_S_L";
+
     }
 
 }

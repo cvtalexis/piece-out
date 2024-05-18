@@ -8,8 +8,11 @@ import main.vue.utils.*;
 import static main.vue.scenes.GameState.*;
 
 public class Account implements ScenesMethods {
-    private MyButton bMenu;
     private String data;
+    private MyButton bMenu;
+    private MyButton bTheme1;
+    private MyButton bTheme2;
+    private int theme = 1;
 
     public Account() {
         intButtons();
@@ -39,14 +42,18 @@ public class Account implements ScenesMethods {
         int h = 30;
         int x = 5;
         int y = 5;
-        int yOffset = 100;
+        int yOffset = 60;
 
         bMenu = new MyButton("MENU", x, y, w, h);
+        bTheme1 = new MyButton("THEME Original", 450, y, w + 50, h + 20);
+        bTheme2 = new MyButton("THEME Tetris", 450, y + yOffset, w + 50, h + 20);
     }
 
     @Override
     public void render(Graphics g) {
         bMenu.draw(g);
+        bTheme1.draw(g);
+        bTheme2.draw(g);
         drawData(g);
 
     }
@@ -66,14 +73,26 @@ public class Account implements ScenesMethods {
     public void mouseClicked(int x, int y) {
         if (bMenu.getBounds().contains(x, y)) {
             setCurrentState(MENU);
+        } else if (bTheme1.getBounds().contains(x, y)) {
+            theme = 1;
+            System.out.println("Theme Original");
+        } else if (bTheme2.getBounds().contains(x, y)) {
+            theme = 2;
+            System.out.println("Theme Tetris");
         }
     }
 
     @Override
     public void mouseMoved(int x, int y) {
         bMenu.setMouseOver(false);
+        bTheme1.setMouseOver(false);
+        bTheme2.setMouseOver(false);
         if (bMenu.getBounds().contains(x, y)) {
             bMenu.setMouseOver(true);
+        } else if (bTheme1.getBounds().contains(x, y)) {
+            bTheme1.setMouseOver(true);
+        } else if (bTheme2.getBounds().contains(x, y)) {
+            bTheme2.setMouseOver(true);
         }
     }
 
@@ -81,23 +100,28 @@ public class Account implements ScenesMethods {
     public void mousePressed(int x, int y) {
         if (bMenu.getBounds().contains(x, y)) {
             bMenu.setMousePressed(true);
+        } else if (bTheme1.getBounds().contains(x, y)) {
+            bTheme1.setMousePressed(true);
+        } else if (bTheme2.getBounds().contains(x, y)) {
+            bTheme2.setMousePressed(true);
         }
     }
 
     @Override
     public void mouseReleased(int x, int y) {
         bMenu.resetBooleans();
-    }
-
-    @Override
-    public void mouseDragged(int x, int y) {
-        // TODO Auto-generated method stub
+        bTheme1.resetBooleans();
+        bTheme2.resetBooleans();
     }
 
     @Override
     public void keyPressed(int keyCode) {
         // TODO Auto-generated method stub
 
+    }
+
+    public int getTheme() {
+        return theme;
     }
 
 }
