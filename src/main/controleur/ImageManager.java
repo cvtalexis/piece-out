@@ -140,7 +140,7 @@ public class ImageManager {
     }
 
     public static BufferedImage getSpriteSheet() {
-        String imgPath = "src/res/figuresSprites/figuresSheet2.png";
+        String imgPath = "../src/res/figuresSprites/figuresSheet2.png";
         BufferedImage img = null;
         try {
             File file = new File(imgPath);
@@ -156,7 +156,7 @@ public class ImageManager {
     }
 
     public static BufferedImage getBackgroundImg() {
-        String imgPath = "src/res/figuresSprites/background.png";
+        String imgPath = "../src/res/figuresSprites/background.png";
         BufferedImage img = null;
         try {
             File file = new File(imgPath);

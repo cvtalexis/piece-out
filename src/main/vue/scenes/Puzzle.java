@@ -17,7 +17,7 @@ import java.awt.image.*;
 import javax.swing.Timer;
 
 public class Puzzle implements ScenesMethods {
-    private static final String PATH = "src/res/puzzles/";
+    private static final String PATH = "../src/res/puzzles/";
     private static final int WIDTH = 300; // largeur de la fenêtre
 
     private Game game;
@@ -43,8 +43,6 @@ public class Puzzle implements ScenesMethods {
     // data
     private long time;
     private int moveCount;
-    private long endTime;
-    private boolean isTimeStopped = false;
 
     // flags
     private boolean flag = true;
@@ -223,7 +221,7 @@ public class Puzzle implements ScenesMethods {
         String formatTime = String.format("%02d:%02d", min, sec);
 
         try {
-            List<String> lines = Files.readAllLines(Paths.get("src/res/data/data.txt"));
+            List<String> lines = Files.readAllLines(Paths.get("../src/res/data/data.txt"));
             boolean found = false;
             for (int i = 0; i < lines.size(); i++) {
                 if (lines.get(i).contains("Puzzle N°" + puzzleId)) {
@@ -242,7 +240,7 @@ public class Puzzle implements ScenesMethods {
                 lines.add("Moves: " + moveCount);
                 lines.add("");
             }
-            Files.write(Paths.get("src/res/data/data.txt"), lines);
+            Files.write(Paths.get("../src/res/data/data.txt"), lines);
 
         } catch (Exception e) {
             System.out.println("Erreur dans la sauvegarde de données");
@@ -443,7 +441,7 @@ public class Puzzle implements ScenesMethods {
 
         Color color = f.getColor();
         if (color != null) {
-            drawFigureAnimation(g, f);
+           drawFigureAnimation(g, f);
         } else {
             g.drawImage(img, x, y, width, height, null);
         }
@@ -666,14 +664,7 @@ public class Puzzle implements ScenesMethods {
     }
 
     public long getTime() {
-        if(isTimeStopped){
-            return endTime;
-        }
         return System.currentTimeMillis() - time;
-    }
-
-    public void startTime(){
-        time = System.currentTimeMillis();
     }
 
     public int getMoveCount() {

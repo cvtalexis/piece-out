@@ -321,10 +321,15 @@ public class Controleur {
             }
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             animateFigureSelection(figure);
-        }
-        if (figure.checkWin(puzzle.getWinShape())) {
-            figure.setColor(Color.green);
-            puzzle.setCompleted(true);
+
+            if (figure.checkWin(puzzle.getWinShape())) {
+                //figure.setColor(Color.green);
+                animatePuzzleCompletion(figure);
+                puzzle.setCompleted(true);
+    
+            }
+        }else{
+            animateInvalidMove(figure);
 
         }
     }
@@ -384,7 +389,7 @@ public class Controleur {
 
     private void animatePuzzleCompletion(FigureInterface figure) {
         BufferedImage img = figure.getImg();
-        Timer timer = new Timer(300, new ActionListener() {
+        Timer timer = new Timer(50, new ActionListener() {
             private int counter = 0;
     
             @Override
@@ -393,8 +398,8 @@ public class Controleur {
                     ((Timer) e.getSource()).stop();
                     return;
                 }
-                figure.setImg(counter % 2 == 0 ? null : img);
-                // figure.setColor(counter % 2 == 0 ? Color.GREEN : null);
+               // figure.setImg(counter % 2 == 0 ? null : img);
+                figure.setColor(counter % 2 == 0 ? Color.GREEN : null);
                 counter++;
             }
         });

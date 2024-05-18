@@ -4,7 +4,7 @@ import javax.sound.sampled.*;
 import java.io.*;
 
 public class SoundPlayer {
-    private static final String SOUND_PATH = "src/res/audios/" ;
+    private static final String SOUND_PATH = "../src/res/audios/" ;
     private static Clip clip;
     private static String audioFile;
 

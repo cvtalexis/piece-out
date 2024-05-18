@@ -22,7 +22,7 @@ public class Account implements ScenesMethods {
 
     private void loadData() {
         try {
-            List<String> lines = Files.readAllLines(Paths.get("src/res/data/data.txt"));
+            List<String> lines = Files.readAllLines(Paths.get("../src/res/data/data.txt"));
             StringBuilder sb = new StringBuilder();
             for (String line : lines) {
                 sb.append(line);
