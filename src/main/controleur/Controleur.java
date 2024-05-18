@@ -319,6 +319,7 @@ public class Controleur {
                 }
                 figure.setImg(img);
             }
+            centerSymmetry(figure);
             undoManager.addEdit(new StateEdit(figure, figureBeforeSymmetry));
             animateFigureSelection(figure);
 
@@ -336,14 +337,41 @@ public class Controleur {
 
     private boolean checkSymmetryCollision(FigureInterface figure) {
         figure.applySymmetry();
+        centerSymmetry(figure);
 
         if (checkCollision(figure, 0, 0)) {
             figure.applySymmetry();
+            centerSymmetry(figure);
             return true;
         }
 
         figure.applySymmetry();
+        centerSymmetry(figure);
         return false;
+    }
+
+    private void centerSymmetry(FigureInterface figure) {
+        // la méthode ajuste la position de la figure uniquement pour les symétries verticales, pour qu'elles soient centrées par rapport à l'axe de symétrie
+        if(figure.getSymmetryAxis() == SymmetryAxis.VERTICAL){
+            int newX = figure.getX();
+            if(figure.getShape()[0][0] == 0){
+                for (int i = 0; i < figure.getShape()[0].length; i++) {
+                    if (figure.getShape()[0][i] == 0)
+                        newX -= 1;
+                    else
+                        break;
+                }
+            } else {
+                for (int i = 1; i < figure.getShape()[0].length; i++) {
+                    if (figure.getShape()[0][i] == 0)
+                        newX += 1;
+                    else
+                        break;
+                }
+            }
+            figure.setX(newX);
+
+        }
     }
 
     public void animateFigureSelection(FigureInterface figure) {
@@ -436,11 +464,13 @@ public class Controleur {
         }
 
         private void setFigure(FigureInterface figure1, FigureInterface figure2) {
-            if (figure1.getCurrentRotation() != figure2.getCurrentRotation()) {
-                figure1.setCurrentRotation(figure2.getCurrentRotation());
+            if (figure1.getShape() != figure2.getShape()) { // pour les cas de rotations ET symétries
+                if (figure1.getCurrentRotation() != figure2.getCurrentRotation()) { // pour les cas de rotations uniquement
+                    figure1.setCurrentRotation(figure2.getCurrentRotation());
+                    changeDirectionWithRotation(figure1);
+                    changeSymmetryAxisWithRotation(figure1);
+                }
                 figure1.setShape(figure2.getShape());
-                changeDirectionWithRotation(figure1);
-                changeSymmetryAxisWithRotation(figure1);
                 animateFigureSelection(figure1);
                 figure1.setImg(figure2.getImg());
             }
