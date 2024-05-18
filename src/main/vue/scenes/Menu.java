@@ -3,13 +3,17 @@ package main.vue.scenes;
 import java.awt.*;
 
 import main.vue.utils.MyButton;
+import main.vue.Game;
 import main.vue.utils.*;
 
 public class Menu implements ScenesMethods {
 
+    private Game game;
+
     private MyButton bAccount, bPuzzles, bCreate, bSettings, bQuit;
 
-    public Menu() {
+    public Menu(Game game) {
+        this.game = game;
         intButtons();
 
     }
@@ -44,6 +48,7 @@ public class Menu implements ScenesMethods {
         if (bAccount.getBounds().contains(x, y)) {
             GameState.setCurrentState(GameState.ACCOUNT);
         } else if (bPuzzles.getBounds().contains(x, y)) {
+            game.getPuzzle().startTime();
             GameState.setCurrentState(GameState.PUZZLE);
         } else if (bSettings.getBounds().contains(x, y)) {
             GameState.setCurrentState(GameState.SETTINGS);

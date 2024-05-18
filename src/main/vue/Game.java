@@ -40,7 +40,7 @@ public class Game extends JFrame implements Runnable {
     }
 
     private void initClasses() {
-        menu = new Menu();
+        menu = new Menu(this);
         account = new Account();
         gameScreen = new GameScreen(this);
         puzzle = new Puzzle(this, puzzleNumber);

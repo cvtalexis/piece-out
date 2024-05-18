@@ -669,6 +669,10 @@ public class Puzzle implements ScenesMethods {
         return System.currentTimeMillis() - time;
     }
 
+    public void startTime(){
+        time = System.currentTimeMillis();
+    }
+
     public int getMoveCount() {
         return moveCount;
     }
