@@ -81,12 +81,14 @@ public class Game extends JFrame implements Runnable {
      * Met à jour le puzzle en vérifiant s'il y a des mises à jour disponibles.
      */
     public void update() {
-        if (puzzle.update()) {
-            puzzleNumber++;
-            puzzle = new Puzzle(this, puzzleNumber);
-            puzzle.initFiguresDecorators();
-            repaint();
-        }
+
+    }
+
+    public void nextPuzzle() {
+        puzzleNumber++;
+        puzzle = new Puzzle(this, puzzleNumber);
+        puzzle.initFiguresDecorators();
+        repaint();
     }
 
     /**

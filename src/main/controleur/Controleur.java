@@ -66,7 +66,7 @@ public class Controleur {
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
 
             if (figure.checkWin(puzzle.getWinShape())) {
-                figure.setColor(Color.green);
+                animatePuzzleCompletion(figure);
                 puzzle.setCompleted(true);
             }
         }
@@ -188,7 +188,7 @@ public class Controleur {
             animateFigureSelection(figure);
 
             if (figure.checkWin(puzzle.getWinShape())) {
-                figure.setColor(Color.green);
+                animatePuzzleCompletion(figure);
                 puzzle.setCompleted(true);
 
             }
@@ -365,6 +365,26 @@ public class Controleur {
         timer.start();
     }
 
+    private void animatePuzzleCompletion(FigureInterface figure) {
+        BufferedImage img = figure.getImg();
+        Timer timer = new Timer(300, new ActionListener() {
+            private int counter = 0;
+    
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (counter >= 10) {
+                    ((Timer) e.getSource()).stop();
+                    return;
+                }
+                figure.setImg(counter % 2 == 0 ? null : img);
+                // figure.setColor(counter % 2 == 0 ? Color.GREEN : null);
+                counter++;
+            }
+        });
+        timer.start();
+    }
+    
+
     /** UNDO/REDO **/
 
     private class StateEdit extends AbstractUndoableEdit {
@@ -399,6 +419,7 @@ public class Controleur {
                 figure1.setShape(figure2.getShape());
                 changeDirectionWithRotation(figure1);
                 changeSymmetryAxisWithRotation(figure1);
+                animateFigureSelection(figure1);
                 figure1.setImg(figure2.getImg());
             }
             figure1.setX(figure2.getX());

@@ -14,6 +14,7 @@ import java.util.List;
 import java.nio.file.*;
 import java.awt.event.*;
 import java.awt.image.*;
+import javax.swing.Timer;
 
 public class Puzzle implements ScenesMethods {
     private static final String PATH = "src/res/puzzles/";
@@ -186,13 +187,19 @@ public class Puzzle implements ScenesMethods {
             SoundPlayer.playAudio("win.wav");
             isCompleted = false;
             isKeyboardBlocked = true;
-            try {
-                saveData(puzzleNumber);
-                Thread.sleep(3000); // Pause de 3 secondes
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            isKeyboardBlocked = false;
+            
+            Timer timer = new Timer(3000, new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    saveData(puzzleNumber);
+                    ((Timer) e.getSource()).stop();
+                    isKeyboardBlocked = false;
+                    game.nextPuzzle();
+                }
+            });
+            timer.setRepeats(false);
+            timer.start();
+
             return true;
         }
         return false;
@@ -415,6 +422,9 @@ public class Puzzle implements ScenesMethods {
     }
 
     private void drawFigureImg(Graphics g, FigureInterface f) {
+        if(f.getImg() == null) {
+            return;
+        }
         BufferedImage img = f.getImg();
         int x = (int) (f.getX() * gridCellSize + puzzleX - (f.getScale() - 1) * img.getWidth() / 2);
         int y = (int) (f.getY() * gridCellSize + puzzleY - (f.getScale() - 1) * img.getHeight() / 2);
