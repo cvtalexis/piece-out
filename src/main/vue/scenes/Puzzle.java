@@ -43,6 +43,8 @@ public class Puzzle implements ScenesMethods {
     // data
     private long time;
     private int moveCount;
+    private long endTime;
+    private boolean isTimeStopped = false;
 
     // flags
     private boolean flag = true;
@@ -185,15 +187,18 @@ public class Puzzle implements ScenesMethods {
         int puzzleNumber = game.getPuzzleNumber();
         if (isCompleted && puzzleNumber != 10) {
             SoundPlayer.playAudio("win.wav");
+            saveData(puzzleNumber);
             isCompleted = false;
             isKeyboardBlocked = true;
+            endTime = System.currentTimeMillis() - time;
+            isTimeStopped = true;
             
             Timer timer = new Timer(3000, new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    saveData(puzzleNumber);
                     ((Timer) e.getSource()).stop();
                     isKeyboardBlocked = false;
+                    isTimeStopped = false;
                     game.nextPuzzle();
                 }
             });
@@ -658,6 +663,9 @@ public class Puzzle implements ScenesMethods {
     }
 
     public long getTime() {
+        if(isTimeStopped){
+            return endTime;
+        }
         return System.currentTimeMillis() - time;
     }
 
