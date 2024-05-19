@@ -1,0 +1,20 @@
+columns : 6
+rows : 7
+
+figures : 1
+
+decorator figure 1 :UP:DOWN:HORIZONTALE
+figure 1 rotation : 3
+
+win shape : L 
+win shape rotation : 1
+
+sprites:J_S_L
+--
+00D100
+000100
+001100
+001100
+001J00
+000100
+001100
