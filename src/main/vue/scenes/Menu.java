@@ -54,7 +54,7 @@ public class Menu implements ScenesMethods {
         } else if (bChoose.getBounds().contains(x, y)) {
             GameState.setCurrentState(GameState.CHOOSE);
         } else if (bQuit.getBounds().contains(x, y)) {
-            clearFile("../src/res/data/data.txt");
+            //clearFile("../src/res/data/data.txt");
             System.exit(0);
         }
     }

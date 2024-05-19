@@ -62,6 +62,8 @@ public class Controleur {
 
         if (!checkCollision(figure, dx, dy)) {
             figure.move(direction);
+            SoundPlayer.playAudio("move.wav");
+
             puzzle.getGame().getGameScreen().repaint();
             SoundPlayer.playAudio("move.wav");
             puzzle.addMove();
@@ -171,7 +173,7 @@ public class Controleur {
         if (!checkRotationCollision(figure, i)) {
             if (i == 1) {
                 figure.rotate();
-                SoundPlayer.playAudio("move.wav");
+                SoundPlayer.playAudio("rotate.wav");
                 puzzle.addMove();
                 puzzle.getGame().getGameScreen().repaint();
                 if (theme != 2) {
@@ -325,8 +327,8 @@ public class Controleur {
         FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
         if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
+            SoundPlayer.playAudio("rotate.wav");
             puzzle.addMove();
-            SoundPlayer.playAudio("move.wav");
             puzzle.getGame().getGameScreen().repaint();
             int theme = puzzle.getGame().getAccount().getTheme();
 

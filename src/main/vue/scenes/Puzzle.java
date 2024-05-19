@@ -196,9 +196,9 @@ public class Puzzle implements ScenesMethods {
 
     /** MISE A JOUR DU PUZZLE **/
 
-    public boolean update(){
+    public boolean update() {
         int puzzleId = game.getPuzzlesCollection().getSelectedButton().getId();
-        if(isCompleted && puzzleId < 12){
+        if (isCompleted && puzzleId < 12) {
             SoundPlayer.playAudio("win.wav");
             saveData(puzzleId);
             isKeyboardBlocked = true;
@@ -431,7 +431,7 @@ public class Puzzle implements ScenesMethods {
     }
 
     private void drawFigureImg(Graphics g, FigureInterface f) {
-        if(f.getImg() == null) {
+        if (f.getImg() == null) {
             return;
         }
         BufferedImage img = f.getImg();
@@ -442,7 +442,7 @@ public class Puzzle implements ScenesMethods {
 
         Color color = f.getColor();
         if (color != null) {
-           drawFigureAnimation(g, f);
+            drawFigureAnimation(g, f);
         } else {
             g.drawImage(img, x, y, width, height, null);
         }
@@ -559,14 +559,16 @@ public class Puzzle implements ScenesMethods {
 
                 if (fig.containsPoint(localX, localY, w, h, lx, ly)) {
                     selectFigure(i);
-                    if (fig.getShape()[ly][lx] == 2) {  // si on clique sur le centre
+                    if (fig.getShape()[ly][lx] == 2) { // si on clique sur le centre
                         if (fig.getSymmetryAxis() == null) {
                             controleur.rotateFigure(1); // tourner la figure
-                        }else{
-                            controleur.symmetryFigure();    // effectuer symetrie
+                        } else {
+                            controleur.symmetryFigure(); // effectuer symetrie
                         }
                     } else {
                         controleur.animateFigureSelection(fig);
+                        SoundPlayer.playAudio("select.wav");
+
                     }
                     break;
                 }
