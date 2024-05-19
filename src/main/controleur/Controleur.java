@@ -63,6 +63,7 @@ public class Controleur {
         if (!checkCollision(figure, dx, dy)) {
             figure.move(direction);
             puzzle.getGame().getGameScreen().repaint();
+            SoundPlayer.playAudio("move.wav");
             puzzle.addMove();
             undoManager.addEdit(new StateEdit(figure, figureBeforeMove));
 
@@ -201,6 +202,7 @@ public class Controleur {
             }
         } else{
             animateInvalidMove(figure);
+            SoundPlayer.playAudio("nomove.wav");
         }
 
         // correction des bords sortants du puzzle
@@ -256,7 +258,7 @@ public class Controleur {
     /**
      * Change les translations de la figure, après la rotation.
      * 
-     * @param block bloc dont la direction doit être modifiée
+     * @param /*block bloc dont la direction doit être modifiée
      */
     private void changeDirectionWithRotation(FigureInterface figure) {
         while (figure.getSui() != null) {
@@ -309,6 +311,7 @@ public class Controleur {
         if (!checkSymmetryCollision(figure)) {
             figure.applySymmetry();
             puzzle.addMove();
+            SoundPlayer.playAudio("move.wav");
             puzzle.getGame().getGameScreen().repaint();
             int theme = puzzle.getGame().getAccount().getTheme();
 
@@ -333,7 +336,7 @@ public class Controleur {
             }
         }else{
             animateInvalidMove(figure);
-
+            SoundPlayer.playAudio("nomove.wav");
         }
     }
 

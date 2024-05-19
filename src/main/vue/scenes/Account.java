@@ -1,6 +1,7 @@
 package main.vue.scenes;
 
 import java.awt.*;
+import java.io.IOException;
 import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,30 +15,41 @@ public class Account implements ScenesMethods {
     private MyButton bTheme1;
     private MyButton bTheme2;
     private int theme = 1;
+    //private ArrayList<Object> dataList;/
+    private List<String[]> dataList;
 
     public Account() {
         intButtons();
-        loadData();
+        dataList = loadData();
 
     }
 
-    private void loadData() {
+    private List<String[]> loadData() {
+        List<String[]> dataList = new ArrayList<>();
         try {
-            List<String> lines = Files.readAllLines(Paths.get("res/data/data.txt"));
-            StringBuilder sb = new StringBuilder();
-            for (String line : lines) {
-                sb.append(line);
-                sb.append("\n");
-            }
-            data = sb.toString();
+            List<String> lines = Files.readAllLines(Paths.get("../src/res/data/data.txt"));  // Correct path to your data file
+            String puzzleId = null;
+            String formatTime = null;
+            String moveCount = null;
 
-        } catch (Exception e) {
-            data = "Erreur lors du chargement de données";
-            System.out.println(data);
+            for (String line : lines) {
+                line = line.trim();
+                if (line.startsWith("Puzzle N°")) {
+                    puzzleId = line.split("N°")[1].trim();
+                } else if (line.startsWith("Time:")) {
+                    formatTime = line.split("Time:")[1].trim();
+                } else if (line.startsWith("Moves:")) {
+                    moveCount = line.split("Moves:")[1].trim();
+                    if (puzzleId != null && formatTime != null && moveCount != null) {
+                        dataList.add(new String[]{puzzleId, formatTime, moveCount});
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Erreur lors du chargement de données");
             e.printStackTrace();
         }
-
-
+        return dataList;
     }
 
     private void intButtons() {
@@ -62,13 +74,56 @@ public class Account implements ScenesMethods {
     }
 
     private void drawData(Graphics g) {
-        g.setColor(Color.BLACK);
+        /*g.setColor(Color.BLACK);
         g.setFont(new Font("Arial", Font.PLAIN, 25));
         int x = 25;
         int y = 100;
         for (String line : data.split("\n")) {
             g.drawString(line, x, y);
             y += g.getFontMetrics().getHeight();
+        }*/
+
+        g.setColor(Color.BLACK);
+        g.setFont(new Font("Arial", Font.PLAIN, 25));
+
+        // Affichage de "PUZZLES COMPLETS"
+        String title = "PUZZLES COMPLETS";
+        g.drawString(title, 150, 150);
+
+        // Affichage du nombre de puzzles complets
+        String puzzlesCompleted = dataList.size() + "/20";
+        g.drawString(puzzlesCompleted, 200, 180);
+
+        // Affichage de "Scores:"
+        g.drawString("Scores:", 25, 200);
+
+        // Affichage des scores dans un tableau
+        int tableX = 50; // Position X du tableau
+        int tableY = 220; // Position Y du tableau
+
+        int columnWidth = 175; // Largeur des colonnes
+
+        // Dessin des bordures du tableau
+        g.drawRect(tableX, tableY, columnWidth * 3, (dataList.size() + 1) * g.getFontMetrics().getHeight());
+        g.drawLine(tableX + columnWidth, tableY, tableX + columnWidth, tableY + (dataList.size() + 1) * g.getFontMetrics().getHeight());
+        g.drawLine(tableX + columnWidth * 2, tableY, tableX + columnWidth * 2, tableY + (dataList.size() + 1) * g.getFontMetrics().getHeight());
+
+        // Affichage des titres de colonnes
+        g.drawString("Puzzle", tableX + 10, tableY + g.getFontMetrics().getHeight());
+        g.drawString("Temps", tableX + columnWidth + 10, tableY + g.getFontMetrics().getHeight());
+        g.drawString("Mouvements", tableX + columnWidth * 2 + 10, tableY + g.getFontMetrics().getHeight());
+
+        // Affichage des données dans le tableau
+        for (int i = 0; i < dataList.size(); i++) {
+            String[] score = dataList.get(i);
+            if (score.length >= 3) {
+                int y = tableY + (i + 2) * g.getFontMetrics().getHeight();
+                g.drawString(score[0], tableX + 10, y);
+                g.drawString(score[1], tableX + columnWidth + 10, y);
+                g.drawString(score[2], tableX + columnWidth * 2 + 10, y);
+            } else {
+                System.out.println("ERREUR: Données insuffisantes pour l'affichage.");
+            }
         }
     }
 
