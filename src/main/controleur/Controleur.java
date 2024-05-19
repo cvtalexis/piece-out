@@ -161,7 +161,7 @@ public class Controleur {
      */
     public void rotateFigure(int i) {
         FigureInterface figure = puzzle.getBlock();
-        if (figure == null) {
+        if (figure == null || !canRotate(figure)) {
             return;
         }
         FigureInterface figureBeforeRotation = figure.getFigureCopy();
@@ -298,11 +298,25 @@ public class Controleur {
         }
     }
 
+    private boolean canRotate(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            RotationDecorator td = FigureInterface.convertIntoRotationDecorator(figure);
+            if (td != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** SYMETRIE **/
 
     public void symmetryFigure() {
         FigureInterface figure = puzzle.getBlock();
-        if (figure == null) {
+        if (figure == null || !canSymmetry(figure)) {
             return;
         }
         FigureInterface figureBeforeSymmetry = figure.getFigureCopy();
@@ -374,6 +388,20 @@ public class Controleur {
             figure.setX(newX);
 
         }
+    }
+
+    private boolean canSymmetry(FigureInterface figure) {
+        while (figure.getSui() != null) {
+            figure = figure.getSui();
+        }
+        while (figure.getPrev() != null) {
+            figure = figure.getPrev();
+            SymmetryDecorator td = FigureInterface.convertIntoSymmetryDecorator(figure);
+            if (td != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void animateFigureSelection(FigureInterface figure) {

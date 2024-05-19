@@ -85,6 +85,14 @@ public abstract class FigureInterface {
         return null;
     }
 
+    public static RotationDecorator convertIntoRotationDecorator(FigureInterface figure) {
+        if (figure instanceof RotationDecorator) {
+            RotationDecorator td = (RotationDecorator) figure;
+            return td;
+        }
+        return null;
+    }
+
     /**
      * 
      * Vérifie si le point spécifié (localX, localY) est contenu à l'intérieur des

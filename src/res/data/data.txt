@@ -2,3 +2,19 @@
 2,00:04,9
 3,00:03,8
 
+Puzzle N°1
+Time: 00:09
+Moves: 11
+
+Puzzle N°2
+Time: 00:03
+Moves: 9
+
+Puzzle N°11
+Time: 00:05
+Moves: 14
+
+Puzzle N°3
+Time: 00:11
+Moves: 20
+
