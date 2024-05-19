@@ -448,7 +448,8 @@ public class Controleur {
 
     private void animatePuzzleCompletion(FigureInterface figure) {
         BufferedImage img = figure.getImg();
-        Timer timer = new Timer(50, new ActionListener() {
+        Color figureColor = figure.getColor();
+        Timer timer = new Timer(300, new ActionListener() {
             private int counter = 0;
     
             @Override
@@ -457,8 +458,11 @@ public class Controleur {
                     ((Timer) e.getSource()).stop();
                     return;
                 }
-               // figure.setImg(counter % 2 == 0 ? null : img);
-                figure.setColor(counter % 2 == 0 ? Color.GREEN : null);
+                if (img != null) {
+                    figure.setImg(counter % 2 == 0 ? null : img);
+                } else {
+                    figure.setColor(counter % 2 == 0 ? Color.GREEN : figureColor);
+                }
                 counter++;
             }
         });
