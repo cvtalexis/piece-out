@@ -4,6 +4,7 @@ import main.vue.scenes.*;
 import main.modele.figures.*;
 import main.modele.figures.TranslationDecorator.Direction;
 import main.modele.figures.SymmetryDecorator.SymmetryAxis;
+import main.vue.utils.SoundPlayer;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -169,6 +170,7 @@ public class Controleur {
         if (!checkRotationCollision(figure, i)) {
             if (i == 1) {
                 figure.rotate();
+                SoundPlayer.playAudio("move.wav");
                 puzzle.addMove();
                 puzzle.getGame().getGameScreen().repaint();
                 if (theme != 2) {

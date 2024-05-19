@@ -2,6 +2,7 @@ package main.vue.scenes;
 
 import java.awt.*;
 import java.nio.file.*;
+import java.util.ArrayList;
 import java.util.List;
 
 import main.vue.utils.*;
@@ -22,7 +23,7 @@ public class Account implements ScenesMethods {
 
     private void loadData() {
         try {
-            List<String> lines = Files.readAllLines(Paths.get("../src/res/data/data.txt"));
+            List<String> lines = Files.readAllLines(Paths.get("res/data/data.txt"));
             StringBuilder sb = new StringBuilder();
             for (String line : lines) {
                 sb.append(line);
@@ -35,6 +36,8 @@ public class Account implements ScenesMethods {
             System.out.println(data);
             e.printStackTrace();
         }
+
+
     }
 
     private void intButtons() {
