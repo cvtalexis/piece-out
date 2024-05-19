@@ -29,7 +29,7 @@ public class PuzzlesCollection implements ScenesMethods {
         int height = 50;
 
         int id = 1;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 MyButton button = new MyButton("Puzzle" + id, x, y, width, height, id);
                 puzzles.add(button);

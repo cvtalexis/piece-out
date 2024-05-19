@@ -1,0 +1,18 @@
+columns : 6
+rows : 5
+
+figures : 1
+
+decorator figure 1 :rotation:UP:DOWN
+figure 1 rotation : 3
+
+win shape : J
+win shape rotation : 2
+
+sprites:J_R3_UD
+--
+01J00
+01111
+01111
+0D111
+00011

@@ -91,7 +91,7 @@ public class Account implements ScenesMethods {
         g.drawString(title, 150, 150);
 
         // Affichage du nombre de puzzles complets
-        String puzzlesCompleted = dataList.size() + "/20";
+        String puzzlesCompleted = dataList.size() + "/16";
         g.drawString(puzzlesCompleted, 200, 180);
 
         // Affichage de "Scores:"

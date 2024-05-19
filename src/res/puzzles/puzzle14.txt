@@ -1,0 +1,27 @@
+columns : 6
+rows : 8
+
+figures : 3
+
+decorator figure 1 :rotation:UP:DOWN
+figure 1 rotation : 0
+
+decorator figure 2 :rotation
+figure 2 rotation : 3
+
+decorator figure 3 :VERTICAL:UP:DOWN
+figure 3 rotation : 0
+
+win shape : I
+win shape rotation : 0
+
+sprites :I_R_UD:L_R2:T_S4_UD
+--
+000I00
+011110
+01L1T1
+011110
+011110
+000D11
+000110
+000100

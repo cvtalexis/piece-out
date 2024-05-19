@@ -50,7 +50,7 @@ public class ImageManager {
         sprite = getSprite(3, 0, 50, 50, 50, 50);
         figuresImg.put(Tiles.O_TILE, sprite);
 
-        // L translation et rotation
+        // I translation et rotation
         sprite = getSprite(0, 1, 50, 150, 50, 50);
         // sprite = ImgEdit.rotateImg(sprite, 90);
         figuresImg.put(Tiles.I_R_UD, sprite);
@@ -65,18 +65,30 @@ public class ImageManager {
         // T rotatation translation
         sprite = getSprite(1, 2, 100, 150, 150, 250);
         figuresImg.put(Tiles.T_R_UD, sprite);
+        sprite = getSprite(1, 1, 100, 150, 150,500);
+        figuresImg.put(Tiles.T_R1_UD, sprite);
+        // T symétrie
+        sprite = getSprite(1, 1, 150, 100, 300, 2000);
+        sprite = ImageManager.rotateImg(sprite, 270);
+        figuresImg.put(Tiles.T_S4_UD, sprite);
 
         // L rotation
         sprite = getSprite(1, 2, 150, 100, 100, 350);
         figuresImg.put(Tiles.L_R, sprite);
+        sprite = getSprite(1, 1, 100, 150, 250, 650);
+        figuresImg.put(Tiles.L_R2, sprite);
 
         sprite = getSprite(1, 1, 100, 150, 250, 800);
         figuresImg.put(Tiles.L_R_UD, sprite);
         sprite = getSprite(1, 1, 150, 100, 100, 850);
         figuresImg.put(Tiles.L_R_LR, sprite);
+        sprite = getSprite(1, 1, 150, 100, 350, 850);
+        figuresImg.put(Tiles.L_R3_LR, sprite);
         // L symetrie
         sprite = getSprite(1, 1, 100, 150, 100, 1700);
         figuresImg.put(Tiles.L_S_R, sprite);
+        sprite = getSprite(0, 1, 100, 150, 100, 1700);
+        figuresImg.put(Tiles.L_S_L, sprite);
 
         sprite = getSprite(0, 1, 100, 150, 100, 1850);
         figuresImg.put(Tiles.Z_LR, sprite);
@@ -84,6 +96,9 @@ public class ImageManager {
         // J symetrie
         sprite = getSprite(1, 1, 100, 150, 200, 1700);
         figuresImg.put(Tiles.J_S_L, sprite);
+        // J rotation 
+        sprite = getSprite(1, 1, 100, 150, 250, 1550);
+        figuresImg.put(Tiles.J_R3_UD, sprite);
 
     }
 
@@ -197,16 +212,22 @@ public class ImageManager {
         public static final String T_R = "T_R";
         public static final String T_R_LR = "T_R_LR";
         public static final String T_R_UD = "T_R_UD";
+        public static final String T_R1_UD = "T_R1_UD";
+        public static final String T_S4_UD = "T_S4_UD";
 
         public static final String L_R = "L_R";
+        public static final String L_R2 = "L_R2";
         public static final String L_R_UD = "L_R_UD";
         public static final String L_R_LR = "L_R_LR";
+        public static final String L_R3_LR = "L_R3_LR";
         public static final String L_S_L = "L_S_L";
         public static final String L_S_R = "L_S_R";
 
         public static final String Z_LR = "Z_LR";
 
         public static final String J_S_L = "J_S_L";
+        public static final String J_R3_UD = "J_R3_UD";
+
 
     }
 
