@@ -181,6 +181,7 @@ public class Controleur {
                 }
             } else {
                 figure.rotateInv();
+                SoundPlayer.playAudio("move.wav");
                 puzzle.addMove();
                 puzzle.getGame().getGameScreen().repaint();
                 if (theme != 2) {
@@ -514,6 +515,7 @@ public class Controleur {
             }
             figure1.setX(figure2.getX());
             figure1.setY(figure2.getY());
+            SoundPlayer.playAudio("move.wav");
         }
 
     }
