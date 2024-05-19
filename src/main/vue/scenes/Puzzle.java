@@ -174,6 +174,7 @@ public class Puzzle implements ScenesMethods {
                 for (FigureInterface fig : blocks) {
                     // drawFigure(g, fig);
                     if (flag) {
+                        fig.setColor(null); // si le thème est le thème original alors les figures n'ont plus de couleur (car elles sont affichées par des images)
                         initFiguresImg(g, fig, i);
                     } else {
                         drawFigureImg(g, fig);

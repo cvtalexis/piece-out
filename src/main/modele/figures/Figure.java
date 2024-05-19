@@ -95,10 +95,12 @@ public class Figure extends FigureInterface {
 
     @Override
     public void initFiguresCoordinates(int x, int y, int rotation) {
+        Random rd = new Random();
         shape = shapes[rotation];
         currentRotation = rotation;
         this.x = x;
         this.y = y;
+        color = colors[rd.nextInt(colors.length)]; // par défaut les figures ont des couleurs aléatoires
     }
 
     @Override

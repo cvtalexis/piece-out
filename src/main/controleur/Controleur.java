@@ -429,6 +429,7 @@ public class Controleur {
     }
 
     private void animateInvalidMove(FigureInterface figure) {
+        Color figureColor = figure.getColor();
         Timer timer = new Timer(50, new ActionListener() {
             private int counter = 0;
     
@@ -438,7 +439,7 @@ public class Controleur {
                     ((Timer) e.getSource()).stop();
                     return;
                 }
-                figure.setColor(counter % 2 == 0 ? Color.RED : null);
+                figure.setColor(counter % 2 == 0 ? Color.RED : figureColor);
                 counter++;
             }
         });

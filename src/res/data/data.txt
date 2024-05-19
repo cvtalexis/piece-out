@@ -11,10 +11,22 @@ Time: 00:03
 Moves: 9
 
 Puzzle N°11
-Time: 00:05
-Moves: 14
+Time: 00:03
+Moves: 8
 
 Puzzle N°3
 Time: 00:11
 Moves: 20
+
+Puzzle N°6
+Time: 00:08
+Moves: 21
+
+Puzzle N°9
+Time: 00:03
+Moves: 11
+
+Puzzle N°10
+Time: 00:07
+Moves: 12
 
