@@ -1,6 +1,9 @@
 package main.vue.scenes;
 
 import java.awt.*;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 import main.vue.utils.MyButton;
 import main.vue.Game;
@@ -27,6 +30,15 @@ public class Menu implements ScenesMethods {
 
     }
 
+    // Méthode pour vider le contenu du fichier
+    private void clearFile(String fileName) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(fileName))) {
+            // Écrire une chaîne vide dans le fichier pour le vider
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     @Override
     public void render(Graphics g) {
         bAccount.draw(g);
@@ -42,6 +54,7 @@ public class Menu implements ScenesMethods {
         } else if (bChoose.getBounds().contains(x, y)) {
             GameState.setCurrentState(GameState.CHOOSE);
         } else if (bQuit.getBounds().contains(x, y)) {
+            clearFile("../src/res/data/data.txt");
             System.exit(0);
         }
     }
